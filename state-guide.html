@@ -18389,6 +18389,8 @@ document.getElementById('authForm').onsubmit = function(e){
 function sgApply(d){ data = norm(JSON.parse(JSON.stringify(d))); LIVE.sent = JSON.stringify(data); abBuild(); applyClean(); counts(); renderPanel(); }
 function sgTakeRow(row){ LIVE.state = 'live'; LIVE.version = row.version; LIVE.savedAt = row.saved_at; LIVE.savedBy = row.saved_by; LIVE.data = row.data; LIVE.changes = row.changes || null; LIVE.note = row.note || null; LIVE.newer = null; sgNewerShow(); }
 var SG_COLS = 'data,version,saved_at,saved_by,changes,note';
+// Content only, for comparing two copies (ignores when and who saved).
+function sgSame(x){ try{ var c = norm(JSON.parse(JSON.stringify(x))); delete c.savedAt; delete c.stamps; return JSON.stringify(c); }catch(e){ return ''; } }
 // Load the live copy. Edits made in this browser on the same live version
 // are kept; edits made on any other base go to "older edits" as before.
 // While editing, a newer copy is not swapped in (force does that).
@@ -18406,7 +18408,11 @@ function sgLoad(force){
       if(!force){ try{ var raw = localStorage.getItem(STORE); if(raw){ var st = JSON.parse(raw);
         if(st && st.base === sgBase() && st.data) draft = st.data;
         else if(st && st.data && st.base !== BAKED.savedAt){ OLD_EDITS = st.data; localStorage.setItem(STORE + '-older', raw); localStorage.removeItem(STORE); }
-        else if(st && st.base === BAKED.savedAt) localStorage.removeItem(STORE);
+        else if(st && st.base === BAKED.savedAt){
+          // Edits made on the built-in copy before the live copy existed: keep them as older edits unless they match the live copy.
+          if(st.data && sgSame(st.data) !== sgSame(d)){ OLD_EDITS = st.data; localStorage.setItem(STORE + '-older', raw); }
+          localStorage.removeItem(STORE);
+        }
       } }catch(e){} }
       sgApply(d);
       if(draft){ data = norm(JSON.parse(JSON.stringify(draft))); abBuild(); applyClean(); counts(); renderPanel(); }

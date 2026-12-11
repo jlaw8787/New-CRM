@@ -45,9 +45,9 @@ Reference: cv-builder-v2.html mockup, renderCvDoc and renderCpCv in index.html.
 ## Messages, remaining stages
 
 ### Templates and merge preview
-Status: IN PROGRESS
+Status: DONE
 Priority: P1
-Templates, merge preview, and insert into composer are built. Outstanding bug:
+FIXED 11 Dec 2026: composer text is now kept per candidate and put back after every redraw. Old note:
 inserting a template does put the text into the composer, but it disappears
 about a blink later, so something is re-rendering and wiping it. Confirmed
 live on 27 July 2026. Watch the popover clipping inside overflow hidden.

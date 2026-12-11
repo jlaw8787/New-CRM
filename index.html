@@ -1066,6 +1066,51 @@ textarea.fnote-inp{resize:vertical;min-height:76px;line-height:1.5}
 #mascot-canvas{display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
 
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)!important}.g2,.g3{grid-template-columns:1fr}.f2,.f3,.f4{grid-template-columns:1fr}.rate-grid{grid-template-columns:repeat(2,1fr)}#panel{width:100%}}
+
+/* Help & walkthroughs */
+.hp-wrap{max-width:880px;margin:0 auto}
+.hp-hero{background:linear-gradient(135deg,#211A44,#5B4AD6);border-radius:16px;padding:28px 28px 20px;color:#fff;margin-bottom:22px}
+.hp-hero-t{font-size:20px;font-weight:600;margin-bottom:14px}
+.hp-sbox{position:relative}
+.hp-sico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#84828F;fill:none;stroke-width:1.8}
+#hp-inp{width:100%;box-sizing:border-box;height:48px;border:0;border-radius:12px;padding:0 16px 0 42px;font-size:15px;color:var(--t1);outline:none;box-shadow:0 0 0 3px transparent;transition:box-shadow .15s}
+#hp-inp:focus{box-shadow:0 0 0 3px #F2994A}
+.hp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.hp-chip{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer}
+.hp-chip:hover{background:rgba(255,255,255,.18)}
+.hp-chip.on{background:#E8742A;border-color:#E8742A;font-weight:600}
+.hp-sec{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:22px 4px 8px}
+.hp-count{font-size:12px;color:var(--t3);margin:0 4px 10px}
+.hp-card{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;transition:border-color .12s,box-shadow .12s}
+.hp-card:hover{border-color:#cfc8f5}
+.hp-card.open{border-color:#5B4AD6;box-shadow:0 4px 18px rgba(91,74,214,.12)}
+.hp-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.hp-head>div{flex:1;min-width:0}
+.hp-title{font-size:14px;font-weight:600;color:var(--t1)}
+.hp-sum{font-size:12.5px;color:var(--t2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-tag{font-size:10.5px;font-weight:600;color:#C2560F;background:#FDEBDD;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.hp-tag-a{color:#4635BE;background:#EEEBFC}
+.hp-chev svg{width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:2;transition:transform .15s}
+.hp-card.open .hp-chev svg{transform:rotate(90deg)}
+.hp-body{padding:0 16px 16px;font-size:13.5px;color:var(--t2);line-height:1.55}
+.hp-body p{margin:0 0 10px}
+.hp-body ol{margin:0 0 14px;padding-left:20px}
+.hp-body li{margin-bottom:6px}
+.hp-card mark{background:#FDEBDD;color:inherit;border-radius:3px;padding:0 1px}
+.hp-empty{text-align:center;padding:40px 20px;color:var(--t2)}
+.hp-empty p{margin:6px 0 14px}
+#hw-ov{display:none;position:fixed;inset:0;z-index:9000;pointer-events:none}
+#hw-ring{position:fixed;border:3px solid #E8742A;border-radius:10px;box-shadow:0 0 0 9999px rgba(23,18,51,.45);transition:all .25s ease;pointer-events:none}
+#hw-card{position:fixed;width:320px;max-width:calc(100vw - 24px);background:#fff;border-radius:14px;box-shadow:0 18px 48px rgba(23,18,51,.3);padding:16px;pointer-events:auto;border-top:4px solid #5B4AD6;transition:left .25s,top .25s}
+#hw-card.hw-mid{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
+#hw-ov:has(#hw-ring[style*="display: none"]){background:rgba(23,18,51,.45)}
+.hw-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.hw-ttl{flex:1;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5B4AD6}
+.hw-x{border:0;background:none;cursor:pointer;padding:2px}
+.hw-x svg{width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:2}
+.hw-txt{font-size:14px;color:var(--t1);line-height:1.5;margin-bottom:14px}
+.hw-foot{display:flex;align-items:center;gap:8px}
+.hw-n{flex:1;font-size:12px;color:var(--t3)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1133,6 +1178,10 @@ textarea.fnote-inp{resize:vertical;min-height:76px;line-height:1.5}
       <button class="sbi" onclick="nav('team')"><svg viewBox="0 0 24 24"><path d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>Team</button>
       <button class="sbi" onclick="nav('rateref')"><svg viewBox="0 0 24 24"><path d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Rate Reference</button>
       <button class="sbi" onclick="nav('settings')"><svg viewBox="0 0 24 24"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 010-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28zM15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Settings</button>
+    </div>
+    <div class="sb-grp">
+      <span class="sb-gl">Support</span>
+      <button class="sbi" onclick="nav('help')"><svg viewBox="0 0 24 24"><path d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>Help</button>
     </div>
   </div>
   <div class="sb-foot">
@@ -2341,7 +2390,7 @@ function routeFromHash(){
   if(cm){var cid=parseInt(cm[1]);var ctab=cm[2]||'overview';if(candidates.find(function(x){return x.id===cid;})){openCandPage(cid,ctab);return;}}
   var fm=h.match(/^facility\/(\d+)$/);
   if(fm){var fid=parseInt(fm[1]);if(facilities.find(function(x){return x.id===fid;})){openFacPage(fid);return;}}
-  var known=['home','dashboard','candidates','hotlist','alerts','messages','submissions','travel','contracts','facilities','jobboard','team','rateref','settings','stateguide'];
+  var known=['home','dashboard','candidates','hotlist','alerts','messages','submissions','travel','contracts','facilities','jobboard','team','rateref','settings','stateguide','help'];
   if(known.indexOf(h)>=0){if(h==='candidates')VCon=null;nav(h);return;}
   nav('home');
 }
@@ -2386,7 +2435,7 @@ function updateBadges(){
     document.getElementById("abar").style.display="flex";
   }else document.getElementById("abar").style.display="none";
 }
-function renderPage(){({home:renderHome,dashboard:renderMgmtDash,candidates:renderCandidates,candidateprofile:renderCandPage,hotlist:renderHotlist,alerts:renderAlerts,submissions:renderSubmissions,travel:renderTravel,contracts:renderContracts,facilities:renderFacilities,facilityprofile:renderFacPage,jobboard:renderJobBoard,team:renderTeam,rateref:renderRateRef,stateguide:renderStateGuide,settings:renderSettings,messages:renderMessagesHub}[curPage]||renderHome)();}
+function renderPage(){({home:renderHome,dashboard:renderMgmtDash,candidates:renderCandidates,candidateprofile:renderCandPage,hotlist:renderHotlist,alerts:renderAlerts,submissions:renderSubmissions,travel:renderTravel,contracts:renderContracts,facilities:renderFacilities,facilityprofile:renderFacPage,jobboard:renderJobBoard,team:renderTeam,rateref:renderRateRef,stateguide:renderStateGuide,help:renderHelp,settings:renderSettings,messages:renderMessagesHub}[curPage]||renderHome)();}
 
 // SVG ICONS
 var _svg=function(p){return '<svg viewBox="0 0 24 24">'+p+'</svg>';};
@@ -4195,6 +4244,309 @@ function jobTileNav(kind){
 
 // State Guide tab. The guide is its own file (state-guide.html) so the same
 // file can also live in the intranet hub. Replace that file to update both.
+// ── HELP & WALKTHROUGHS ─────────────────────────────────────────────────────
+// One searchable list of answers. Each answer has plain steps and, where it
+// helps, a "Show me" walkthrough that moves to the right screen and lights up
+// the thing to press. Steps: {t:text, go:'js to run first', sel:'where to point'}.
+// sel is a CSS selector, or 'text:Label' (a button or link with that text),
+// optionally 'text:Label@.scope' to look only inside .scope. If the thing is
+// not on screen the card shows in the middle instead.
+var HELP_CATS=['Getting started','Candidates','Jobs and submissions','Contracts and placements','Compliance','Messages','Alerts','Facilities','Management','Words we use'];
+var HELP=[
+ {id:'tour',cat:'Getting started',title:'Quick tour of Captain Contract',kw:'start new intro overview menu sidebar where',
+  sum:'A two minute look round the main screens so you know where everything lives.',
+  steps:[
+   {t:'The menu on the left is grouped by job. Workspace is your day to day: Dashboard, Candidates, Hot List, Alerts and Messages.',go:"nav('home');mbExpandBrief()",sel:".sbi[onclick*=\"nav('home')\"]"},
+   {t:'Today\'s priorities is your to-do list. It counts what needs doing today. Press Start my day and it takes you to the first job.',sel:'text:Start my day'},
+   {t:'Search finds candidates, notes, locations, skills, facilities and help answers. Press / on your keyboard to jump straight in.',sel:'.tb-search'},
+   {t:'Alerts holds anything flagged for you, plus expiring compliance, chases and contract end dates.',sel:".sbi[onclick*=\"nav('alerts')\"]"},
+   {t:'Pipeline is where the work moves: Submissions, Job Board, Travel & Expenses and Contracts.',sel:".sbi[onclick*=\"nav('submissions')\"]"},
+   {t:'Facilities holds every hospital, its wards, contacts and requirements. State Guide has the state by state rules.',sel:".sbi[onclick*=\"nav('facilities')\"]"},
+   {t:'Ask assistant can summarise a candidate or draft a message for you.',sel:'#ai-launcher'},
+   {t:'And Help is always here when you get stuck. Search it like you would Google.',sel:".sbi[onclick*=\"nav('help')\"]"}
+  ]},
+ {id:'search',cat:'Getting started',title:'Find anything fast with search',kw:'search find look up shortcut keyboard slash ctrl k',
+  sum:'Press / (or Ctrl K) anywhere. Type two or more letters. Results are grouped: candidates, notes, locations, skills, facilities, submissions and help.',
+  steps:[{t:'Click the search bar, or press / on your keyboard from any screen.',sel:'.tb-search'},{t:'Type a name, a town, a skill like ICU, a facility or a question like "add a job". Click a result to jump there. Esc closes it.'}]},
+ {id:'startday',cat:'Getting started',title:'Start my day',kw:'morning priorities today todo dashboard brief',
+  sum:'The Dashboard lists today\'s priorities: strong job matches, nurses coming available, compliance expiring, overdue check-ins and submissions to chase. Start my day takes you to the first one.',
+  steps:[{t:'Open the Dashboard.',go:"nav('home');mbExpandBrief()",sel:".sbi[onclick*=\"nav('home')\"]"},{t:'Each row is a type of job with a count. The button on the right takes you to that list.',sel:'text:Start my day'},{t:'Press Start my day to be taken to the most important one. Come back and press it again to move to the next.'}]},
+ {id:'switch',cat:'Getting started',title:'Switch user or mute new job sounds',kw:'log out logout change user account mute sound noise',
+  sum:'Bottom left of the menu: Switch changes who is logged in, Mute turns off the sound when a new job comes in.',
+  steps:[{t:'Your name sits at the bottom of the menu. Switch changes user. Mute stops the new job sound.',sel:'.sb-user'}]},
+ {id:'recent',cat:'Getting started',title:'Jump back to something you just looked at',kw:'recent history back previous last viewed',
+  sum:'On a candidate or facility page, the Recent button top right lists what you opened lately. Your browser Back button works too.',
+  steps:[{t:'Open any candidate.',go:'hwOpenCand()'},{t:'Recent, top right, lists the candidates and facilities you opened lately.',sel:'#tb-recent'}]},
+
+ {id:'addcand',cat:'Candidates',title:'Add a new candidate',kw:'new nurse create add candidate lead',
+  sum:'Candidates, then + Add Candidate. Fill in the details and Save. The app then builds a starter compliance checklist, checks them against open jobs and flags their consultant if there are matches.',
+  steps:[{t:'Open Candidates.',go:"VCon=null;nav('candidates')",sel:".sbi[onclick*=\"nav('candidates')\"]"},{t:'Press + Add Candidate.',sel:'text:+ Add Candidate'},{t:'Fill in name, contact, nurse type, state and availability, then Save. Matching jobs show up on their profile straight away.'}]},
+ {id:'findcand',cat:'Candidates',title:'Filter candidates by stage',kw:'pipeline stage phase filter list grid search',
+  sum:'The stage strip across the top of Candidates is clickable. Click a stage to show only those candidates, use the search box under it, or switch between List and Grid.',
+  steps:[{t:'Open Candidates.',go:"VCon=null;nav('candidates')"},{t:'Click any stage, like Compliance, to filter the list to that stage.',sel:'.pipe-wrap'},{t:'Or type in the search box below to narrow by name, email, role or tag.',sel:'input[placeholder^="Search name"]'}]},
+ {id:'profile',cat:'Candidates',title:'Find your way round a candidate profile',kw:'profile tabs overview candidate page details',
+  sum:'Overview shows matched jobs and recent activity. Profile and Work preferences hold their details. Compliance, Pipeline (submissions and contracts), Travel, Files, CV and Messages each have a tab.',
+  steps:[{t:'Open a candidate.',go:'hwOpenCand()'},{t:'Call, Email, Promote location and Submit sit at the top, ready to go.',sel:'text:Call@#page'},{t:'Tabs run across the middle. Each one is a different part of their file.',sel:'.cp-tabbar'},{t:'Matched jobs on Overview each have their own Submit button.',sel:'text:Submit@#page'}]},
+ {id:'nextaction',cat:'Candidates',title:'Set a next action',kw:'next action reminder todo follow up task',
+  sum:'On the Candidates list press + Add on the row, or on their profile press + Add next action. Type what needs to happen and Save. Mark it done when it\'s done and it logs to their activity.',
+  steps:[{t:'Open Candidates.',go:"VCon=null;nav('candidates')"},{t:'The + Add button on each row sets their next action.',sel:'text:+ Add@#page'}]},
+ {id:'checkin',cat:'Candidates',title:'Log a check-in',kw:'check in checkin call contact overdue touch base',
+  sum:'Anyone not contacted in 14 days shows as overdue. On the Dashboard press Log check-in, or on Alerts open the check-in row, type a note and Save. It updates their last check-in date.',
+  steps:[{t:'Open the Dashboard.',go:"nav('home');mbExpandBrief()"},{t:'Log check-in takes you to everyone overdue.',sel:'text:Log check-in'}]},
+ {id:'note',cat:'Candidates',title:'Log a note, call or meeting',kw:'note activity call log meeting comment',
+  sum:'On a candidate profile, use the activity box: pick the type (note, call, email, meeting), type what happened and press Log. It shows on their timeline for the whole team.',
+  steps:[{t:'Open a candidate.',go:'hwOpenCand()'},{t:'Scroll to Activity, pick a type, type your note and press Log.'}]},
+ {id:'hot',cat:'Candidates',title:'Hot List',kw:'hot star priority favourite',
+  sum:'Click the star on any candidate row to add them to the Hot List. The Hot List page shows only them.',
+  steps:[{t:'Open Hot List.',go:"nav('hotlist')",sel:".sbi[onclick*=\"nav('hotlist')\"]"}]},
+ {id:'consultant',admin:1,cat:'Candidates',title:'Change a candidate\'s consultant',kw:'owner reassign consultant move candidate',
+  sum:'Admin and ops only. On the candidate\'s profile, find Consultant and press Change. Pick the new consultant. It is logged on their activity.',steps:[]},
+ {id:'consent',cat:'Candidates',title:'Record SMS consent or Do Not Contact',kw:'consent sms opt out do not contact dnc',
+  sum:'SMS only goes to candidates with consent recorded. On their Profile tab, record consent. Marking someone Do Not Contact blocks SMS, promos, group sends and job matching.',steps:[]},
+
+ {id:'addjob',admin:1,cat:'Jobs and submissions',title:'Add a job',kw:'new job role vacancy position add',
+  sum:'Admin and ops: Job Board, then + Add role (or + Add role on a facility page). Pick facility, ward, nurse type, dates and positions, then Save role. Matching candidates are found and their consultants flagged straight away.',
+  steps:[{t:'Open the Job Board.',go:"nav('jobboard')",sel:".sbi[onclick*=\"nav('jobboard')\"]"},{t:'Press + Add role. Only admin and ops see this button.',sel:'text:+ Add role'},{t:'Fill in the job and Save role. The toast tells you how many candidates matched.'}]},
+ {id:'matches',cat:'Jobs and submissions',title:'See who matches a job',kw:'match matching score candidates for job',
+  sum:'On the Job Board each job shows how many candidates match and how many are strong. Click the job to see the list, best first. The score is out of 100.',
+  steps:[{t:'Open the Job Board.',go:"nav('jobboard')"},{t:'The number in the circle is the top match score, then the count of matches and strong matches. Click a job to open it.',sel:'.page'}]},
+ {id:'submit',cat:'Jobs and submissions',title:'Submit a candidate to a job',kw:'submit submission put forward send cv',
+  sum:'From a candidate profile press Submit (or Submit next to a matched job). Pick the job, set start and end dates, tick the documents to send, then confirm. Their stage moves to Submission and 24h and 48h chases are set up.',
+  steps:[{t:'Open a candidate.',go:'hwOpenCand()'},{t:'Press Submit, or Submit beside one of their matched jobs.',sel:'text:+ Submit@#page'},{t:'Pick the job, dates and documents, then confirm. You can open the submission straight after.'}]},
+ {id:'substatus',cat:'Jobs and submissions',title:'Move a submission along',kw:'status accepted declined withdrawn promoting submitted pipeline kanban',
+  sum:'On Submissions, change the status dropdown on the row. Use Pipeline view to see them as columns. Setting Accepted moves the candidate to Offer and opens the contract form.',
+  steps:[{t:'Open Submissions.',go:"nav('submissions')",sel:".sbi[onclick*=\"nav('submissions')\"]"},{t:'Change the status on any row. Accepted opens the contract form.',sel:'#page select'},{t:'List and Pipeline switch the view.',sel:'#tb-r'}]},
+ {id:'chase',cat:'Jobs and submissions',title:'Chase a submission',kw:'follow up chase 24h 48h sla overdue',
+  sum:'Every submission gets a 24h and a 48h chase. Overdue ones show on the Dashboard and Alerts. Press Mark Done once you\'ve chased. They close themselves once the submission has an outcome.',
+  steps:[{t:'Open Alerts to see chases due.',go:"nav('alerts')"}]},
+
+ {id:'contract',cat:'Contracts and placements',title:'Create a contract',kw:'contract create new offer accepted',
+  sum:'Set the submission to Accepted, or press + Contract beside it. Fill in facility, dates, rate and hours, then Create contract. The candidate moves to Contract.',
+  steps:[{t:'Open Submissions.',go:"nav('submissions')"},{t:'Press + Contract beside an accepted submission.',sel:'text:+ Contract@#page'}]},
+ {id:'contractedit',cat:'Contracts and placements',title:'Edit a contract or change its status',kw:'contract edit change status signed active cancelled audit',
+  sum:'On the candidate\'s Pipeline tab, press Edit on the contract to change its details. Use the status dropdown to move it to Signed, Active, Expiring, Completed or Cancelled. Every change is recorded.',steps:[]},
+ {id:'contractpdf',cat:'Contracts and placements',title:'Preview or download a contract PDF',kw:'pdf contract print download preview',
+  sum:'On the contract, press Preview Contract, then Download PDF.',steps:[]},
+ {id:'placement',cat:'Contracts and placements',title:'Manage a placement: flights, accommodation, car and expenses',kw:'travel flight accommodation car hire expenses booking placement files',
+  sum:'Press Manage placement on the contract (on the candidate\'s Pipeline tab or the Contracts page). Add flights, accommodation, car hire and expenses, attach files and set the next plan.',
+  steps:[{t:'Open Contracts.',go:"nav('contracts')",sel:".sbi[onclick*=\"nav('contracts')\"]"},{t:'Manage placement opens everything for that placement in one place.',sel:'text:Manage placement@#page'}]},
+ {id:'travel',cat:'Contracts and placements',title:'Travel & Expenses page',kw:'travel expenses pending approved rejected approval',
+  sum:'Lists every flight, stay, car and expense across all placements, with Pending, Approved and Rejected counts. The badge in the menu shows how many are pending. Export downloads the list.',
+  steps:[{t:'Open Travel & Expenses.',go:"nav('travel')",sel:".sbi[onclick*=\"nav('travel')\"]"}]},
+ {id:'extension',cat:'Contracts and placements',title:'Extension talks and contract end dates',kw:'extension extend end expiring renewal redeploy',
+  sum:'At 21 days before a contract ends, Alerts shows Discuss extension. Inside the alert window it shows Contract expires. Set the next plan in Manage placement.',steps:[]},
+ {id:'handover',cat:'Contracts and placements',title:'Weekend handover PDF',kw:'weekend handover on call pdf',
+  sum:'On Contracts press Weekend Handover, then Generate and Download PDF.',
+  steps:[{t:'Open Contracts.',go:"nav('contracts')"},{t:'Press Weekend Handover.',sel:'text:Weekend Handover'}]},
+
+ {id:'checklist',cat:'Compliance',title:'Create a compliance checklist',kw:'compliance checklist create items documents',
+  sum:'New candidates get one automatically. If someone has none, open their Compliance tab and press Create Checklist.',
+  steps:[{t:'Open a candidate.',go:"hwOpenCand('compliance')"},{t:'Each item shows its status and expiry. Create Checklist appears if they have none.',sel:'.cp-tabbar'}]},
+ {id:'compdoc',cat:'Compliance',title:'Attach a document to a compliance item',kw:'upload document certificate attach evidence',
+  sum:'On the Compliance tab, open the item and press Attach. Pick the file and save. Files also live on the Files tab.',steps:[]},
+ {id:'compscore',cat:'Compliance',title:'What the compliance % means',kw:'compliance percent score ring ready',
+  sum:'The ring on a profile is how much of their checklist is done and in date. It drops as items expire. Alerts lists anything expiring within 14 days or already expired.',steps:[]},
+ {id:'requirements',cat:'Compliance',title:'Facility requirements',kw:'facility requirement checklist mandatory hospital needs',
+  sum:'On a facility page, Compliance holds what that facility needs. Admin and ops can press + Add requirement.',steps:[]},
+
+ {id:'sms',cat:'Messages',title:'Send an SMS',kw:'sms text message send',
+  sum:'Open Messages, pick the candidate and type in the box. SMS only sends if consent is recorded. Long messages show the number of SMS parts it will use.',
+  steps:[{t:'Open Messages.',go:"nav('messages')",sel:".sbi[onclick*=\"nav('messages')\"]"}]},
+ {id:'templates',cat:'Messages',title:'Use a message template',kw:'template saved message merge',
+  sum:'In Messages, open Templates in the right hand panel. Pick one and it drops into the message box with their details filled in.',steps:[]},
+ {id:'promo',cat:'Messages',title:'Send a job promo',kw:'promo promote job location sms group',
+  sum:'In Messages open Job promo, or press Promote location on a profile. Pick the job, tick which details to include and send to one candidate or a matched group. Only those with consent get it.',steps:[]},
+ {id:'note-internal',cat:'Messages',title:'Leave an internal note on a thread',kw:'internal note team message',
+  sum:'In a Messages thread you can add an internal note. Only the team sees it, never the candidate.',steps:[]},
+
+ {id:'alerts',cat:'Alerts',title:'Work through Alerts',kw:'alerts flagged critical urgent red done',
+  sum:'Flagged for you comes first: jobs matching your candidates and anything assigned to you. Press View to act, Done to clear it. Below that, alerts are grouped by how urgent they are.',
+  steps:[{t:'Open Alerts.',go:"nav('alerts')",sel:".sbi[onclick*=\"nav('alerts')\"]"},{t:'View takes you to it. Done clears it for you.',sel:'text:View@#page|#page'}]},
+
+ {id:'addfac',cat:'Facilities',title:'Add a facility and its wards',kw:'facility hospital ward add new',
+  sum:'Facilities, then + Add facility. Enter the details, add wards with + Add Ward, then Save facility.',
+  steps:[{t:'Open Facilities.',go:"nav('facilities')",sel:".sbi[onclick*=\"nav('facilities')\"]"},{t:'Press + Add facility.',sel:'text:+ Add facility'}]},
+ {id:'facnotes',cat:'Facilities',title:'Facility notes and contacts',kw:'facility notes contacts ward manager phone',
+  sum:'Open a facility. Contacts holds who to call. Notes opens a side panel for the facility or a ward, kept for the whole team.',steps:[]},
+ {id:'stateguide',cat:'Facilities',title:'Use the State Guide',kw:'state guide map rules registration state',
+  sum:'Click a state to see its rules, travel and registration notes and open jobs. Anyone can read it. To edit, sign in and press Edit. Changes go live for everyone.',
+  steps:[{t:'Open State Guide.',go:"nav('stateguide')",sel:".sbi[onclick*=\"nav('stateguide')\"]"}]},
+ {id:'rateref',admin:1,cat:'Facilities',title:'Rate Reference',kw:'rates pay loading per diem band region',
+  sum:'Management menu, Rate Reference. Health regions, loadings, per diems and band rate guides by state.',steps:[]},
+
+ {id:'mgmt',admin:1,cat:'Management',title:'Mgmt Dashboard',kw:'management dashboard numbers report placements consultants',
+  sum:'Admin and ops: team wide numbers, placements by consultant and recent activity, with filters.',
+  steps:[{t:'Open Mgmt Dashboard. Only admin and ops see this menu item.',go:"nav('dashboard')",sel:".sbi[onclick*=\"nav('dashboard')\"]"}]},
+ {id:'users',admin:1,cat:'Management',title:'Add or edit a user',kw:'user staff consultant admin add settings role',
+  sum:'Settings, then Add user. Set their name, role and email, then Save user. Click a user to edit them.',
+  steps:[{t:'Open Settings. Only admin and ops see this menu item.',go:"nav('settings')",sel:".sbi[onclick*=\"nav('settings')\"]"},{t:'Press Add user.',sel:'text:Add user'}]},
+ {id:'export',cat:'Management',title:'Export a list to CSV',kw:'export csv download excel report',
+  sum:'Submissions, Travel & Expenses and Contracts each have Export top right. It downloads what you see as a CSV that opens in Excel.',steps:[]},
+
+ {id:'g-phases',cat:'Words we use',title:'Candidate stages (phases)',kw:'phase stage new lead screening compliance submission offer contract onboarding on assignment redeployment extension exit',
+  sum:'New Lead, Screening, Compliance, Submission, Offer, Contract, Travel & Onboarding, On Assignment, Redeployment, Extension/Exit. Submitting, accepting and creating a contract move the stage for you.',steps:[]},
+ {id:'g-ahpra',cat:'Words we use',title:'AHPRA',kw:'ahpra registration nurse registration',
+  sum:'The national body every nurse must be registered with. Their AHPRA number and expiry sit on their profile and drive a compliance alert.',steps:[]},
+ {id:'g-perdiem',cat:'Words we use',title:'Per diem and loading',kw:'per diem loading allowance rate',
+  sum:'Per diem is a daily allowance for living costs on assignment. Loading is a percentage added on top of the base rate. Both are set on the contract.',steps:[]},
+ {id:'g-sla',cat:'Words we use',title:'SLA and chases',kw:'sla days open chase',
+  sum:'SLA is how long a submission has been waiting against the target. Chases are the 24h and 48h follow-ups set when you submit.',steps:[]}
+];
+
+var helpQ='',helpCat='All',helpOpen=null;
+function helpWords(s){return String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(function(w){return w.length>1;});}
+function helpScore(a,q){
+  var ws=helpWords(q);if(!ws.length)return 1;
+  var title=a.title.toLowerCase(),kw=(a.kw||'').toLowerCase(),body=(a.sum+' '+(a.steps||[]).map(function(s){return s.t;}).join(' ')).toLowerCase(),cat=a.cat.toLowerCase();
+  var score=0,hit=0;
+  ws.forEach(function(w){
+    var stem=w.length>4?w.replace(/(ing|ed|es|s)$/,''):w,got=0;
+    if(title.indexOf(stem)>=0)got+=5;
+    if(kw.indexOf(stem)>=0)got+=3;
+    if(cat.indexOf(stem)>=0)got+=2;
+    if(body.indexOf(stem)>=0)got+=1;
+    if(got)hit++;score+=got;
+  });
+  return hit?score+hit*4:0;
+}
+function helpSearch(q,cat){
+  return HELP.map(function(a){return{a:a,s:helpScore(a,q)};})
+    .filter(function(x){return x.s>0&&(!cat||cat==='All'||x.a.cat===cat);})
+    .sort(function(x,y){return y.s-x.s;}).map(function(x){return x.a;});
+}
+function helpMark(txt,q){
+  var out=esc(txt),ws=helpWords(q).filter(function(w){return w.length>2;});
+  ws.forEach(function(w){out=out.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');});
+  return out;
+}
+function renderHelp(){
+  document.getElementById('tb-h').textContent='Help';
+  document.getElementById('tb-s').textContent='Answers and walkthroughs for everything in Captain Contract';
+  document.getElementById('tb-r').innerHTML='<button class="btn btn-p" onclick="hwStart(\'tour\')">Take the tour</button>';
+  var list=helpSearch(helpQ,helpCat);
+  var h='<div class="hp-wrap">'
+   +'<div class="hp-hero"><div class="hp-hero-t">What do you need a hand with?</div>'
+   +'<div class="hp-sbox">'+'<svg class="hp-sico" viewBox="0 0 24 24"><path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>'+'<input id="hp-inp" type="search" autocomplete="off" placeholder="Try &quot;add a job&quot;, &quot;send SMS&quot; or &quot;contract PDF&quot;" value="'+esc(helpQ)+'" oninput="helpQ=this.value;helpOpen=null;renderHelpList()"></div>'
+   +'<div class="hp-chips">'+['All'].concat(HELP_CATS).map(function(c){return '<button class="hp-chip'+(helpCat===c?' on':'')+'" onclick="helpCat=\''+c+'\';helpOpen=null;renderHelp()">'+esc(c)+'</button>';}).join('')+'</div></div>'
+   +'<div id="hp-list"></div></div>';
+  document.getElementById('page').innerHTML=h;
+  renderHelpList();
+  var inp=document.getElementById('hp-inp');if(inp&&!('ontouchstart' in window)){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
+}
+function renderHelpList(){
+  var el=document.getElementById('hp-list');if(!el)return;
+  var list=helpSearch(helpQ,helpCat);
+  if(!list.length){el.innerHTML='<div class="hp-empty"><b>No answer for "'+esc(helpQ)+'" yet.</b><p>Try fewer words, or ask the assistant.</p><button class="btn btn-g btn-sm" onclick="toggleAssistant()">Ask assistant</button></div>';return;}
+  var groups={};list.forEach(function(a){(groups[a.cat]=groups[a.cat]||[]).push(a);});
+  var cats=helpQ.trim()?[null]:HELP_CATS.filter(function(c){return groups[c];});
+  el.innerHTML=(helpQ.trim()?'<div class="hp-count">'+list.length+' answer'+(list.length===1?'':'s')+'</div>':'')
+   +cats.map(function(c){
+    var items=c?groups[c]:list;
+    return (c?'<div class="hp-sec">'+esc(c)+'</div>':'')+items.map(function(a){
+      var open=helpOpen===a.id;
+      return '<div class="hp-card'+(open?' open':'')+'" id="hp-'+a.id+'">'
+       +'<div class="hp-head" onclick="helpToggle(\''+a.id+'\')"><div><div class="hp-title">'+helpMark(a.title,helpQ)+'</div>'
+       +(open?'':'<div class="hp-sum">'+helpMark(a.sum,helpQ)+'</div>')+'</div>'
+       +(a.admin?'<span class="hp-tag hp-tag-a">Admin and ops</span>':'')+(a.steps&&a.steps.length?'<span class="hp-tag">Walkthrough</span>':'')+'<span class="hp-chev">'+I.chevron+'</span></div>'
+       +(open?'<div class="hp-body"><p>'+helpMark(a.sum,helpQ)+'</p>'
+         +(a.steps&&a.steps.length?'<ol>'+a.steps.map(function(s){return '<li>'+esc(s.t)+'</li>';}).join('')+'</ol>'
+           +'<button class="btn btn-p btn-sm" onclick="hwStart(\''+a.id+'\')">Show me</button>':'')
+         +'</div>':'')
+       +'</div>';
+    }).join('');
+  }).join('');
+}
+function helpToggle(id){helpOpen=helpOpen===id?null:id;renderHelpList();}
+function openHelp(id){helpQ='';helpCat='All';helpOpen=id||null;nav('help');if(id)setTimeout(function(){var c=document.getElementById('hp-'+id);if(c)c.scrollIntoView({block:'center'});},50);}
+
+// Walkthrough player
+var HW=null;
+function hwOpenCand(tab){var cs=(typeof vc==='function'?vc():candidates)||[];var c=cs[0]||candidates[0];if(c)openCandPage(c.id,tab||'overview');}
+function hwFind(sel){
+  if(!sel)return null;
+  if(sel.indexOf('|')>0){var alts=sel.split('|');for(var k=0;k<alts.length;k++){var f=hwFind(alts[k]);if(f)return f;}return null;}
+  if(sel.indexOf('text:')===0){
+    var parts=sel.slice(5).split('@'),label=parts[0].trim().toLowerCase(),scope=parts[1]?document.querySelector(parts[1]):document;
+    if(!scope)return null;
+    var els=scope.querySelectorAll('button,a,.btn,[onclick]');
+    for(var i=0;i<els.length;i++){var e=els[i],tx=(e.textContent||'').trim().toLowerCase();if(tx.indexOf(label)===0&&e.getClientRects().length&&!e.closest('#hw-ov'))return e;}
+    return null;
+  }
+  try{var el=document.querySelector(sel);return el&&el.getClientRects().length?el:null;}catch(e){return null;}
+}
+function hwStart(id){
+  var a=HELP.find(function(x){return x.id===id;});if(!a||!a.steps||!a.steps.length)return;
+  HW={a:a,i:0,from:curPage};
+  if(!document.getElementById('hw-ov')){
+    var ov=document.createElement('div');ov.id='hw-ov';
+    ov.innerHTML='<div id="hw-ring"></div><div id="hw-card" role="dialog" aria-live="polite"></div>';
+    document.body.appendChild(ov);
+    window.addEventListener('resize',hwPlace);window.addEventListener('scroll',hwPlace,true);
+  }
+  document.getElementById('hw-ov').style.display='block';
+  var cd=document.getElementById('hw-card'),rg=document.getElementById('hw-ring');cd.style.transition='none';rg.style.transition='none';cd.innerHTML='';
+  HW.first=true;
+  hwShow();
+}
+function hwShow(){
+  if(!HW)return;var s=HW.a.steps[HW.i];
+  if(s.go){try{(new Function(s.go))();}catch(e){console.warn('[Help] step failed',e);}}
+  setTimeout(function(){
+    if(!HW)return;
+    var el=hwFind(s.sel);
+    if(el)el.scrollIntoView({block:'center',inline:'nearest'});
+    HW.el=el;
+    var n=HW.a.steps.length,last=HW.i===n-1;
+    document.getElementById('hw-card').innerHTML='<div class="hw-top"><span class="hw-ttl">'+esc(HW.a.title)+'</span><button class="hw-x" onclick="hwEnd()" aria-label="Close">'+I.cross+'</button></div>'
+      +'<div class="hw-txt">'+esc(s.t)+'</div>'
+      +'<div class="hw-foot"><span class="hw-n">'+(HW.i+1)+' of '+n+'</span>'
+      +(HW.i>0?'<button class="btn btn-g btn-sm" onclick="hwMove(-1)">Back</button>':'')
+      +(last?'<button class="btn btn-p btn-sm" onclick="hwEnd(true)">Done</button>':'<button class="btn btn-p btn-sm" onclick="hwMove(1)">Next</button>')+'</div>';
+    hwPlace();
+    if(HW.first){HW.first=false;requestAnimationFrame(function(){requestAnimationFrame(function(){var c=document.getElementById('hw-card'),r=document.getElementById('hw-ring');if(c)c.style.transition='';if(r)r.style.transition='';});});}
+    var b=document.querySelector('#hw-card .btn-p');if(b)b.focus();
+  },s.go?450:60);
+}
+function hwPlace(){
+  if(!HW)return;
+  var ring=document.getElementById('hw-ring'),card=document.getElementById('hw-card');if(!ring||!card)return;
+  var el=HW.el&&document.body.contains(HW.el)?HW.el:null;
+  if(!el){ring.style.display='none';card.className='hw-mid';card.style.left='';card.style.top='';return;}
+  var r=el.getBoundingClientRect(),pad=6;
+  ring.style.display='block';
+  ring.style.left=(r.left-pad)+'px';ring.style.top=(r.top-pad)+'px';ring.style.width=(r.width+pad*2)+'px';ring.style.height=(r.height+pad*2)+'px';
+  card.className='';
+  var cw=card.offsetWidth||320,ch=card.offsetHeight||150,vw=window.innerWidth,vh=window.innerHeight;
+  var left=r.right+16,top=r.top;
+  if(left+cw>vw-12){left=Math.max(12,Math.min(vw-cw-12,r.left));top=r.bottom+14;if(top+ch>vh-12)top=Math.max(12,r.top-ch-14);}
+  top=Math.max(12,Math.min(vh-ch-12,top));
+  card.style.left=left+'px';card.style.top=top+'px';
+}
+function hwMove(d){if(!HW)return;HW.i=Math.max(0,Math.min(HW.a.steps.length-1,HW.i+d));hwShow();}
+function hwEnd(done){
+  var ov=document.getElementById('hw-ov');if(ov)ov.style.display='none';
+  var from=HW&&HW.from;HW=null;
+  if(done&&from==='help')showToast('Walkthrough done. Help is in the menu any time.');
+}
+document.addEventListener('keydown',function(e){
+  if(HW){
+    if(e.key==='Escape'){e.preventDefault();hwEnd();return;}
+    if(e.key==='ArrowRight'){e.preventDefault();if(HW.i<HW.a.steps.length-1)hwMove(1);else hwEnd(true);return;}
+    if(e.key==='ArrowLeft'){e.preventDefault();hwMove(-1);return;}
+    return;
+  }
+  if(e.key==='?'&&CU){
+    var tag=(document.activeElement||{}).tagName||'';
+    if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(document.activeElement&&document.activeElement.isContentEditable))return;
+    e.preventDefault();openHelp();
+  }
+});
+// Help answers also show in the main search.
+function helpSearchHtml(q){
+  var hits=helpSearch(q).slice(0,3);if(!hits.length)return '';
+  return '<div class="sr-sec">Help</div>'+hits.map(function(a){return '<div class="sr-item" onclick="closeSearch();openHelp(\''+a.id+'\')"><div class="sr-icon" style="background:#FDEBDD;color:#C2560F">?</div><div><div class="sr-title">'+esc(a.title)+'</div><div class="sr-sub">'+esc(a.cat)+'</div></div></div>';}).join('');
+}
+
 function renderStateGuide(){
   var strip=document.getElementById('sg-strip');
   if(strip&&document.getElementById('sg-frame')){strip.innerHTML=stateJobStripHtml();return;}
@@ -4444,7 +4796,7 @@ function openSearch(q){
   _pushFocusCapture();
   var ov=document.getElementById("sr-ov");ov.style.display="flex";
   var inp=document.getElementById("sr-inp");if(q&&inp.value!==q)inp.value=q;
-  if(q&&q.length>=2)doSearch(q);else document.getElementById("sr-res").innerHTML='<div class="sr-empty">Start typing to search across candidates, notes, facilities and locations</div>';
+  if(q&&q.length>=2)doSearch(q);else document.getElementById("sr-res").innerHTML='<div class="sr-empty">Start typing to search across candidates, notes, facilities, locations and help</div>';
   setTimeout(function(){document.getElementById("sr-inp").focus();},50);
 }
 function closeSearch(){document.getElementById("sr-ov").style.display="none";var gs=document.getElementById("gsearch");if(gs)gs.value="";_popFocusRestore();}
@@ -4889,6 +5241,7 @@ function doSearch(q){
   if(byFac.length){html+='<div class="sr-sec">Facilities</div>';html+=byFac.slice(0,3).map(function(f){return'<div class="sr-item" onclick="closeSearch();nav(&apos;facilities&apos;)"><div class="sr-icon" style="background:var(--ok-l);color:var(--ok)">'+I.hosp+'</div><div><div class="sr-title">'+hl(f.name)+'</div><div class="sr-sub">'+f.state+', '+hl((f.wards||[]).map(function(w){return w.name;}).join(", "))+'</div></div></div>';}).join("");}
   var bySub=cands.filter(function(c){return c.submissions.some(function(s){return (s.facility||"").toLowerCase().indexOf(ql)>=0;});}).filter(function(c){return byName.indexOf(c)<0;});
   if(bySub.length){html+='<div class="sr-sec">Submissions</div>';html+=bySub.slice(0,3).map(function(c){var s=c.submissions.find(function(s){return (s.facility||"").toLowerCase().indexOf(ql)>=0;});return'<div class="sr-item" onclick="closeSearch();openCandAtSubs('+c.id+')"><div class="sr-icon" style="background:#f0f1f5;color:var(--t2)">'+I.doc+'</div><div><div class="sr-title">'+esc(c.name)+'</div><div class="sr-sub">'+hl(s.facility)+", "+esc(s.ward)+", "+esc(s.status)+'</div></div></div>';}).join("");}
+  html+=helpSearchHtml(q);
   document.getElementById("sr-res").innerHTML=html||'<div class="sr-empty">No results for "'+esc(q)+'"</div>';
 }
 

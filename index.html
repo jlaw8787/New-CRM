@@ -1756,7 +1756,13 @@ function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").
 function jsAttrEsc(s){return String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");}
 function uById(id){return users.find(function(u){return u.id===id;});}
 
-function compItemDone(it){return !!(it&&(it.status==='Verified'||it.status==='Received'));}
+// A document whose expiry date has passed is Expired, whatever its stored
+// status says. Read from the date everywhere, so the Compliance tab, the
+// score and Alerts always agree. Waived stays Waived. The stored status is
+// left alone until someone attaches a new copy or changes it themselves.
+function compIsExpired(it){if(!it||!it.expiry||it.status==='Waived')return false;var d=ddiff(it.expiry);return d!==null&&d<0;}
+function compDisplayStatus(it){return compIsExpired(it)?'Expired':((it&&it.status)||'Not Started');}
+function compItemDone(it){return !!(it&&(it.status==='Verified'||it.status==='Received')&&!compIsExpired(it));}
 function compLabel(key,itemLabel){
   if(itemLabel&&itemLabel!==key)return itemLabel;
   if(!key)return itemLabel||'';
@@ -6120,7 +6126,9 @@ function renderCpCompliance(c){
     h+='<div style="font-size:9px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin:12px 0 4px">'+cat+'</div>';
     cats[cat].forEach(function(entry){
       var it=entry.item;
-      var st=it.status||'Not Started';
+      var st=compDisplayStatus(it);
+      var stored=it.status||'Not Started';
+      var lapsed=compIsExpired(it);
       var cls=stCfg[st]||'b-gy';
       var expWarn=it.expiry&&ddiff(it.expiry)!==null&&ddiff(it.expiry)<60;
       var docUrl=it.documentUrl||it.docUrl||'';
@@ -6134,7 +6142,8 @@ function renderCpCompliance(c){
       h+='<div id="cpcomp-'+entry.key+'" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);transition:background .4s;border-radius:3px">'
         +'<div style="flex:1;font-size:11px;min-width:0">'+esc(entry.label)
         +(entry.req?'':'<span class="badge b-gy" style="font-size:8px;margin-left:6px">Optional</span>')
-        +(it.expiry?'<span style="font-size:9px;color:'+(expWarn?'var(--warn)':'var(--t3)')+';margin-left:8px;display:inline-flex;align-items:center;gap:2px">exp '+fmt(it.expiry)+(expWarn?ico(I.warn,10):'')+'</span>':'')
+        +(it.expiry?'<span class="cp-exp'+(lapsed?' lapsed':'')+'" style="font-size:9px;color:'+(lapsed?'var(--danger)':expWarn?'var(--warn)':'var(--t3)')+';font-weight:'+(lapsed?'700':'400')+';margin-left:8px;display:inline-flex;align-items:center;gap:2px">'+(lapsed?'expired ':'exp ')+fmt(it.expiry)+(expWarn?ico(I.warn,10):'')+'</span>':'')
+        +(lapsed&&stored!=='Expired'?'<span class="cp-was" style="font-size:9px;color:var(--t3);margin-left:6px">was '+esc(stored)+', needs a new copy</span>':'')
         +docChip
         +'</div>'
         +'<button onclick="event.stopPropagation();cpToggleDocForm('+c.id+',&apos;'+entry.key+'&apos;)" title="Attach document" style="background:none;border:none;cursor:pointer;color:'+(docUrl?'var(--accent)':'var(--t3)')+';padding:4px 4px;flex-shrink:0;display:inline-flex">'+ico(I.clip,13)+'</button>'

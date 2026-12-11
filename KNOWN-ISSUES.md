@@ -13,7 +13,12 @@ structural gaps in WORKFLOW-AUDIT.md are resolved.
 ## 1. Compliance items show "Verified" past their expiry date
 ====================================================================
 
-STATUS: Open. Logged 2026-07-09 during the full workflow audit.
+STATUS: FIXED 2026-12-11 (option a). compIsExpired/compDisplayStatus read
+Expired from the date wherever status is shown, compItemDone no longer
+counts a lapsed document as done, so the Compliance tab, the score, the
+expiry queue and Alerts agree. Stored status is not rewritten. The row
+also says "was Verified, needs a new copy". Logged 2026-07-09 during the
+full workflow audit.
 
 WHAT HAPPENS
 A compliance item's expiry is computed dynamically wherever alerts are
@@ -50,7 +55,10 @@ different checked/status mismatch on load.
 ## 2. Standard compliance checklist creation is manual, not automatic
 ====================================================================
 
-STATUS: Open. Originally specced in HCA-CRM-MASTER-BRIEF.txt Part 8,
+STATUS: FIXED (confirmed 2026-12-11). saveCand builds the starter
+checklist (buildStarterChecklist: CP_STD, BLS for ENs, state required
+items) for every new candidate on first save. The manual button remains
+only for older candidates with no checklist. Originally specced in HCA-CRM-MASTER-BRIEF.txt Part 8,
 Gap #1. Confirmed still unimplemented during the 2026-07-09 workflow
 audit.
 

@@ -105,7 +105,22 @@ with sync_playwright() as p:
         check('upload opens compliance',pg.evaluate("curPage==='candidateprofile'&&cpTab==='compliance'"))
     pg.evaluate("nav('home')"); pg.evaluate("nav('alerts')"); pg.wait_for_timeout(300)
     check('menu Alerts lands on list',pg.locator('.al-vtab.on[data-view=alerts]').count()==1)
-    # 4 Help
+    # 4 Known issue 1: lapsed documents read Expired everywhere
+    found=pg.evaluate("""(function(){var r=null;vc().some(function(c){var it=c.compliance&&c.compliance.items||{};return Object.keys(it).some(function(k){var x=it[k];if(x.expiry&&ddiff(x.expiry)<0&&x.status!=='Waived'){r={cid:c.id,key:k,st:x.status};return true;}return false;});});return r;})()""")
+    check('a lapsed document exists to test',found is not None)
+    if found:
+        check('lapsed is not done',pg.evaluate("compItemDone(candidates.find(function(c){return c.id===%d}).compliance.items[%r])"%(found['cid'],found['key']))==False)
+        pg.evaluate("openCandPage(%d,'compliance')"%found['cid']); pg.wait_for_timeout(500)
+        row=pg.locator('#cpcomp-'+found['key'])
+        check('row badge says Expired',row.locator('.badge',has_text='Expired').count()>=1)
+        check('row select shows Expired',row.locator('select').input_value()=='Expired')
+        check('row expiry wording',row.locator('.cp-exp.lapsed').count()==1)
+        if found['st']!='Expired':
+            check('row says what it was',row.locator('.cp-was').count()==1)
+    fut=pg.evaluate("compItemDone({status:'Verified',expiry:'2099-01-01'})")
+    check('future verified still done',fut==True)
+    check('waived not expired',pg.evaluate("compDisplayStatus({status:'Waived',expiry:'2000-01-01'})")=='Waived')
+    # 5 Help
     check('help has tiers answer',pg.evaluate("HELP.some(function(h){return h.id==='alerttiers'})"))
     check('help has queue answer',pg.evaluate("HELP.some(function(h){return h.id==='compqueue'})"))
     errs=[l for l in logs if 'PAGEERROR' in l]

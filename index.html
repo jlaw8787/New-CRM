@@ -2319,7 +2319,7 @@ function completeLogin(user){
   var av=document.getElementById("sb-av");av.textContent=CU.initials;av.style.background=CU.color;
   document.getElementById("sb-name").textContent=CU.name;document.getElementById("sb-role").textContent=ROLES[CU.role];
   document.getElementById("sb-mgmt").style.display=CU.role==="consultant"?"none":"";
-  updateBadges();updateMuteBtn();subscribeRolesFeed();subscribeSubmissionsFeed();requestDesktopNotifyPermission();
+  updateBadges();updateMuteBtn();subscribeRolesFeed();subscribeSubmissionsFeed();subscribeRippleFeed();requestDesktopNotifyPermission();
   var _h=(location.hash||'').replace(/^#/,'');
   if(_h&&_h!=='home'){routeFromHash();}else{nav('home');}
 }
@@ -11856,6 +11856,148 @@ async function loadFollowups(){
   return (r.data||[]).map(mapFollowupRow);
 }
 
+// ── RIPPLE REALTIME (Phase B) ─────────────────────
+// Every table the app shows is watched. A change from anyone (including this
+// browser) pulls the fresh rows for just the thing that changed, so every open
+// screen ends up showing what the database actually holds. Bursts of events
+// (one save writes many child rows) are batched into one refetch.
+var CAND_CHILD_TABLES=['activity','compliance_items','submissions','contracts','flights','accommodation','car_hire','expenses','documents','messages'];
+var rippleChannel=null,rippleSubscribed=false,rippleReconnectDelay=1000,rippleLive=false;
+var _rpCand={},_rpCandTimer=null,_rpLists={},_rpListTimer=null,_rpRenderPending=false;
+var _syncingCands={};
+function subscribeRippleFeed(){
+  if(!sb||rippleSubscribed)return;
+  rippleSubscribed=true;
+  openRippleChannel();
+}
+function openRippleChannel(){
+  var ch=sb.channel('ripple-feed');
+  ['candidates'].concat(CAND_CHILD_TABLES,['submission_followups','users','facilities','wards','facility_contacts','roles','compliance_requirements','facility_checklists']).forEach(function(t){
+    ch=ch.on('postgres_changes',{event:'*',schema:'public',table:t},function(pl){handleRippleEvent(t,pl);});
+  });
+  rippleChannel=ch.subscribe(function(status){
+    if(status==='SUBSCRIBED'){rippleReconnectDelay=1000;rippleLive=true;
+      // the live feed can take a moment to start after it says it is ready;
+      // one catch-up load closes any gap since the page first loaded
+      setTimeout(rippleFullRefresh,4000);}
+    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+      rippleLive=false;
+      setTimeout(function(){
+        sb.removeChannel(rippleChannel);
+        rippleFullRefresh();
+        openRippleChannel();
+      },rippleReconnectDelay);
+      rippleReconnectDelay=Math.min(rippleReconnectDelay*2,30000);
+    }
+  });
+}
+function handleRippleEvent(table,pl){
+  var row=(pl&&(pl.new&&Object.keys(pl.new).length?pl.new:pl.old))||{};
+  if(table==='candidates'){
+    if(pl.eventType==='DELETE'){
+      var gone=row.id;
+      if(gone!=null&&candidates.some(function(c){return c.id===gone;})){
+        candidates=candidates.filter(function(c){return c.id!==gone;});
+        _dbCandIds.delete(gone);
+        rippleRender();
+      }
+      return;
+    }
+    if(row.id!=null)queueCandRefresh(row.id);
+    return;
+  }
+  if(CAND_CHILD_TABLES.indexOf(table)>=0){
+    if(row.candidate_id!=null)queueCandRefresh(row.candidate_id);
+    if(table==='submissions'&&pl.eventType!=='UPDATE')queueListRefresh('followups');
+    return;
+  }
+  if(table==='submission_followups'){queueListRefresh('followups');return;}
+  if(table==='users'){queueListRefresh('users');return;}
+  if(table==='facilities'||table==='wards'||table==='facility_contacts'){queueListRefresh('facilities');return;}
+  if(table==='roles'){if(pl.eventType!=='INSERT')queueListRefresh('roles');return;}
+  if(table==='compliance_requirements'){queueListRefresh('requirements');return;}
+  if(table==='facility_checklists'){queueListRefresh('checklists');return;}
+}
+function queueCandRefresh(id){
+  _rpCand[id]=true;
+  clearTimeout(_rpCandTimer);
+  _rpCandTimer=setTimeout(flushCandRefresh,700);
+}
+function queueListRefresh(k){
+  _rpLists[k]=true;
+  clearTimeout(_rpListTimer);
+  _rpListTimer=setTimeout(flushListRefresh,700);
+}
+async function flushCandRefresh(){
+  var ids=Object.keys(_rpCand).map(Number);_rpCand={};
+  var busy=ids.filter(function(id){return _syncingCands[id];});
+  ids=ids.filter(function(id){return !_syncingCands[id];});
+  busy.forEach(function(id){queueCandRefresh(id);});
+  if(!ids.length)return;
+  try{
+    var qs=[sb.from('candidates').select('*').in('id',ids)].concat(CAND_CHILD_TABLES.map(function(t){return sb.from(t).select('*').in('candidate_id',ids);}));
+    var res=await Promise.all(qs);
+    res.forEach(function(r){if(r.error)throw r.error;});
+    var by=res.slice(1).map(function(r){var m={};(r.data||[]).forEach(function(x){(m[x.candidate_id]=m[x.candidate_id]||[]).push(x);});return m;});
+    var seen={};
+    (res[0].data||[]).forEach(function(row){
+      var id=row.id;seen[id]=true;
+      if(_syncingCands[id]){queueCandRefresh(id);return;}
+      var fresh=mapCandidate(row,by[0][id],by[1][id],by[2][id],by[3][id],by[4][id],by[5][id],by[6][id],by[7][id],by[8][id],by[9][id]);
+      fresh.submissions.forEach(function(s){if(!s.facility&&s.facilityId){var f=facilities.find(function(x){return x.id===s.facilityId;});if(f)s.facility=f.name;}});
+      _dbCandIds.add(id);
+      var i=candidates.findIndex(function(c){return c.id===id;});
+      if(i>=0)candidates[i]=fresh;else candidates.push(fresh);
+    });
+    ids.forEach(function(id){
+      if(!seen[id]&&!_syncingCands[id]){candidates=candidates.filter(function(c){return c.id!==id;});_dbCandIds.delete(id);}
+    });
+    rippleRender();
+  }catch(e){console.error('[Ripple] candidate refresh failed',e);}
+}
+async function flushListRefresh(){
+  var k=_rpLists;_rpLists={};
+  try{
+    if(k.users){
+      var u=await loadUsers();users=u;
+      if(CU){var me=users.find(function(x){return x.id===CU.id;});if(me)CU=me;}
+      if(typeof rebuildLoginPicker==='function')rebuildLoginPicker();
+    }
+    if(k.facilities){facilities=await loadFacilities();}
+    if(k.roles){roles=await loadRoles();}
+    if(k.followups){followups=await loadFollowups();}
+    if(k.requirements){complianceRequirements=await loadComplianceRequirements();}
+    if(k.checklists){facilityChecklists=await loadFacilityChecklists();}
+    rippleRender();
+  }catch(e){console.error('[Ripple] list refresh failed',e);}
+}
+async function rippleFullRefresh(){
+  try{
+    var loaded=await Promise.all([loadUsers(),loadFacilities(),loadCandidates(),loadRoles(),loadFollowups()]);
+    users=loaded[0];facilities=loaded[1];candidates=loaded[2];roles=loaded[3];followups=loaded[4];
+    if(CU){var me=users.find(function(x){return x.id===CU.id;});if(me)CU=me;}
+    candidates.forEach(function(c){c.submissions.forEach(function(s){if(!s.facility&&s.facilityId){var f=facilities.find(function(x){return x.id===s.facilityId;});if(f)s.facility=f.name;}});});
+    rippleRender();
+  }catch(e){console.error('[Ripple] full refresh failed',e);}
+}
+// Re-draw the page, but never while someone is typing in the page itself:
+// wait until they leave the field so nothing they typed gets wiped.
+function rippleRender(){
+  if(!CU)return;
+  var a=document.activeElement;
+  var typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!a.closest('#mo')&&!a.closest('#confirm-ov');
+  if(typing||cpEditing||(typeof facEditing!=='undefined'&&facEditing)){
+    if(!_rpRenderPending){
+      _rpRenderPending=true;
+      var go=function(){document.removeEventListener('focusout',go,true);setTimeout(function(){_rpRenderPending=false;rippleRender();},50);};
+      document.addEventListener('focusout',go,true);
+    }
+    updateBadges();
+    return;
+  }
+  renderPage();updateBadges();
+}
+
 // ── REALTIME JOB NOTIFICATIONS ─────────────────────────────────────────────────
 var rolesChannel=null,rolesFeedSubscribed=false,rolesReconnectDelay=1000;
 function subscribeRolesFeed(){
@@ -12302,6 +12444,14 @@ async function loadCandidates(){
 
 // ── SYNC CANDIDATE TO DB ───────────────────────────
 async function syncCandidateToDb(c){
+  var key=c.id;_syncingCands[key]=(_syncingCands[key]||0)+1;
+  try{return await _syncCandidateToDb(c);}
+  finally{
+    if(--_syncingCands[key]<=0)delete _syncingCands[key];
+    if(c.id!==key){delete _syncingCands[c.id];}
+  }
+}
+async function _syncCandidateToDb(c){
   var dbErrs=[];
   var dbErr=function(label,r){if(r&&r.error){console.error('[DB] '+label,r.error);dbErrs.push(label+': '+(r.error.message||r.error.details||'error'));}};
   var candPayload={
@@ -12350,6 +12500,7 @@ async function syncCandidateToDb(c){
     if(ins.error){console.error('[DB] candidate insert',ins.error);throw new Error('Insert failed: '+(ins.error.message||ins.error.details||JSON.stringify(ins.error)));}
     var oldId=c.id;
     c.id=ins.data.id;
+    _syncingCands[c.id]=1;
     _dbCandIds.add(c.id);
     // Keep candidates array and open panel in sync with the real id
     var cidx=candidates.findIndex(function(x){return x===c||x.id===oldId;});

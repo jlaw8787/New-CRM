@@ -2319,7 +2319,7 @@ function completeLogin(user){
   var av=document.getElementById("sb-av");av.textContent=CU.initials;av.style.background=CU.color;
   document.getElementById("sb-name").textContent=CU.name;document.getElementById("sb-role").textContent=ROLES[CU.role];
   document.getElementById("sb-mgmt").style.display=CU.role==="consultant"?"none":"";
-  updateBadges();updateMuteBtn();subscribeRolesFeed();subscribeSubmissionsFeed();subscribeRippleFeed();requestDesktopNotifyPermission();
+  updateBadges();updateMuteBtn();subscribeRolesFeed();subscribeSubmissionsFeed();subscribeRippleFeed();loadMyNotifications();requestDesktopNotifyPermission();
   var _h=(location.hash||'').replace(/^#/,'');
   if(_h&&_h!=='home'){routeFromHash();}else{nav('home');}
 }
@@ -2371,7 +2371,7 @@ function nav(pg){
 function updateBadges(){
   var cands=vc();var autos=getAutos(cands).filter(function(a){return !snzOk(a.id||'');});var reds=autos.filter(function(a){return a.level==="red";}).length;
   var nbA=document.getElementById("nb-auto");if(nbA){nbA.textContent=reds;nbA.style.display=reds?"":"none";}
-  var nbAl=document.getElementById("nb-al");nbAl.textContent=reds;nbAl.style.display=reds?"":"none";
+  var nbAl=document.getElementById("nb-al");var alN=reds+(typeof unreadNotifs==='function'?unreadNotifs().length:0);nbAl.textContent=alN;nbAl.style.display=alN?"":"none";
   var nbJb=document.getElementById("nb-jb");if(nbJb){nbJb.textContent=jbNewCount;nbJb.style.display=jbNewCount?"":"none";}
   document.getElementById("nb-c").textContent=cands.length;
   var hot=cands.filter(function(c){return c.hot;}).length;var nbH=document.getElementById("nb-hot");nbH.textContent=hot;nbH.style.display=hot?"":"none";
@@ -3419,8 +3419,9 @@ function renderAlerts(){
     g.color=alertGroupColor(g.items);
     return g;
   });
-  var html=groups.length
-    ?groups.map(function(g){
+  var flagged=notifSectionHtml();
+  var html=(groups.length||flagged)
+    ?flagged+groups.map(function(g){
         var collapsed=!!alertsCollapsed[g.key];
         return '<div style="margin-bottom:24px">'
           +'<div class="dim-hover" style="cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:'+g.color+';margin-bottom:8px;display:flex;align-items:center;gap:8px" onclick="alertsToggleSection(\''+g.key+'\')">'
@@ -4194,7 +4195,17 @@ function jobTileNav(kind){
 
 // State Guide tab. The guide is its own file (state-guide.html) so the same
 // file can also live in the intranet hub. Replace that file to update both.
-function renderStateGuide(){document.getElementById("tb-h").textContent="State Guide";document.getElementById("tb-s").textContent="Regions, requirements, paperwork, FAQs and pay by state";document.getElementById("tb-r").innerHTML='<button class="btn" onclick="window.open(\'state-guide.html\',\'_blank\',\'noopener\')">Open full screen</button>';var pg=document.getElementById("page");var top=pg.getBoundingClientRect().top+window.scrollY;pg.innerHTML='<iframe id="sg-frame" src="state-guide.html" title="State Guide" style="display:block;width:100%;height:calc(100vh - '+Math.round(top+24)+'px);min-height:560px;border:1px solid var(--border);border-radius:12px;background:#fff"></iframe>';}
+function renderStateGuide(){
+  var strip=document.getElementById('sg-strip');
+  if(strip&&document.getElementById('sg-frame')){strip.innerHTML=stateJobStripHtml();return;}
+  _renderStateGuideFull();
+  var pg=document.getElementById("page"),fr=document.getElementById('sg-frame');
+  var d=document.createElement('div');d.id='sg-strip';d.title='Open job positions by state, live';
+  d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px';d.innerHTML=stateJobStripHtml();
+  pg.insertBefore(d,fr);
+  fr.style.height='calc(100vh - '+Math.round(fr.getBoundingClientRect().top+window.scrollY+24)+'px)';
+}
+function _renderStateGuideFull(){document.getElementById("tb-h").textContent="State Guide";document.getElementById("tb-s").textContent="Regions, requirements, paperwork, FAQs and pay by state";document.getElementById("tb-r").innerHTML='<button class="btn" onclick="window.open(\'state-guide.html\',\'_blank\',\'noopener\')">Open full screen</button>';var pg=document.getElementById("page");var top=pg.getBoundingClientRect().top+window.scrollY;pg.innerHTML='<iframe id="sg-frame" src="state-guide.html" title="State Guide" style="display:block;width:100%;height:calc(100vh - '+Math.round(top+24)+'px);min-height:560px;border:1px solid var(--border);border-radius:12px;background:#fff"></iframe>';}
 function renderRateRef(){document.getElementById("tb-h").textContent="Rate Reference";document.getElementById("tb-s").textContent="State health regions, loadings, per diems and band rate guides";document.getElementById("tb-r").innerHTML="";var stateCards=Object.entries(SR).map(function(entry){var sk=entry[0];var st=entry[1];var regionBlocks=Object.entries(st.regions).map(function(re){var rk=re[0];var rd=re[1];return'<div style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap"><span style="font-size:12px;font-weight:500">'+esc(rk)+'</span><span class="badge b-pu">'+rd.hours+'hr/wk</span>'+(rd.loading?'<span class="badge b-rd">'+rd.loading+'% loading</span>':"")+(rd.pd?'<span class="badge b-tl">$'+rd.pd+'/day per diem</span>':"")+'</div><div style="font-size:10px;color:var(--t3);margin-bottom:8px;font-style:italic">'+esc(rd.note)+'</div><table class="btbl"><thead><tr><th>Band</th><th style="text-align:center">Base rate</th>'+(rd.loading?'<th style="text-align:center">With '+rd.loading+'% loading</th>':"")+'</tr></thead><tbody>'+rd.bands.map(function(b){return'<tr><td style="font-weight:500;font-size:11px">'+esc(b.b)+'</td><td class="br">$'+b.mn+' to $'+b.mx+'/hr</td>'+(rd.loading?'<td class="bl">$'+Math.round(b.mn*(1+rd.loading/100))+' to $'+Math.round(b.mx*(1+rd.loading/100))+'/hr</td>':"")+'</tr>';}).join("")+'</tbody></table></div>';}).join('<hr style="border:none;border-top:1px solid var(--border);margin:14px 0">');return'<div class="card" style="margin-bottom:16px"><div class="card-hd"><div class="card-title"><span class="dot" style="background:'+st.color+'"></span>'+esc(st.label)+'</div><span style="font-size:10px;color:var(--t3)">'+Object.keys(st.regions).length+' regions</span></div><div style="padding:16px">'+regionBlocks+'</div></div>';}).join("");document.getElementById("page").innerHTML='<div class="callout c-amber" style="margin-bottom:16px">'+I.warn+' Indicative rate guidance only. Confirm against the current enterprise agreement before issuing any contract.</div>'+stateCards;}
 
 function renderSettings(){document.getElementById("tb-h").textContent="Settings";document.getElementById("tb-s").textContent="Users, roles and targets";document.getElementById("tb-r").innerHTML='<button class="btn btn-p" onclick="openUserModal()">Add user</button>';var rows=users.map(function(u){return'<tr onclick="openUserModal('+u.id+')" style="cursor:pointer">'+'<td><div style="display:flex;align-items:center;gap:8px"><div style="width:24px;height:24px;border-radius:8px;background:'+u.color+';display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:500;color:#fff">'+u.initials+'</div><span class="cp">'+esc(u.name)+'</span></div></td>'+'<td><span class="badge '+({ops:"b-pu",consultant:"b-bl",admin:"b-tl"}[u.role]||"b-gr")+'">'+ROLES[u.role]+'</span></td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.role==="admin"?users.filter(function(c){return u.adminFor.indexOf(c.id)>=0;}).map(function(c){return c.name;}).join(", ")||"None":"—")+'</td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.targets&&u.targets.p||0)+' pl &middot; '+(u.targets&&u.targets.s||0)+' sub &middot; $'+Math.round(((u.targets&&u.targets.rev)||0)/1000)+'k</td>'+'<td><button class="btn btn-g btn-xs" onclick="event.stopPropagation();openUserModal('+u.id+')">Edit</button></td>'+'</tr>';}).join("");document.getElementById("page").innerHTML='<div class="card"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Admin for</th><th>Targets</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+'<div class="card" style="margin-top:16px;padding:16px"><div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--t3);margin-bottom:12px">Data tools</div><div style="display:flex;gap:10px;align-items:center"><button class="btn btn-p" onclick="seedDatabase()">Seed sandbox data</button><span id="seed-status" style="font-size:11px;color:var(--t3)"></span></div><div style="font-size:10px;color:var(--t3);margin-top:8px">Inserts the 6 original test candidates with activity, submissions, contracts and travel records. Only use on an empty candidates table.</div></div>';}
@@ -9531,11 +9542,16 @@ function saveRole(){
   ER.lastEditedBy=CU.name;ER.lastEditedAt=new Date().toISOString();
   if(!ER.id){ER.createdBy=CU.name;ER.createdAt=new Date().toISOString();}
   var mine=ER;
+  var isNewJob=!(mine.id&&_dbRoleIds.has(mine.id));
   modalBusy(true);
   syncRoleToDb(mine).then(function(){
     var idx=roles.findIndex(function(r){return r===mine||r.id===mine.id;});
     if(idx>=0)roles[idx]=mine;else roles.push(mine);
-    modalBusy(false);showToast('Job saved');closeModal();renderPage();updateBadges();
+    modalBusy(false);closeModal();renderPage();updateBadges();
+    if(!isNewJob){showToast('Job saved');return;}
+    rippleNewJob(mine).then(function(r){
+      showToast('Job saved, '+r.matches+' candidate'+(r.matches===1?'':'s')+' matched'+(r.consultants?', '+r.consultants+' consultant'+(r.consultants===1?'':'s')+' flagged':''));
+    });
   }).catch(function(e){modalBusy(false);failToast('Save',e);});
 }
 
@@ -11856,6 +11872,165 @@ async function loadFollowups(){
   return (r.data||[]).map(mapFollowupRow);
 }
 
+// ── RIPPLE ACTIONS (Phase C) ──────────────────────
+// What happens around the app when a job, candidate or consultant is added.
+// Matching rule for a flag: same nurse type AND the job's state is the
+// candidate's home state or one of their preferred regions. Compliance is
+// shown, not required, so new candidates still get flagged.
+var BUSY_PHASES=['Contract','Travel & Onboarding','On Assignment'];
+function rippleEligible(c){return !c.doNotContact&&BUSY_PHASES.indexOf(c.phase)<0;}
+function rippleIsMatch(c,role){
+  var mo=matchScore(c,role);
+  var nt=mo.factors[0].met,loc=mo.factors[1].met;
+  return nt&&loc?mo:null;
+}
+function openJobs(){return roles.filter(function(r){return r.status==='Open'||r.status==='Likely';});}
+function roleLabel(role){
+  var fac=facilities.find(function(f){return f.id===role.facilityId;});
+  return (role.nurseType||'')+' '+(role.ward||'Role')+(fac?' at '+fac.name+(fac.state?' ('+fac.state+')':''):'');
+}
+// Starter compliance checklist for a new candidate: the standard items,
+// ALS swapped for BLS on ENs, plus any state-wide requirements for their
+// home state that apply to every role there.
+function buildStarterChecklist(c){
+  var items={},now=new Date().toISOString();
+  function add(key,label,cat,req){
+    if(items[key])return;
+    items[key]={checked:false,expiry:'',docName:'',docUrl:'',docAddedBy:'',docAddedAt:'',lastEditedBy:'',lastEditedAt:'',
+      category:cat||'Other',itemLabel:label,status:'Not Started',verifiedBy:'',verifiedAt:'',isRequired:req!==false,documentUrl:'',documentId:null,documentDate:''};
+  }
+  var en=(c.nurseType||c.classification||'').toUpperCase()==='EN';
+  CP_STD.forEach(function(it){
+    if(it.key==='als'&&en){add('bls','BLS Certificate','Clinical',true);return;}
+    add(it.key,it.label,it.category,true);
+  });
+  if(items.ahpra&&c.ahpraExpiry)items.ahpra.expiry=c.ahpraExpiry;
+  (complianceRequirements||[]).forEach(function(r){
+    if(r.level==='state'&&r.state===c.state&&!r.role_qualifier&&r.required!==false&&r.item_key)add(r.item_key,r.item_label||r.item_key,'State: '+r.state,true);
+  });
+  return items;
+}
+function notifRow(userId,type,title,body,extra){
+  return Object.assign({user_id:userId,type:type,title:title,body:body||null,created_by:CU?CU.name:null},extra||{});
+}
+// A new job is in the database: find matching candidates, flag each
+// consultant once, note it on every matched candidate and on the facility.
+async function rippleNewJob(role){
+  var label=roleLabel(role);
+  var matches=candidates.filter(rippleEligible).map(function(c){return{c:c,mo:rippleIsMatch(c,role)};})
+    .filter(function(x){return x.mo;}).sort(function(a,b){return b.mo.score-a.mo.score;});
+  var ts=new Date().toISOString();
+  var acts=matches.slice(0,50).map(function(x){
+    return{candidate_id:x.c.id,entity_type:'candidate',entity_id:x.c.id,author_id:CU.id||null,type:'System',
+      content:'Matched to new job: '+label+' (score '+x.mo.score+')',author:CU.name,ts:ts};
+  });
+  if(role.facilityId)acts.push({entity_type:'facility',entity_id:role.facilityId,author_id:CU.id||null,type:'System',
+    content:'Job added: '+label+'. '+matches.length+' candidate'+(matches.length===1?'':'s')+' matched.',author:CU.name,ts:ts});
+  var byCons={};
+  matches.forEach(function(x){var k=x.c.consultantId;if(k==null)return;(byCons[k]=byCons[k]||[]).push(x);});
+  var notes=Object.keys(byCons).map(function(k){
+    var list=byCons[k];
+    return notifRow(Number(k),'job_match',list.length+' of your candidate'+(list.length===1?'':'s')+' match'+(list.length===1?'es':'')+' a new job',
+      label+'. Top: '+list.slice(0,3).map(function(x){return x.c.name+' ('+x.mo.score+')';}).join(', '),
+      {role_id:role.id,candidate_ids:list.map(function(x){return x.c.id;})});
+  });
+  var res=await Promise.all([
+    acts.length?sb.from('activity').insert(acts):Promise.resolve({}),
+    notes.length?sb.from('notifications').insert(notes):Promise.resolve({})
+  ]);
+  res.forEach(function(r){if(r&&r.error)console.error('[Ripple] new job',r.error);});
+  return{matches:matches.length,consultants:notes.length,ok:!res.some(function(r){return r&&r.error;})};
+}
+// A new candidate is in the database: check them against every open job
+// and flag their consultant if anything lines up.
+async function rippleNewCandidate(c){
+  var hits=openJobs().map(function(r){return{r:r,mo:rippleIsMatch(c,r)};}).filter(function(x){return x.mo;})
+    .sort(function(a,b){return b.mo.score-a.mo.score;});
+  if(!hits.length)return{matches:0};
+  var ts=new Date().toISOString();
+  var msg='Matches '+hits.length+' open job'+(hits.length===1?'':'s')+': '+hits.slice(0,3).map(function(x){return roleLabel(x.r);}).join('; ');
+  var jobs=[sb.from('activity').insert({candidate_id:c.id,entity_type:'candidate',entity_id:c.id,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:ts})];
+  if(c.consultantId!=null&&c.consultantId!==CU.id)jobs.push(sb.from('notifications').insert(notifRow(c.consultantId,'candidate_match',
+    'New candidate '+c.name+' matches '+hits.length+' open job'+(hits.length===1?'':'s'),
+    hits.slice(0,3).map(function(x){return roleLabel(x.r);}).join('; '),{candidate_id:c.id,role_id:hits[0].r.id})));
+  var res=await Promise.all(jobs);
+  res.forEach(function(r){if(r&&r.error)console.error('[Ripple] new candidate',r.error);});
+  return{matches:hits.length};
+}
+// A consultant was assigned a candidate by someone else.
+function rippleAssigned(c,byName){
+  if(c.consultantId==null||c.consultantId===CU.id)return Promise.resolve();
+  return sb.from('notifications').insert(notifRow(c.consultantId,'assigned','New candidate assigned: '+c.name,
+    'Added by '+byName+'. '+(c.nurseType||'')+(c.state?', '+c.state:''),{candidate_id:c.id}))
+    .then(function(r){if(r.error)console.error('[Ripple] assign note',r.error);});
+}
+
+// ── My notifications (flags for the logged-in user) ──
+var myNotifs=[];
+async function loadMyNotifications(){
+  if(!CU)return;
+  var r=await sb.from('notifications').select('*').eq('user_id',CU.id).order('created_at',{ascending:false}).limit(100);
+  if(r.error){console.error('[Notif] load',r.error);return;}
+  myNotifs=r.data||[];
+  updateBadges();if(curPage==='alerts')renderPage();
+}
+function unreadNotifs(){return myNotifs.filter(function(n){return !n.read_at;});}
+function handleNotifEvent(pl){
+  if(!CU)return;
+  var row=(pl.new&&Object.keys(pl.new).length?pl.new:pl.old)||{};
+  if(row.user_id!==CU.id)return;
+  if(pl.eventType==='INSERT'){
+    if(!myNotifs.some(function(n){return n.id===row.id;}))myNotifs.unshift(row);
+    showToast(row.title,'warn');playNotifySound();
+  } else if(pl.eventType==='UPDATE'){
+    var i=myNotifs.findIndex(function(n){return n.id===row.id;});if(i>=0)myNotifs[i]=row;
+  } else {myNotifs=myNotifs.filter(function(n){return n.id!==row.id;});}
+  updateBadges();if(curPage==='alerts')renderPage();
+}
+function dismissNotif(id){
+  var n=myNotifs.find(function(x){return x.id===id;});if(!n)return;
+  var at=new Date().toISOString();
+  sb.from('notifications').update({read_at:at}).eq('id',id).select('id').then(function(r){
+    if(r.error||!r.data||!r.data.length){failToast('Dismiss',r.error||{message:'not confirmed'});return;}
+    n.read_at=at;updateBadges();if(curPage==='alerts')renderPage();
+  });
+}
+function openNotif(id){
+  var n=myNotifs.find(function(x){return x.id===id;});if(!n)return;
+  if(n.type==='job_match'&&n.role_id){
+    var role=roles.find(function(r){return r.id===n.role_id;});
+    if(role){var fac=facilities.find(function(f){return f.id===role.facilityId;});
+      jobMatchFilt={nurseType:role.nurseType,state:fac?fac.state:'',minCompliance:0,ward:role.ward,facName:fac?fac.name:''};
+      VCon=null;nav('candidates');return;}
+  }
+  if(n.candidate_id&&candidates.some(function(c){return c.id===n.candidate_id;})){openCandPage(n.candidate_id);return;}
+  showToast('That record is no longer there','err');
+}
+function notifSectionHtml(){
+  var list=unreadNotifs();
+  if(!list.length)return '';
+  return '<div style="margin-bottom:24px"><div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:8px;display:flex;align-items:center;gap:8px">Flagged for you'
+    +'<span style="background:var(--brand);color:#fff;font-size:9px;padding:4px 8px;border-radius:10px">'+list.length+'</span></div>'
+    +list.map(function(n){
+      return '<div class="notif-row" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--brand);border-radius:8px;margin-bottom:6px">'
+        +'<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">'+esc(n.title)+'</div>'
+        +(n.body?'<div style="font-size:11px;color:var(--t3);margin-top:2px">'+esc(n.body)+'</div>':'')
+        +'<div style="font-size:10px;color:var(--t3);margin-top:2px">'+(n.created_by?esc(n.created_by)+', ':'')+fmt(String(n.created_at).slice(0,10))+'</div></div>'
+        +'<button class="btn btn-sm btn-p" onclick="openNotif('+n.id+')">View</button>'
+        +'<button class="btn btn-sm btn-g" onclick="dismissNotif('+n.id+')">Done</button></div>';
+    }).join('')+'</div>';
+}
+// Open jobs by state, shown above the State Guide.
+function stateJobStripHtml(){
+  var by={};
+  openJobs().forEach(function(r){var f=facilities.find(function(x){return x.id===r.facilityId;});var st=f&&f.state||'Other';by[st]=(by[st]||0)+(r.positionsAvailable||1);});
+  var states=['QLD','NSW','VIC','TAS','SA','WA','NT','ACT'];
+  return states.map(function(st){
+    var n=by[st]||0;
+    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--border);background:'+(n?'var(--brand-l, #f3eefc)':'var(--surface, #fff)')+';color:'+(n?'var(--brand)':'var(--t3)')+'">'+st+' <span>'+n+' open</span></span>';
+  }).join('');
+}
+
 // ── RIPPLE REALTIME (Phase B) ─────────────────────
 // Every table the app shows is watched. A change from anyone (including this
 // browser) pulls the fresh rows for just the thing that changed, so every open
@@ -11875,6 +12050,7 @@ function openRippleChannel(){
   ['candidates'].concat(CAND_CHILD_TABLES,['submission_followups','users','facilities','wards','facility_contacts','roles','compliance_requirements','facility_checklists']).forEach(function(t){
     ch=ch.on('postgres_changes',{event:'*',schema:'public',table:t},function(pl){handleRippleEvent(t,pl);});
   });
+  ch=ch.on('postgres_changes',{event:'*',schema:'public',table:'notifications'},handleNotifEvent);
   rippleChannel=ch.subscribe(function(status){
     if(status==='SUBSCRIBED'){rippleReconnectDelay=1000;rippleLive=true;
       // the live feed can take a moment to start after it says it is ready;
@@ -11976,6 +12152,7 @@ async function rippleFullRefresh(){
     var loaded=await Promise.all([loadUsers(),loadFacilities(),loadCandidates(),loadRoles(),loadFollowups()]);
     users=loaded[0];facilities=loaded[1];candidates=loaded[2];roles=loaded[3];followups=loaded[4];
     if(CU){var me=users.find(function(x){return x.id===CU.id;});if(me)CU=me;}
+    loadMyNotifications();
     candidates.forEach(function(c){c.submissions.forEach(function(s){if(!s.facility&&s.facilityId){var f=facilities.find(function(x){return x.id===s.facilityId;});if(f)s.facility=f.name;}});});
     rippleRender();
   }catch(e){console.error('[Ripple] full refresh failed',e);}
@@ -12444,11 +12621,14 @@ async function loadCandidates(){
 
 // ── SYNC CANDIDATE TO DB ───────────────────────────
 async function syncCandidateToDb(c){
-  var key=c.id;_syncingCands[key]=(_syncingCands[key]||0)+1;
+  var key=c.id;
+  function inc(k){_syncingCands[k]=(_syncingCands[k]||0)+1;}
+  function dec(k){var n=(_syncingCands[k]||0)-1;if(n>0)_syncingCands[k]=n;else delete _syncingCands[k];}
+  inc(key);
   try{return await _syncCandidateToDb(c);}
   finally{
-    if(--_syncingCands[key]<=0)delete _syncingCands[key];
-    if(c.id!==key){delete _syncingCands[c.id];}
+    dec(key);
+    if(c.id!==key)dec(c.id);
   }
 }
 async function _syncCandidateToDb(c){
@@ -12500,7 +12680,7 @@ async function _syncCandidateToDb(c){
     if(ins.error){console.error('[DB] candidate insert',ins.error);throw new Error('Insert failed: '+(ins.error.message||ins.error.details||JSON.stringify(ins.error)));}
     var oldId=c.id;
     c.id=ins.data.id;
-    _syncingCands[c.id]=1;
+    _syncingCands[c.id]=(_syncingCands[c.id]||0)+1;
     _dbCandIds.add(c.id);
     // Keep candidates array and open panel in sync with the real id
     var cidx=candidates.findIndex(function(x){return x===c||x.id===oldId;});
@@ -12719,16 +12899,27 @@ function saveCand(){
     if(!EC.id||!candidates.find(function(c){return c.id===EC.id;})){EC.createdBy=CU.name;EC.createdAt=new Date().toISOString();}
     var idx=candidates.findIndex(function(c){return c.id===EC.id;});
     var prev=idx>=0?candidates[idx]:null;
+    var isNewCand=!_dbCandIds.has(EC.id);
+    var addedChecklist=false;
+    if(isNewCand&&!Object.keys((EC.compliance&&EC.compliance.items)||{}).length){EC.compliance={items:buildStarterChecklist(EC)};addedChecklist=true;}
     var actLen=(EC.activity||[]).length;
     addSysAct(EC,"Profile saved by "+CU.name);
     var mine=EC;
     if(idx>=0)candidates[idx]=mine;else candidates.push(mine);
     modalBusy(true);
     syncCandidateToDb(mine)
-      .then(function(){modalBusy(false);showToast(mine.name+" saved");closeModal();renderPage();updateBadges();})
+      .then(function(){
+        modalBusy(false);closeModal();renderPage();updateBadges();
+        if(!isNewCand){showToast(mine.name+" saved");return;}
+        Promise.all([rippleNewCandidate(mine),rippleAssigned(mine,CU.name)]).then(function(r){
+          var n=r[0].matches;
+          showToast(mine.name+' saved'+(addedChecklist?', checklist ready':'')+(n?', matches '+n+' open job'+(n===1?'':'s'):''));
+        });
+      })
       .catch(function(e){
         var i=candidates.indexOf(mine);
         if(i>=0){if(prev)candidates[i]=prev;else candidates.splice(i,1);}
+        if(addedChecklist)mine.compliance={items:{}};
         if(mine.activity)mine.activity.length=actLen;
         modalBusy(false);failToast('Save',e);renderPage();updateBadges();
       });

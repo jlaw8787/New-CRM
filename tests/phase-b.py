@@ -21,7 +21,8 @@ with sync_playwright() as p:
     # edit by A
     A.evaluate("openCandPage(%d);startCpEdit('details');cpEditData.notes='live note';saveCpSection('details');"%cid)
     check('Candidate edit appears live for B',waitfor(B,"(candidates.find(c=>c.id===%d)||{}).notes==='live note'"%cid))
-    # child table: contract inserted straight in DB
+    # child table: contract inserted straight in DB, once A's own save has finished
+    waitfor(A,"!Object.keys(_syncingCands).length",30000)
     A.evaluate("(async()=>{await sb.from('contracts').insert({candidate_id:%d,facility_id:2,facility:'x',ward:'ZZTEST',status:'Draft',rate_type:'Hourly'});})()"%cid)
     check('New contract appears live for B',waitfor(B,"(candidates.find(c=>c.id===%d)||{contracts:[]}).contracts.some(k=>k.ward==='ZZTEST')"%cid))
     # hot toggle

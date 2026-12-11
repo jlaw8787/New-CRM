@@ -2307,7 +2307,7 @@ async function tryResumeSession(){
     return false;
   }
 }
-function initLogin(){var sel=document.getElementById("l-sel");users.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" — "+ROLES[u.role];sel.appendChild(o);});}
+function initLogin(){var sel=document.getElementById("l-sel");users.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" · "+ROLES[u.role];sel.appendChild(o);});}
 function lPrev(){var id=parseInt(document.getElementById("l-sel").value);var u=users.find(function(x){return x.id===id;});var div=document.getElementById("l-prev");if(!u){div.innerHTML="";return;}var rc={ops:"b-pu",consultant:"b-bl",admin:"b-tl"}[u.role]||"b-gr";var rl={ops:"Full platform — all candidates, team, settings",consultant:"Your pipeline, targets and alerts",admin:"Candidates across assigned consultants"}[u.role]||"";div.innerHTML='<span class="badge '+rc+'" style="margin-bottom:4px;display:inline-block">'+ROLES[u.role]+'</span><div style="font-size:10px;color:var(--t3)">'+rl+'</div>';}
 // Shared post-login path — same steps doLogin() always ran, extracted so
 // the auth path (stage 3) can reuse it instead of duplicating it. Sets CU
@@ -13117,7 +13117,7 @@ function saveUser(){
 function rebuildLoginPicker(){
   var sel=document.getElementById("l-sel");if(!sel)return;
   while(sel.options.length>1)sel.remove(1);
-  users.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" — "+ROLES[u.role];sel.appendChild(o);});
+  users.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" · "+ROLES[u.role];sel.appendChild(o);});
 }
 // Removing a user. Candidates and submissions point at users, so the
 // database refuses the delete while anything is still linked. Instead of a

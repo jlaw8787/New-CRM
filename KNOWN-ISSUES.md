@@ -84,7 +84,13 @@ insert succeeds and its real id is known.
 ## 3. Submissions list/pipeline board have no visible date range
 ====================================================================
 
-STATUS: Open. Logged 2026-07-09, deferred out of the Accepted->Contract
+STATUS: FIXED 2026-12-11. Expected dates column on the Submissions list,
+date line on pipeline cards and profile submission cards, inline edit on
+the profile card (cpSubDateSave, honest save with revert, activity line),
+CSV export has ExpectedStart/ExpectedEnd. Older submissions with no dates
+fall back to their linked job's dates (subExpected). Labelled Expected,
+with "(contract dates apply)" once a contract exists.
+Logged 2026-07-09, deferred out of the Accepted->Contract
 build by explicit decision — this is the "split recommendation" the
 user approved: capture submission dates now, display them later.
 
@@ -123,7 +129,9 @@ Bundle in with this, since they're the same piece of work:
 ## 4. Submissions have the same rate-format bug as contracts had
 ====================================================================
 
-STATUS: Open. Found 2026-07-09 while verifying the Accepted -> Contract
+STATUS: FIXED (confirmed 2026-12-11). Every submission rate display already
+runs through cleanRate(), no "/hr/hr" anywhere (phase-k checks list, board
+and profile). Found 2026-07-09 while verifying the Accepted -> Contract
 build, NOT fixed — out of the scope that was approved (contract rate
 code specifically).
 

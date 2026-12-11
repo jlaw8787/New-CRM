@@ -1,0 +1,72 @@
+# Known issues 3 and 4: expected dates on submissions (list, board, profile,
+# editable), and no doubled /hr/hr rates anywhere submissions show.
+import sys,os; sys.path.insert(0,os.path.dirname(__file__))
+from common import *
+ok=0;bad=[]
+def check(name,cond):
+    global ok
+    if cond: ok+=1
+    else: bad.append(name)
+ROLE=os.environ.get('ROLE','consultant')
+with sync_playwright() as p:
+    b,pg,logs=launch(p); login(pg,ROLE)
+    check('range same year',pg.evaluate("subDateRange('2027-01-06','2027-03-03')")=='6 Jan to 3 Mar 2027')
+    check('range across years',pg.evaluate("subDateRange('2026-12-20','2027-02-01')")=='20 Dec 2026 to 1 Feb 2027')
+    check('start only',pg.evaluate("subDateRange('2027-01-06','')")=='From 6 Jan 2027')
+    check('none',pg.evaluate("subDateRange('','')")=='')
+    fb=pg.evaluate("(function(){var ro=roles.find(function(r){return r.startDate});if(!ro)return null;var x=subExpected({roleId:ro.id});var own=subExpected({roleId:ro.id,startDate:'2030-01-01',endDate:'2030-02-01'});return [x.start===ro.startDate,own.start==='2030-01-01']})()")
+    check('falls back to job dates',fb is None or fb[0])
+    check('own dates win over job',fb is None or fb[1])
+    pg.evaluate("setSubView('list');setSubFilt('st','All')"); pg.evaluate("nav('submissions')"); pg.wait_for_timeout(500)
+    hdr=pg.evaluate("Array.from(document.querySelectorAll('#page thead th')).map(function(t){return t.textContent})")
+    check('Expected dates column',hdr[3]=='Expected dates')
+    rows=pg.locator('#page tbody tr').count()
+    check('every row has a dates cell',pg.locator('#page td.sub-dates').count()==rows)
+    want=pg.evaluate("(function(){var n=0;vc().forEach(function(c){c.submissions.forEach(function(s){if(subExpectedText(s))n++;})});return n})()")
+    have=pg.evaluate("Array.from(document.querySelectorAll('#page td.sub-dates')).filter(function(t){return t.textContent!=='-'}).length")
+    check('dated rows show dates',have==want)
+    check('no /hr/hr on list page',pg.inner_text('#page').find('/hr/hr')<0)
+    pg.evaluate("setSubView('pipeline')"); pg.wait_for_timeout(400)
+    onBoard=pg.evaluate("(function(){var n=0;vc().forEach(function(c){c.submissions.forEach(function(s){if(['Promoting','Submitted','Accepted'].indexOf(s.status)>=0&&subExpectedText(s))n++;})});return n})()")
+    check('board cards show dates',pg.locator('.kb-dates').count()==onBoard)
+    check('no /hr/hr on board',pg.inner_text('#page').find('/hr/hr')<0)
+    pg.evaluate("setSubView('list')")
+    # profile card and editing, with the database calls captured not sent
+    tgt=pg.evaluate("(function(){var r=null;vc().some(function(c){return c.submissions.some(function(s){if(['Promoting','Submitted'].indexOf(s.status)>=0){r={cid:c.id,sid:s.id,st:s.startDate,en:s.endDate};return true}})});return r})()")
+    check('a submission to edit',tgt is not None)
+    if tgt:
+        pg.evaluate("openCandPage(%d,'pipeline')"%tgt['cid']); pg.wait_for_timeout(500)
+        card=pg.locator('#cpsub-%d'%tgt['sid'])
+        check('profile card shows dates line',card.locator('.sub-dt').count()==1)
+        check('no /hr/hr on profile',card.inner_text().find('/hr/hr')<0)
+        pg.evaluate("""(function(){window._cap=[];window._realSb=sb.from;sb.from=function(t){var q={update:function(v){window._cap.push([t,'update',v]);return{eq:function(){return Promise.resolve({error:null})}}},insert:function(v){window._cap.push([t,'insert',v]);return Promise.resolve({error:null})}};return q;}})()""")
+        card.locator('.sub-dt-btn').click(); pg.wait_for_timeout(200)
+        check('edit opens',card.locator('.sub-dt-edit').count()==1)
+        pg.fill('#cpsd-s-%d'%tgt['sid'],'2027-03-10'); pg.fill('#cpsd-e-%d'%tgt['sid'],'2027-03-01')
+        card.locator('.sub-dt-edit button',has_text='Save').click(); pg.wait_for_timeout(200)
+        check('end before start refused',pg.evaluate("window._cap.length")==0 and toast(pg).startswith('End date is before'))
+        pg.fill('#cpsd-e-%d'%tgt['sid'],'2027-06-01')
+        card.locator('.sub-dt-edit button',has_text='Save').click(); pg.wait_for_timeout(400)
+        cap=pg.evaluate("window._cap")
+        check('saves to submissions',len(cap)>=1 and cap[0][0]=='submissions' and cap[0][2]=={'start_date':'2027-03-10','end_date':'2027-06-01'})
+        check('logs activity',any(x[0]=='activity' for x in cap))
+        check('shows new dates',pg.locator('#cpsub-%d .sub-dt'%tgt['sid']).inner_text().find('10 Mar to 1 Jun 2027')>=0)
+        check('saved toast',toast(pg)=='Expected dates saved')
+        # failure reverts
+        pg.evaluate("""(function(){sb.from=function(t){return{update:function(){return{eq:function(){return Promise.resolve({error:{message:'test fail'}})}}},insert:function(){return Promise.resolve({error:null})}}}})()""")
+        pg.locator('#cpsub-%d .sub-dt-btn'%tgt['sid']).click(); pg.wait_for_timeout(150)
+        pg.fill('#cpsd-s-%d'%tgt['sid'],'2027-04-01')
+        pg.locator('#cpsub-%d .sub-dt-edit button'%tgt['sid'],has_text='Save').click(); pg.wait_for_timeout(400)
+        check('failed save reverts',pg.locator('#cpsub-%d .sub-dt'%tgt['sid']).inner_text().find('10 Mar to 1 Jun 2027')>=0)
+        check('failed save says so',toast(pg).startswith('Dates not saved'))
+        pg.evaluate("(function(){sb.from=window._realSb})()")
+        # Cancel leaves it alone
+        pg.locator('#cpsub-%d .sub-dt-btn'%tgt['sid']).click(); pg.wait_for_timeout(150)
+        pg.locator('#cpsub-%d .sub-dt-edit button'%tgt['sid'],has_text='Cancel').click(); pg.wait_for_timeout(150)
+        check('cancel closes',pg.locator('#cpsub-%d .sub-dt-edit'%tgt['sid']).count()==0)
+    errs=[l for l in logs if 'PAGEERROR' in l]
+    check('no page errors',not errs)
+    if errs: print(errs[:3])
+    b.close()
+print('phase-k: %d passed, %d failed'%(ok,len(bad)))
+for x in bad: print('  FAIL',x)

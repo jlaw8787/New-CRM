@@ -1994,7 +1994,7 @@ function renderRecentBtn(){
 function expCSV(rows,fn){if(!rows.length){showToast("No data","warn");return;}var k=Object.keys(rows[0]);var csv=[k.join(",")].concat(rows.map(function(r){return k.map(function(x){return '"'+String(r[x]||"").replace(/"/g,'""')+'"';}).join(",");})).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=fn;a.click();showToast("Exported "+fn);}
 function expAll(type){
   if(type==="candidates")expCSV(vc().map(function(c){return{Name:c.name,Classification:c.classification,Phase:c.phase,Consultant:(uById(c.consultantId)||{name:""}).name,Phone:c.phone,Email:c.email,State:c.state,AvailableFrom:c.availableFrom||"",LastCheckin:c.lastCheckin||"",Compliance:cmpScore(c)+"%",Readiness:rdScore(c)+"%",Hot:c.hot?"Yes":"No",Tags:c.tags.join("|")};}), "hca-candidates.csv");
-  if(type==="submissions")expCSV(vc().reduce(function(a,c){return a.concat(c.submissions.map(function(s){var rateClean=cleanRate(s.rate);return{Candidate:c.name,Facility:s.facility,Ward:s.ward,NurseType:s.nurseType||"",Status:s.status,Submitted:s.submittedDate,Rate:rateClean!==""?"$"+rateClean+"/hr":"",Notes:s.notes};}));},[]),"hca-submissions.csv");
+  if(type==="submissions")expCSV(vc().reduce(function(a,c){return a.concat(c.submissions.map(function(s){var rateClean=cleanRate(s.rate);return{Candidate:c.name,Facility:s.facility,Ward:s.ward,NurseType:s.nurseType||"",Status:s.status,Submitted:s.submittedDate,ExpectedStart:s.startDate||"",ExpectedEnd:s.endDate||"",Rate:rateClean!==""?"$"+rateClean+"/hr":"",Notes:s.notes};}));},[]),"hca-submissions.csv");
   if(type==="travel")expCSV(vc().reduce(function(a,c){return a.concat(c.travel.flights.map(function(f){return{Candidate:c.name,Type:"Flight",Detail:f.airline+" "+f.flightNo,Route:f.from+"->"+f.to,Depart:f.departDate,Cost:"$"+f.cost,Approval:f.approvalStatus};})).concat(c.travel.accommodation.map(function(ac){return{Candidate:c.name,Type:"Accommodation",Detail:ac.name,Address:ac.address,CheckIn:ac.checkIn,Cost:"$"+ac.cost+"/"+ac.costUnit,Approval:ac.approvalStatus};})).concat(c.travel.expenses.map(function(e){return{Candidate:c.name,Type:e.type,Detail:e.description,Date:e.date,Cost:"$"+e.amount,Approval:e.approvalStatus};}));},[]),"hca-travel.csv");
   if(type==="contracts")expCSV(vc().reduce(function(a,c){return a.concat(c.contracts.map(function(k){var rateClean=cleanRate(k.rate);return{Candidate:c.name,Facility:k.facility,Ward:k.ward,Status:k.status,Region:k.healthRegion||"",Start:k.startDate,End:k.endDate,Rate:rateClean!==""?"$"+rateClean+"/hr":"",Hours:k.hours,Loading:k.loadingPct?k.loadingPct+"%":"",PerDiem:k.perDiem?"$"+k.perDiem+"/day":"",FirstShift:k.firstShiftTime||"",Supervisor:k.supervisor||"",FlightConfirmed:k.flightConfirmed?"Yes":"No",AccomConfirmed:k.accomConfirmed?"Yes":"No",ShiftConfirmed:k.shiftConfirmed?"Yes":"No",ContractDoc:k.docUrl||"",LastEditedBy:c.lastEditedBy||"",LastEditedAt:c.lastEditedAt||""};}));},[]),"hca-contracts.csv");
 }
@@ -4035,6 +4035,7 @@ function renderSubmissions(){
                   :'')
                 +'<div style="font-size:12px;font-weight:500;color:var(--t1);margin-bottom:4px;padding-right:24px">'+esc(p.cn)+'</div>'
                 +'<div style="font-size:10px;color:var(--t3);margin-bottom:4px">'+esc(p.facility||'-')+(p.ward?' · '+esc(p.ward):'')+'</div>'
+                +(subExpectedText(p)?'<div class="kb-dates" style="font-size:10px;color:var(--t2);margin-bottom:4px">Expected '+esc(subExpectedText(p))+'</div>':'')
                 +(rateClean!==''?'<div style="font-size:10px;color:var(--ok);font-weight:500;margin-bottom:4px">$'+rateClean+'/hr</div>':'')
                 +'<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">'
                 +(p.daysInStage!==null?'<span style="font-size:9px;color:var(--t3)">'+p.daysInStage+'d in stage</span>':'')
@@ -4071,6 +4072,7 @@ function renderSubmissions(){
       +'<td><div class="cp">'+esc(p.cn)+'</div><div class="cs">'+esc(p.cc)+'</div></td>'
       +'<td style="font-size:11px">'+esc(p.facility||"-")+'</td>'
       +'<td style="font-size:10px;color:var(--t3)">'+esc(p.ward||"-")+'</td>'
+      +'<td class="sub-dates" style="font-size:10px;color:var(--t2);white-space:nowrap">'+(esc(subExpectedText(p))||'<span style="color:var(--t3)">-</span>')+'</td>'
       +'<td style="font-size:10px;color:var(--t3)">'+fmt(p.submittedDate)+'</td>'
       +'<td>'+stSel+'</td>'
       +'<td style="font-size:11px;text-align:center;font-weight:500">'+(p.daysOpen!==null?p.daysOpen+'d':'-')+'</td>'
@@ -4082,8 +4084,8 @@ function renderSubmissions(){
 
   document.getElementById("page").innerHTML=heroHtml+'<div class="card">'
     +filterBar
-    +'<table class="tbl"><thead><tr><th>Candidate</th><th>Facility</th><th>Ward</th><th>Submitted</th><th>Status</th><th style="text-align:center">Days Open</th><th>SLA</th><th>Follow-up</th><th>Consultant</th></tr></thead>'
-    +'<tbody>'+(rows||'<tr><td colspan="9"><div class="empty-st">'+I.plane+'<b>'+(all.length?'No submissions match':'No submissions yet')+'</b><p>'+(all.length?'Try adjusting your filters.':'Submit a candidate to a facility to start tracking.')+'</p>'+(all.length?'':'<button class="btn btn-p btn-sm" onclick="nav(\'candidates\')">Go to Candidates</button>')+'</div></td></tr>')+'</tbody></table></div>';
+    +'<table class="tbl"><thead><tr><th>Candidate</th><th>Facility</th><th>Ward</th><th title="Expected dates from the job or the submission. Contract dates take over once a contract exists.">Expected dates</th><th>Submitted</th><th>Status</th><th style="text-align:center">Days Open</th><th>SLA</th><th>Follow-up</th><th>Consultant</th></tr></thead>'
+    +'<tbody>'+(rows||'<tr><td colspan="10"><div class="empty-st">'+I.plane+'<b>'+(all.length?'No submissions match':'No submissions yet')+'</b><p>'+(all.length?'Try adjusting your filters.':'Submit a candidate to a facility to start tracking.')+'</p>'+(all.length?'':'<button class="btn btn-p btn-sm" onclick="nav(\'candidates\')">Go to Candidates</button>')+'</div></td></tr>')+'</tbody></table></div>';
 }
 function renderTravel(){
   var cands=vc();
@@ -6203,6 +6205,7 @@ function cpSubCard(c,s){
     +'<div style="font-size:13px;font-weight:600">'+esc(s.facility)+'</div>'
     +'<div style="font-size:11px;color:var(--t3)">'+esc(s.ward)+(s.nurseType?' · '+esc(s.nurseType):'')+'</div>'
     +(s.submittedDate?'<div style="font-size:10px;color:var(--t3);margin-top:4px">Submitted '+fmt(s.submittedDate)+'</div>':'')
+    +cpSubDatesHtml(c,s)
     +(rateClean!==''?'<div style="font-size:11px;color:var(--ok);font-weight:700;margin-top:4px">$'+rateClean+'/hr</div>':'')
     +cpFollowupHtml(s.id)
     +'</div>'
@@ -6247,6 +6250,77 @@ function renderCpSubmissions(c){
 // ── Contracts section ─────────────────────────────────────────────────────────
 var CONTRACT_STATUSES=['Draft','Signed','Active','Expiring','Completed','Cancelled'];
 function cleanRate(r){var n=parseFloat(r);return isNaN(n)?'':n;}
+// Expected dates on a submission (Known issue 3). These come from the job
+// or are typed in when submitting. Labelled Expected because the contract's
+// dates take over once one exists.
+var SUB_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function subDay(d,withYear){var x=new Date(d);if(isNaN(x))return '';return x.getDate()+' '+SUB_MON[x.getMonth()]+(withYear?' '+x.getFullYear():'');}
+function subDateRange(start,end){
+  if(!start&&!end)return '';
+  if(start&&!end)return 'From '+subDay(start,true);
+  if(!start&&end)return 'Until '+subDay(end,true);
+  var sameYr=new Date(start).getFullYear()===new Date(end).getFullYear();
+  return subDay(start,!sameYr)+' to '+subDay(end,true);
+}
+// Older submissions were saved before dates were captured. Where one is
+// linked to a job that has dates, show the job's dates until someone sets
+// the submission's own.
+function subExpected(s){
+  var st=s.startDate||'',en=s.endDate||'';
+  if(!st&&!en&&s.roleId&&typeof roles!=='undefined'){
+    var ro=roles.find(function(r){return r.id===s.roleId;});
+    if(ro){st=ro.startDate||'';en=ro.endDate||'';}
+  }
+  return {start:st,end:en};
+}
+function subExpectedText(s){var x=subExpected(s);return subDateRange(x.start,x.end);}
+var cpSubDateEdit=null;
+function cpSubDateEditOpen(subId,e){if(e)e.stopPropagation();cpSubDateEdit=subId;renderCandPage();}
+function cpSubDateEditCancel(e){if(e)e.stopPropagation();cpSubDateEdit=null;renderCandPage();}
+function cpSubDateSave(cid,subId,e){
+  if(e)e.stopPropagation();
+  var c=candidates.find(function(x){return x.id===cid;});if(!c)return;
+  var sub=(c.submissions||[]).find(function(x){return x.id===subId;});if(!sub)return;
+  var st=(document.getElementById('cpsd-s-'+subId)||{}).value||'';
+  var en=(document.getElementById('cpsd-e-'+subId)||{}).value||'';
+  if(st&&en&&en<st){showToast('End date is before the start date','err');return;}
+  if(st===(sub.startDate||'')&&en===(sub.endDate||'')){cpSubDateEdit=null;renderCandPage();return;}
+  var prev={startDate:sub.startDate,endDate:sub.endDate};
+  sub.startDate=st;sub.endDate=en;
+  cpSubDateEdit=null;renderCandPage();
+  sb.from('submissions').update({start_date:st||null,end_date:en||null}).eq('id',subId).then(function(r){
+    if(r.error){
+      sub.startDate=prev.startDate;sub.endDate=prev.endDate;
+      showToast('Dates not saved, nothing changed: '+r.error.message,'err');
+      if(curPage==='candidateprofile')renderCandPage();
+      return;
+    }
+    showToast('Expected dates saved');
+    var msg='Expected dates for '+(sub.facility||'submission')+' set to '+(subDateRange(st,en)||'none');
+    var ts=new Date().toISOString();
+    (c.activity||(c.activity=[])).push({type:'System',content:msg,author:CU.name,ts:ts,_synced:true});
+    sb.from('activity').insert({candidate_id:cid,entity_type:'candidate',entity_id:cid,author_id:CU.id,type:'System',content:msg,author:CU.name,ts:ts}).then(function(r2){if(r2.error)console.error('[DB] sub dates activity',r2.error);});
+  });
+}
+function cpSubDatesHtml(c,s){
+  if(cpSubDateEdit===s.id){
+    return '<div class="sub-dt-edit" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">'
+      +'<span class="flt-lbl">Expected</span>'
+      +'<input type="date" id="cpsd-s-'+s.id+'" value="'+esc(subExpected(s).start)+'" style="font-size:11px;padding:3px 6px;border:1px solid var(--border);border-radius:5px">'
+      +'<span style="font-size:10px;color:var(--t3)">to</span>'
+      +'<input type="date" id="cpsd-e-'+s.id+'" value="'+esc(subExpected(s).end)+'" style="font-size:11px;padding:3px 6px;border:1px solid var(--border);border-radius:5px">'
+      +'<button class="btn btn-p btn-xs" onclick="cpSubDateSave('+c.id+','+s.id+',event)">Save</button>'
+      +'<button class="btn btn-g btn-xs" onclick="cpSubDateEditCancel(event)">Cancel</button>'
+      +'</div>';
+  }
+  var txt=subExpectedText(s);
+  var hasK=hasContractForSub(c.id,s.id);
+  return '<div class="sub-dt" style="font-size:10px;color:var(--t2);margin-top:4px;display:flex;align-items:center;gap:6px">'
+    +'<span>'+(txt?'Expected '+esc(txt):'<span style="color:var(--t3)">No expected dates</span>')+'</span>'
+    +(hasK?'<span style="font-size:9px;color:var(--t3)">(contract dates apply)</span>':'')
+    +'<button class="btn-ghost sub-dt-btn" style="font-size:10px;color:var(--brand-mid)" onclick="cpSubDateEditOpen('+s.id+',event)">'+(txt?'Edit':'Add dates')+'</button>'
+    +'</div>';
+}
 
 // ── CV builder ─────────────────────────────────────────────────────────────────
 var CV_CONFIRMED_STATUSES=['Signed','Active','Expiring','Completed'];

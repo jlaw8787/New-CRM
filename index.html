@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Captain Contract — Travel Nursing Platform</title>
+<title>Captain Contract | Travel Nursing Platform</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -161,7 +161,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .mgmt-tile-click{cursor:pointer;transition:box-shadow .12s ease,border-color .12s ease,transform .12s ease}
 .mgmt-tile-click:hover{box-shadow:0 4px 10px rgba(38,33,92,.08),0 20px 36px -22px rgba(38,33,92,.45);border-color:var(--brand);transform:translateY(-1px)}
 
-/* KPI CHIP — shared metric-tile colour system (style pass, Dashboard/Contracts/
+/* KPI CHIP, shared metric-tile colour system (style pass, Dashboard/Contracts/
    Job Board/Facilities/Mgmt). Flat tint, not a gradient. Coloured by MEANING,
    reusing the app's existing semantic tokens (same hues already used for
    badges/alerts elsewhere) rather than a second palette:
@@ -429,7 +429,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .cp-row:hover{background:var(--surface)}
 .cp-val{color:var(--t1);line-height:1.5}
 .cp-full{grid-column:span 2}
-/* Candidate page — layout & left column cards */
+/* Candidate page, layout & left column cards */
 .entity-page{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start;padding:24px}
 .entity-left{position:sticky;top:24px;display:flex;flex-direction:column;gap:12px}
 .entity-right{min-width:0}
@@ -437,7 +437,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .cp-tab{padding:10px 14px;font-size:12px;font-weight:400;color:var(--t3);cursor:pointer;border:none;background:none;border-radius:8px 8px 0 0;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s;white-space:nowrap}
 .cp-tab:hover{color:var(--t1);background:var(--bg)}
 .cp-tab.on{color:var(--brand);font-weight:500;background:var(--brand-l);border-bottom-color:var(--brand)}
-/* CV BUILDER — Captain Contract v2 tokens, scoped under .cvb so nothing here
+/* CV BUILDER, Captain Contract v2 tokens, scoped under .cvb so nothing here
    touches the app's existing --brand/--t1 style system. */
 .cvb{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
 .cvb-panel{position:sticky;top:16px;background:var(--panel);border-radius:11px;box-shadow:var(--sh-b);padding:14px}
@@ -460,7 +460,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .cvb-cur{display:inline-block;font-size:9.5px;font-weight:650;letter-spacing:.05em;color:var(--g11);background:var(--g3);padding:2px 7px;border-radius:5px;margin-left:8px;vertical-align:2px}
 .cvb-pend{font-size:11.5px;color:var(--ink4);line-height:1.6;padding:12px 14px;border-radius:8px;background:var(--panel3);box-shadow:var(--sh-b)}
 .cvb-foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:9px;color:var(--ink4);letter-spacing:.05em;font-weight:550}
-/* CV BUILDER — left control panel */
+/* CV BUILDER, left control panel */
 .cvb-sl{font-size:10px;font-weight:650;letter-spacing:.07em;color:var(--ink4);text-transform:uppercase;margin:16px 0 8px}
 .cvb-sl:first-child{margin-top:0}
 .cvb-seg{display:flex;padding:3px;background:var(--panel2);border-radius:9px;box-shadow:var(--sh-b);gap:3px}
@@ -480,7 +480,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .cvb-mv button:hover{color:var(--v9)}
 .cvb-mv button:disabled{opacity:.3;cursor:default}
 .cvb-mv svg{width:11px;height:11px;stroke-width:2.6}
-/* MESSAGES THREAD — scoped under .msg so nothing here touches existing styles */
+/* MESSAGES THREAD, scoped under .msg so nothing here touches existing styles */
 .msg-thread{width:100%;height:100%;position:relative;background:#fff;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;
  box-shadow:0 0 0 1px rgba(22,21,26,.05),0 2px 6px rgba(22,21,26,.05),0 24px 60px rgba(22,21,26,.14),0 8px 20px rgba(22,21,26,.07)}
 .msg-scroll{flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column}
@@ -956,7 +956,7 @@ textarea.tpl-input{resize:vertical;min-height:70px;line-height:1.4}
 .sb-mute.muted{color:#ffd166;border-color:#ffd166}
 .jb-new-chip{background:var(--danger);color:#fff;font-size:8px;font-weight:500;letter-spacing:.05em;padding:1px 5px;border-radius:3px;text-transform:uppercase}
 
-/* ── AI ASSISTANT (Stage 1 — shell only, no responses) ──────────────────── */
+/* ── AI ASSISTANT (Stage 1, shell only, no responses) ──────────────────── */
 .ai-launcher{position:fixed;bottom:24px;right:24px;z-index:450;display:flex;align-items:center;gap:9px;background:var(--brand-grad);color:#fff;border:none;border-radius:999px;padding:8px 18px 8px 8px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(38,33,92,.35),0 2px 6px rgba(38,33,92,.2);transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease,visibility .15s}
 .ai-launcher:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(38,33,92,.4),0 4px 10px rgba(38,33,92,.25)}
 .ai-launcher img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
@@ -989,7 +989,7 @@ textarea.tpl-input{resize:vertical;min-height:70px;line-height:1.4}
 .ai-send:hover{transform:scale(1.06)}
 @media (max-width:640px){.ai-panel{width:100vw;max-width:100vw}}
 
-/* ── AI ASSISTANT Stage 2 — scripted responses ──────────────────────────── */
+/* ── AI ASSISTANT Stage 2, scripted responses ──────────────────────────── */
 .ai-bubble.user{background:var(--brand-grad);color:#fff;border-radius:14px 14px 4px 14px;margin-left:auto}
 .ai-bubble.ai-typing{display:flex;gap:4px;align-items:center;padding:12px 14px}
 .ai-bubble.ai-typing span{width:6px;height:6px;border-radius:50%;background:var(--t3);animation:aiTypingBounce 1.1s infinite ease-in-out}
@@ -1213,7 +1213,7 @@ textarea.fnote-inp{resize:vertical;min-height:76px;line-height:1.5}
 <div class="toast" id="toast"></div>
 <div class="job-toast-stack" id="job-toast-stack"></div>
 
-<!-- AI ASSISTANT (Stage 1 — UI shell only, no responses yet) -->
+<!-- AI ASSISTANT (Stage 1, UI shell only, no responses yet) -->
 <button class="ai-launcher" id="ai-launcher" onclick="toggleAssistant()">
   <img src="Images/robot-assistant.webp" alt="">
   <span>Ask assistant</span>
@@ -1230,7 +1230,7 @@ textarea.fnote-inp{resize:vertical;min-height:76px;line-height:1.5}
   <div class="ai-msgs" id="ai-msgs">
     <div class="ai-msg">
       <img src="Images/robot-assistant.webp" alt="" class="ai-msg-avatar">
-      <div class="ai-bubble">Hi, I'm your assistant — still a preview, but I can already draft a follow-up, summarise a candidate you're viewing, prep a submission email, or run through what's on today. Try a quick action below, or just ask.</div>
+      <div class="ai-bubble">Hi, I'm your assistant, still a preview, but I can already draft a follow-up, summarise a candidate you're viewing, prep a submission email, or run through what's on today. Try a quick action below, or just ask.</div>
     </div>
   </div>
   <div class="ai-chips">
@@ -1293,63 +1293,63 @@ var ROLES={"ops":"Operations Manager","consultant":"Consultant","admin":"Admin"}
 // STATE/REGION RATES
 var SR={
   NT:{label:"Northern Territory",color:"#b01c1c",regions:{
-    "NT — Darwin Metro":{hours:38,loading:0,pd:0,note:"Darwin metro. Standard hours, no remote loading.",
+    "NT - Darwin Metro":{hours:38,loading:0,pd:0,note:"Darwin metro. Standard hours, no remote loading.",
       bands:[{b:"RN Grad/Grade 1",mn:42,mx:48},{b:"RN Grade 2 (2-3yr)",mn:48,mx:55},{b:"RN Grade 3 (3-5yr)",mn:55,mx:62},{b:"RN Grade 4 (5-8yr)",mn:62,mx:70},{b:"RN Grade 5/Senior",mn:70,mx:80},{b:"NUM/Team Leader",mn:78,mx:92},{b:"Clinical Nurse Specialist",mn:72,mx:85}]},
-    "NT — Katherine/Tennant Creek":{hours:38,loading:15,pd:65,note:"Regional NT. 15% loading. Per diem $65/day.",
+    "NT - Katherine/Tennant Creek":{hours:38,loading:15,pd:65,note:"Regional NT. 15% loading. Per diem $65/day.",
       bands:[{b:"RN Grad/Grade 1",mn:48,mx:56},{b:"RN Grade 2 (2-3yr)",mn:56,mx:64},{b:"RN Grade 3 (3-5yr)",mn:64,mx:73},{b:"RN Grade 4 (5-8yr)",mn:73,mx:82},{b:"RN Grade 5/Senior",mn:82,mx:94},{b:"NUM/Team Leader",mn:90,mx:108},{b:"Clinical Nurse Specialist",mn:84,mx:98}]},
-    "NT — Alice Springs":{hours:38,loading:18,pd:70,note:"Alice Springs. 18% loading. Per diem $70/day.",
+    "NT - Alice Springs":{hours:38,loading:18,pd:70,note:"Alice Springs. 18% loading. Per diem $70/day.",
       bands:[{b:"RN Grad/Grade 1",mn:50,mx:58},{b:"RN Grade 2 (2-3yr)",mn:58,mx:67},{b:"RN Grade 3 (3-5yr)",mn:67,mx:77},{b:"RN Grade 4 (5-8yr)",mn:77,mx:87},{b:"RN Grade 5/Senior",mn:87,mx:100},{b:"NUM/Team Leader",mn:96,mx:114},{b:"Clinical Nurse Specialist",mn:89,mx:103}]},
-    "NT — Remote/Bush Nursing":{hours:40,loading:25,pd:80,note:"Classified remote. 25% loading. Per diem $80/day. 40hr week.",
+    "NT - Remote/Bush Nursing":{hours:40,loading:25,pd:80,note:"Classified remote. 25% loading. Per diem $80/day. 40hr week.",
       bands:[{b:"RN Grad/Grade 1",mn:54,mx:64},{b:"RN Grade 2 (2-3yr)",mn:64,mx:75},{b:"RN Grade 3 (3-5yr)",mn:75,mx:87},{b:"RN Grade 4 (5-8yr)",mn:87,mx:100},{b:"RN Grade 5/Senior",mn:100,mx:115},{b:"NUM/Team Leader",mn:108,mx:128},{b:"Clinical Nurse Specialist",mn:102,mx:118}]}}},
   QLD:{label:"Queensland",color:"#8a0000",regions:{
-    "QLD — Metro North/Metro South":{hours:38,loading:0,pd:0,note:"Brisbane metro. Standard QLD Health award.",
+    "QLD - Metro North/Metro South":{hours:38,loading:0,pd:0,note:"Brisbane metro. Standard QLD Health award.",
       bands:[{b:"RN Grade 1 (Grad)",mn:40,mx:46},{b:"RN Grade 2 (2-4yr)",mn:46,mx:53},{b:"RN Grade 3 (4-6yr)",mn:53,mx:60},{b:"RN Grade 4 (6-9yr)",mn:60,mx:68},{b:"RN Grade 5/Senior",mn:68,mx:78},{b:"NUM Level 1",mn:75,mx:88},{b:"NUM Level 2",mn:86,mx:100},{b:"Clinical Nurse",mn:68,mx:80}]},
-    "QLD — Far North (Cairns/Townsville)":{hours:38,loading:12,pd:55,note:"Cairns Base, Townsville University. 12% loading. Per diem $55/day.",
+    "QLD - Far North (Cairns/Townsville)":{hours:38,loading:12,pd:55,note:"Cairns Base, Townsville University. 12% loading. Per diem $55/day.",
       bands:[{b:"RN Grade 1 (Grad)",mn:45,mx:52},{b:"RN Grade 2 (2-4yr)",mn:52,mx:60},{b:"RN Grade 3 (4-6yr)",mn:60,mx:68},{b:"RN Grade 4 (6-9yr)",mn:68,mx:77},{b:"RN Grade 5/Senior",mn:77,mx:88},{b:"NUM Level 1",mn:85,mx:100},{b:"NUM Level 2",mn:97,mx:113},{b:"Clinical Nurse",mn:78,mx:91}]},
-    "QLD — Central West/Outback":{hours:40,loading:22,pd:75,note:"Mt Isa, Longreach, Charleville. 22% loading. Per diem $75/day. 40hr week.",
+    "QLD - Central West/Outback":{hours:40,loading:22,pd:75,note:"Mt Isa, Longreach, Charleville. 22% loading. Per diem $75/day. 40hr week.",
       bands:[{b:"RN Grade 1 (Grad)",mn:50,mx:60},{b:"RN Grade 2 (2-4yr)",mn:60,mx:70},{b:"RN Grade 3 (4-6yr)",mn:70,mx:81},{b:"RN Grade 4 (6-9yr)",mn:81,mx:93},{b:"RN Grade 5/Senior",mn:93,mx:107},{b:"NUM Level 1",mn:102,mx:120},{b:"NUM Level 2",mn:117,mx:136},{b:"Clinical Nurse",mn:95,mx:110}]},
-    "QLD — Sunshine Coast/Gold Coast":{hours:38,loading:0,pd:0,note:"SC and GC public health. Standard metro award.",
+    "QLD - Sunshine Coast/Gold Coast":{hours:38,loading:0,pd:0,note:"SC and GC public health. Standard metro award.",
       bands:[{b:"RN Grade 1 (Grad)",mn:40,mx:46},{b:"RN Grade 2 (2-4yr)",mn:46,mx:53},{b:"RN Grade 3 (4-6yr)",mn:53,mx:61},{b:"RN Grade 4 (6-9yr)",mn:61,mx:70},{b:"RN Grade 5/Senior",mn:70,mx:80},{b:"NUM Level 1",mn:77,mx:91},{b:"NUM Level 2",mn:88,mx:103},{b:"Clinical Nurse",mn:70,mx:82}]}}},
   WA:{label:"Western Australia",color:"#0040a0",regions:{
-    "WA — Perth Metro":{hours:38,loading:0,pd:0,note:"Perth metro public hospitals. WA Health award.",
+    "WA - Perth Metro":{hours:38,loading:0,pd:0,note:"Perth metro public hospitals. WA Health award.",
       bands:[{b:"RN Level 1 (Grad)",mn:41,mx:47},{b:"RN Level 2 (2-4yr)",mn:47,mx:54},{b:"RN Level 3 (4-7yr)",mn:54,mx:62},{b:"RN Level 4 (7-10yr)",mn:62,mx:71},{b:"RN Level 5/Senior",mn:71,mx:82},{b:"CNC/NUM",mn:80,mx:95}]},
-    "WA — Kimberley (Broome/Kununurra)":{hours:38,loading:20,pd:78,note:"Broome Regional, Kununurra. 20% loading. Per diem $78/day.",
+    "WA - Kimberley (Broome/Kununurra)":{hours:38,loading:20,pd:78,note:"Broome Regional, Kununurra. 20% loading. Per diem $78/day.",
       bands:[{b:"RN Level 1 (Grad)",mn:50,mx:58},{b:"RN Level 2 (2-4yr)",mn:58,mx:66},{b:"RN Level 3 (4-7yr)",mn:66,mx:76},{b:"RN Level 4 (7-10yr)",mn:76,mx:87},{b:"RN Level 5/Senior",mn:87,mx:100},{b:"CNC/NUM",mn:97,mx:114}]},
-    "WA — Pilbara (Karratha/Port Hedland)":{hours:40,loading:25,pd:88,note:"Pilbara region. 25% loading. Per diem $88/day. 40hr week.",
+    "WA - Pilbara (Karratha/Port Hedland)":{hours:40,loading:25,pd:88,note:"Pilbara region. 25% loading. Per diem $88/day. 40hr week.",
       bands:[{b:"RN Level 1 (Grad)",mn:54,mx:63},{b:"RN Level 2 (2-4yr)",mn:63,mx:73},{b:"RN Level 3 (4-7yr)",mn:73,mx:84},{b:"RN Level 4 (7-10yr)",mn:84,mx:96},{b:"RN Level 5/Senior",mn:96,mx:111},{b:"CNC/NUM",mn:108,mx:126}]},
-    "WA — Goldfields (Kalgoorlie)":{hours:38,loading:18,pd:68,note:"Kalgoorlie Health Campus. 18% loading. Per diem $68/day.",
+    "WA - Goldfields (Kalgoorlie)":{hours:38,loading:18,pd:68,note:"Kalgoorlie Health Campus. 18% loading. Per diem $68/day.",
       bands:[{b:"RN Level 1 (Grad)",mn:49,mx:56},{b:"RN Level 2 (2-4yr)",mn:56,mx:64},{b:"RN Level 3 (4-7yr)",mn:64,mx:74},{b:"RN Level 4 (7-10yr)",mn:74,mx:84},{b:"RN Level 5/Senior",mn:84,mx:97},{b:"CNC/NUM",mn:94,mx:110}]},
-    "WA — Great Southern/Midwest":{hours:38,loading:15,pd:60,note:"Albany, Geraldton, Bunbury. 15% loading. Per diem $60/day.",
+    "WA - Great Southern/Midwest":{hours:38,loading:15,pd:60,note:"Albany, Geraldton, Bunbury. 15% loading. Per diem $60/day.",
       bands:[{b:"RN Level 1 (Grad)",mn:47,mx:54},{b:"RN Level 2 (2-4yr)",mn:54,mx:62},{b:"RN Level 3 (4-7yr)",mn:62,mx:71},{b:"RN Level 4 (7-10yr)",mn:71,mx:81},{b:"RN Level 5/Senior",mn:81,mx:94},{b:"CNC/NUM",mn:90,mx:106}]}}},
   SA:{label:"South Australia",color:"#6936b8",regions:{
-    "SA — Adelaide Metro":{hours:38,loading:0,pd:0,note:"RAH, Flinders, Lyell McEwin. Standard SA Health award.",
+    "SA - Adelaide Metro":{hours:38,loading:0,pd:0,note:"RAH, Flinders, Lyell McEwin. Standard SA Health award.",
       bands:[{b:"RN/M Grade 1 (Grad)",mn:40,mx:46},{b:"RN/M Grade 2",mn:46,mx:53},{b:"RN/M Grade 3",mn:53,mx:61},{b:"RN/M Grade 4",mn:61,mx:70},{b:"RN/M Grade 5/Senior",mn:70,mx:80},{b:"NUM/CNC",mn:77,mx:92}]},
-    "SA — Country (Whyalla/Mt Gambier)":{hours:38,loading:10,pd:50,note:"Country SA Health. 10% loading. Per diem $50/day.",
+    "SA - Country (Whyalla/Mt Gambier)":{hours:38,loading:10,pd:50,note:"Country SA Health. 10% loading. Per diem $50/day.",
       bands:[{b:"RN/M Grade 1 (Grad)",mn:44,mx:51},{b:"RN/M Grade 2",mn:51,mx:58},{b:"RN/M Grade 3",mn:58,mx:67},{b:"RN/M Grade 4",mn:67,mx:77},{b:"RN/M Grade 5/Senior",mn:77,mx:88},{b:"NUM/CNC",mn:84,mx:100}]},
-    "SA — Remote (Outback/APY Lands)":{hours:40,loading:22,pd:80,note:"Remote SA and APY Lands. 22% loading. Per diem $80/day. 40hr week.",
+    "SA - Remote (Outback/APY Lands)":{hours:40,loading:22,pd:80,note:"Remote SA and APY Lands. 22% loading. Per diem $80/day. 40hr week.",
       bands:[{b:"RN/M Grade 1 (Grad)",mn:50,mx:59},{b:"RN/M Grade 2",mn:59,mx:68},{b:"RN/M Grade 3",mn:68,mx:78},{b:"RN/M Grade 4",mn:78,mx:90},{b:"RN/M Grade 5/Senior",mn:90,mx:104},{b:"NUM/CNC",mn:98,mx:116}]}}},
   NSW:{label:"New South Wales",color:"#0a7a72",regions:{
-    "NSW — Metro (Sydney)":{hours:38,loading:0,pd:0,note:"Sydney metro LHDs. Standard NSW Health award.",
+    "NSW - Metro (Sydney)":{hours:38,loading:0,pd:0,note:"Sydney metro LHDs. Standard NSW Health award.",
       bands:[{b:"RN Grade 1 (Grad)",mn:39,mx:45},{b:"RN Grade 2 (yr 2-3)",mn:45,mx:52},{b:"RN Grade 3 (yr 4-6)",mn:52,mx:60},{b:"RN Grade 4 (yr 7+)",mn:60,mx:69},{b:"CNC Grade 1",mn:67,mx:78},{b:"CNC Grade 2",mn:76,mx:90},{b:"NUM",mn:74,mx:88}]},
-    "NSW — Rural (Dubbo/Orange/Wagga)":{hours:38,loading:10,pd:48,note:"Rural LHDs. 10% rural loading. Per diem $48/day.",
+    "NSW - Rural (Dubbo/Orange/Wagga)":{hours:38,loading:10,pd:48,note:"Rural LHDs. 10% rural loading. Per diem $48/day.",
       bands:[{b:"RN Grade 1 (Grad)",mn:43,mx:50},{b:"RN Grade 2 (yr 2-3)",mn:50,mx:57},{b:"RN Grade 3 (yr 4-6)",mn:57,mx:66},{b:"RN Grade 4 (yr 7+)",mn:66,mx:76},{b:"CNC Grade 1",mn:74,mx:86},{b:"CNC Grade 2",mn:84,mx:99},{b:"NUM",mn:81,mx:97}]},
-    "NSW — Remote (Far West/Broken Hill)":{hours:40,loading:20,pd:72,note:"Far West LHD. 20% loading. Per diem $72/day. 40hr week.",
+    "NSW - Remote (Far West/Broken Hill)":{hours:40,loading:20,pd:72,note:"Far West LHD. 20% loading. Per diem $72/day. 40hr week.",
       bands:[{b:"RN Grade 1 (Grad)",mn:48,mx:56},{b:"RN Grade 2 (yr 2-3)",mn:56,mx:64},{b:"RN Grade 3 (yr 4-6)",mn:64,mx:74},{b:"RN Grade 4 (yr 7+)",mn:74,mx:85},{b:"CNC Grade 1",mn:83,mx:96},{b:"CNC Grade 2",mn:94,mx:109},{b:"NUM",mn:91,mx:107}]}}},
   VIC:{label:"Victoria",color:"#0a7040",regions:{
-    "VIC — Metro Melbourne":{hours:38,loading:0,pd:0,note:"Metro Melbourne health services. Standard VIC award.",
+    "VIC - Metro Melbourne":{hours:38,loading:0,pd:0,note:"Metro Melbourne health services. Standard VIC award.",
       bands:[{b:"RN Grade 1 (Grad)",mn:38,mx:44},{b:"RN Grade 2 (yr 2-3)",mn:44,mx:51},{b:"RN Grade 3 (yr 4-6)",mn:51,mx:59},{b:"RN Grade 4 (yr 7+)",mn:59,mx:68},{b:"RN Grade 5/Senior",mn:68,mx:78},{b:"NUM Grade 1",mn:72,mx:86},{b:"NUM Grade 2",mn:83,mx:98}]},
-    "VIC — Regional (Ballarat/Bendigo/Geelong)":{hours:38,loading:8,pd:42,note:"Regional health services. 8% loading. Per diem $42/day.",
+    "VIC - Regional (Ballarat/Bendigo/Geelong)":{hours:38,loading:8,pd:42,note:"Regional health services. 8% loading. Per diem $42/day.",
       bands:[{b:"RN Grade 1 (Grad)",mn:41,mx:48},{b:"RN Grade 2 (yr 2-3)",mn:48,mx:55},{b:"RN Grade 3 (yr 4-6)",mn:55,mx:64},{b:"RN Grade 4 (yr 7+)",mn:64,mx:73},{b:"RN Grade 5/Senior",mn:73,mx:84},{b:"NUM Grade 1",mn:78,mx:93},{b:"NUM Grade 2",mn:89,mx:106}]},
-    "VIC — Rural/Isolated (Mallee/Wimmera)":{hours:40,loading:16,pd:60,note:"Rural and isolated. 16% loading. Per diem $60/day. 40hr week.",
+    "VIC - Rural/Isolated (Mallee/Wimmera)":{hours:40,loading:16,pd:60,note:"Rural and isolated. 16% loading. Per diem $60/day. 40hr week.",
       bands:[{b:"RN Grade 1 (Grad)",mn:45,mx:52},{b:"RN Grade 2 (yr 2-3)",mn:52,mx:60},{b:"RN Grade 3 (yr 4-6)",mn:60,mx:69},{b:"RN Grade 4 (yr 7+)",mn:69,mx:80},{b:"RN Grade 5/Senior",mn:80,mx:92},{b:"NUM Grade 1",mn:86,mx:102},{b:"NUM Grade 2",mn:98,mx:116}]}}}
 };
 function getRD(rk){for(var st of Object.values(SR)){if(st.regions[rk])return st.regions[rk];}return null;}
 
 var RC={
-  "NT Remote":{label:"NT Remote",color:"#b01c1c",extra:[{key:"ochre",name:"Ochre Card (NT WWC)",desc:"Mandatory for all NT placements",req:true},{key:"cultural_nt",name:"Cultural Safety Training — NT",desc:"First Nations cultural awareness",req:true}]},
-  "QLD Remote":{label:"QLD Remote",color:"#8a0000",extra:[{key:"blue_card",name:"Queensland Blue Card",desc:"QLD Working With Children",req:true},{key:"cultural_qld",name:"Cultural Safety Training — QLD",desc:"First Nations cultural awareness",req:true}]},
-  "WA Remote":{label:"WA Remote",color:"#0040a0",extra:[{key:"wa_wwc",name:"WA WWC Check",desc:"State-specific",req:true},{key:"cultural_wa",name:"Cultural Safety Training — WA",desc:"First Nations cultural awareness",req:true}]},
-  "SA Remote":{label:"SA Remote",color:"#6936b8",extra:[{key:"sa_wwc",name:"SA WWC Check",desc:"State-specific",req:true},{key:"cultural_sa",name:"Cultural Safety Training — SA",desc:"First Nations cultural awareness",req:true}]},
+  "NT Remote":{label:"NT Remote",color:"#b01c1c",extra:[{key:"ochre",name:"Ochre Card (NT WWC)",desc:"Mandatory for all NT placements",req:true},{key:"cultural_nt",name:"Cultural Safety Training (NT)",desc:"First Nations cultural awareness",req:true}]},
+  "QLD Remote":{label:"QLD Remote",color:"#8a0000",extra:[{key:"blue_card",name:"Queensland Blue Card",desc:"QLD Working With Children",req:true},{key:"cultural_qld",name:"Cultural Safety Training (QLD)",desc:"First Nations cultural awareness",req:true}]},
+  "WA Remote":{label:"WA Remote",color:"#0040a0",extra:[{key:"wa_wwc",name:"WA WWC Check",desc:"State-specific",req:true},{key:"cultural_wa",name:"Cultural Safety Training (WA)",desc:"First Nations cultural awareness",req:true}]},
+  "SA Remote":{label:"SA Remote",color:"#6936b8",extra:[{key:"sa_wwc",name:"SA WWC Check",desc:"State-specific",req:true},{key:"cultural_sa",name:"Cultural Safety Training (SA)",desc:"First Nations cultural awareness",req:true}]},
   "Metro":{label:"Metro",color:"#0050c8",extra:[{key:"metro_ori",name:"Hospital Orientation",desc:"Facility-specific orientation",req:true}]},
   "ICU":{label:"ICU/CCU",color:"#b01c1c",extra:[{key:"icu_acls",name:"Advanced Cardiac Life Support",desc:"Current ACLS certification",req:true},{key:"icu_vent",name:"Ventilator Competency",desc:"Demonstrated competency",req:true}]},
   "Theatre":{label:"Theatre",color:"#6936b8",extra:[{key:"th_scrub",name:"Scrub/Scout Competency",desc:"Facility-specific theatre competency",req:true},{key:"th_sterile",name:"Sterile Field Competency",desc:"Demonstrated sterile technique",req:true}]},
@@ -1365,7 +1365,7 @@ var users=[
   {id:6,name:"Tom W.",initials:"TW",role:"admin",color:"#8a0000",targets:{p:0,s:0,rev:0,hrs:0},adminFor:[2,4],editLevel:"Compliance & travel only"}
 ];
 var facilities=[
-  {id:1,name:"Royal Darwin Hospital",state:"NT",region:"NT — Darwin Metro",type:"Public",beds:350,
+  {id:1,name:"Royal Darwin Hospital",state:"NT",region:"NT - Darwin Metro",type:"Public",beds:350,
    wards:[
      {name:"ICU/CCU",nurseTypes:["RN"]},
      {name:"Emergency",nurseTypes:["RN","EN"]},
@@ -1375,7 +1375,7 @@ var facilities=[
    ],
    contactName:"Karen Yates",contactEmail:"karen.yates@nt.gov.au",contactPhone:"08 8922 8888",
    notes:"Preferred facility. Strong relationship."},
-  {id:2,name:"Cairns Base Hospital",state:"QLD",region:"QLD — Far North",type:"Public",beds:531,
+  {id:2,name:"Cairns Base Hospital",state:"QLD",region:"QLD - Far North",type:"Public",beds:531,
    wards:[
      {name:"ICU/CCU",nurseTypes:["RN"]},
      {name:"Emergency",nurseTypes:["RN","EN"]},
@@ -1385,7 +1385,7 @@ var facilities=[
    ],
    contactName:"Ben Watkins",contactEmail:"ben.watkins@health.qld.gov.au",contactPhone:"07 4226 0000",
    notes:"Good volume. Paeds ward expanding Q3."},
-  {id:3,name:"Alice Springs Hospital",state:"NT",region:"NT — Alice Springs",type:"Public",beds:183,
+  {id:3,name:"Alice Springs Hospital",state:"NT",region:"NT - Alice Springs",type:"Public",beds:183,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Theatre",nurseTypes:["RN"]},
@@ -1394,7 +1394,7 @@ var facilities=[
    ],
    contactName:"Susan Hill",contactEmail:"susan.hill@nt.gov.au",contactPhone:"08 8951 7777",
    notes:"Remote loading applies. Housing provided on site."},
-  {id:4,name:"Townsville University Hospital",state:"QLD",region:"QLD — Far North",type:"Public",beds:750,
+  {id:4,name:"Townsville University Hospital",state:"QLD",region:"QLD - Far North",type:"Public",beds:750,
    wards:[
      {name:"ICU/CCU",nurseTypes:["RN"]},
      {name:"Emergency",nurseTypes:["RN","EN"]},
@@ -1404,19 +1404,19 @@ var facilities=[
    ],
    contactName:"Mark Torres",contactEmail:"mark.torres@health.qld.gov.au",contactPhone:"07 4433 1111",
    notes:"Large facility. Multiple wards active."},
-  {id:5,name:"Katherine Hospital",state:"NT",region:"NT — Katherine/Tennant Creek",type:"Public",beds:54,
+  {id:5,name:"Katherine Hospital",state:"NT",region:"NT - Katherine/Tennant Creek",type:"Public",beds:54,
    wards:[{name:"Multipurpose (Acute/ED/Aged)",nurseTypes:["RN","EN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
-   notes:"MPS facility — generalist nursing across acute, ED and aged care."},
-  {id:6,name:"Tennant Creek Hospital",state:"NT",region:"NT — Katherine/Tennant Creek",type:"Public",beds:24,
+   notes:"MPS facility, generalist nursing across acute, ED and aged care."},
+  {id:6,name:"Tennant Creek Hospital",state:"NT",region:"NT - Katherine/Tennant Creek",type:"Public",beds:24,
    wards:[{name:"Multipurpose (Acute/ED/Aged)",nurseTypes:["RN","EN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"MPS facility. Very remote. High loading applies."},
-  {id:7,name:"Gove District Hospital",state:"NT",region:"NT — Remote",type:"Public",beds:42,
+  {id:7,name:"Gove District Hospital",state:"NT",region:"NT - Remote",type:"Public",beds:42,
    wards:[{name:"Multipurpose (Acute/ED/Aged)",nurseTypes:["RN","EN"]},{name:"Renal/Dialysis",nurseTypes:["RN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Remote NE Arnhem Land. FIFO common."},
-  {id:8,name:"Mount Isa Hospital",state:"QLD",region:"QLD — North West",type:"Public",beds:100,
+  {id:8,name:"Mount Isa Hospital",state:"QLD",region:"QLD - North West",type:"Public",beds:100,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Medical/Surgical",nurseTypes:["RN","EN"]},
@@ -1424,7 +1424,7 @@ var facilities=[
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Regional hub for NW Queensland."},
-  {id:9,name:"Broome Hospital",state:"WA",region:"WA — Kimberley",type:"Public",beds:60,
+  {id:9,name:"Broome Hospital",state:"WA",region:"WA - Kimberley",type:"Public",beds:60,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Medical/Surgical",nurseTypes:["RN","EN"]},
@@ -1432,30 +1432,30 @@ var facilities=[
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Kimberley regional hub. Wet season access issues Nov-Apr."},
-  {id:10,name:"Derby Hospital",state:"WA",region:"WA — Kimberley",type:"Public",beds:36,
+  {id:10,name:"Derby Hospital",state:"WA",region:"WA - Kimberley",type:"Public",beds:36,
    wards:[{name:"Multipurpose (Acute/ED/Aged)",nurseTypes:["RN","EN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"MPS facility. Remote Kimberley."},
-  {id:11,name:"Kununurra District Hospital",state:"WA",region:"WA — Kimberley",type:"Public",beds:30,
+  {id:11,name:"Kununurra District Hospital",state:"WA",region:"WA - Kimberley",type:"Public",beds:30,
    wards:[{name:"Multipurpose (Acute/ED/Aged)",nurseTypes:["RN","EN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"MPS facility. East Kimberley."},
-  {id:12,name:"Port Hedland Health Campus",state:"WA",region:"WA — Pilbara",type:"Public",beds:70,
+  {id:12,name:"Port Hedland Health Campus",state:"WA",region:"WA - Pilbara",type:"Public",beds:70,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Medical/Surgical",nurseTypes:["RN","EN"]}
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Pilbara regional. Mining-area allowances common."},
-  {id:13,name:"Karratha Health Campus",state:"WA",region:"WA — Pilbara",type:"Public",beds:32,
+  {id:13,name:"Karratha Health Campus",state:"WA",region:"WA - Pilbara",type:"Public",beds:32,
    wards:[{name:"Multipurpose (Acute/ED/Aged)",nurseTypes:["RN","EN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"MPS facility. Pilbara."},
-  {id:14,name:"Alice Springs Renal (Purple House network)",state:"NT",region:"NT — Alice Springs",type:"Public",beds:0,
+  {id:14,name:"Alice Springs Renal (Purple House network)",state:"NT",region:"NT - Alice Springs",type:"Public",beds:0,
    wards:[{name:"Renal/Dialysis",nurseTypes:["RN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Dialysis specific roles. Often urgent need."},
-  {id:15,name:"Mount Gambier Hospital",state:"SA",region:"SA — South East",type:"Public",beds:90,
+  {id:15,name:"Mount Gambier Hospital",state:"SA",region:"SA - South East",type:"Public",beds:90,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Medical/Surgical",nurseTypes:["RN","EN"]},
@@ -1463,18 +1463,18 @@ var facilities=[
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Regional SA hub."},
-  {id:16,name:"Port Augusta Hospital",state:"SA",region:"SA — Outback",type:"Public",beds:65,
+  {id:16,name:"Port Augusta Hospital",state:"SA",region:"SA - Outback",type:"Public",beds:65,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Medical/Surgical",nurseTypes:["RN","EN"]}
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Gateway to SA outback region."},
-  {id:17,name:"Ceduna District Health Service",state:"SA",region:"SA — Far West",type:"Public",beds:20,
+  {id:17,name:"Ceduna District Health Service",state:"SA",region:"SA - Far West",type:"Public",beds:20,
    wards:[{name:"Multipurpose (Acute/ED/Aged)",nurseTypes:["RN","EN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"MPS facility. Very remote SA."},
-  {id:18,name:"Broken Hill Health Service",state:"NSW",region:"NSW — Far West",type:"Public",beds:100,
+  {id:18,name:"Broken Hill Health Service",state:"NSW",region:"NSW - Far West",type:"Public",beds:100,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Medical/Surgical",nurseTypes:["RN","EN"]},
@@ -1482,7 +1482,7 @@ var facilities=[
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Far West NSW regional hub."},
-  {id:19,name:"Dubbo Base Hospital",state:"NSW",region:"NSW — Central West",type:"Public",beds:329,
+  {id:19,name:"Dubbo Base Hospital",state:"NSW",region:"NSW - Central West",type:"Public",beds:329,
    wards:[
      {name:"ICU/CCU",nurseTypes:["RN"]},
      {name:"Emergency",nurseTypes:["RN","EN"]},
@@ -1491,11 +1491,11 @@ var facilities=[
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Major regional referral hospital."},
-  {id:20,name:"Bourke Multi Purpose Service",state:"NSW",region:"NSW — Far West",type:"Public",beds:18,
+  {id:20,name:"Bourke Multi Purpose Service",state:"NSW",region:"NSW - Far West",type:"Public",beds:18,
    wards:[{name:"Multipurpose (Acute/ED/Aged)",nurseTypes:["RN","EN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"MPS facility. Far western NSW."},
-  {id:21,name:"Mildura Base Public Hospital",state:"VIC",region:"VIC — Mallee",type:"Public",beds:250,
+  {id:21,name:"Mildura Base Public Hospital",state:"VIC",region:"VIC - Mallee",type:"Public",beds:250,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Medical/Surgical",nurseTypes:["RN","EN"]},
@@ -1503,14 +1503,14 @@ var facilities=[
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Major regional Victorian facility."},
-  {id:22,name:"Swan Hill District Health",state:"VIC",region:"VIC — Mallee",type:"Public",beds:60,
+  {id:22,name:"Swan Hill District Health",state:"VIC",region:"VIC - Mallee",type:"Public",beds:60,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Medical/Surgical",nurseTypes:["RN","EN"]}
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Regional Victoria."},
-  {id:23,name:"Launceston General Hospital",state:"TAS",region:"TAS — North",type:"Public",beds:330,
+  {id:23,name:"Launceston General Hospital",state:"TAS",region:"TAS - North",type:"Public",beds:330,
    wards:[
      {name:"ICU/CCU",nurseTypes:["RN"]},
      {name:"Emergency",nurseTypes:["RN","EN"]},
@@ -1518,14 +1518,14 @@ var facilities=[
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"Major Northern Tasmania hospital."},
-  {id:24,name:"Mersey Community Hospital",state:"TAS",region:"TAS — North West",type:"Public",beds:104,
+  {id:24,name:"Mersey Community Hospital",state:"TAS",region:"TAS - North West",type:"Public",beds:104,
    wards:[
      {name:"Emergency",nurseTypes:["RN","EN"]},
      {name:"Medical/Surgical",nurseTypes:["RN","EN"]}
    ],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"North West Tasmania."},
-  {id:25,name:"Charleville Hospital",state:"QLD",region:"QLD — South West",type:"Public",beds:24,
+  {id:25,name:"Charleville Hospital",state:"QLD",region:"QLD - South West",type:"Public",beds:24,
    wards:[{name:"Multipurpose (Acute/ED/Aged)",nurseTypes:["RN","EN"]}],
    contactName:"",contactEmail:"",contactPhone:"",
    notes:"MPS facility. South West Queensland."}
@@ -1556,10 +1556,10 @@ var candidates=[
    regions:["QLD Remote","Paediatrics"],preferences:"Remote QLD preferred. Flexible on duration.",
    travelLocations:["Remote QLD","Cairns"],travelNotes:"Available mid-July.",tags:["Paeds","Hot","QLD"],
    activity:[
-     {id:9007,type:"Note",content:"Strong paeds background. 6 years at Royal Childrens. Keen to travel. Wants QLD remote — ideally Cairns or surrounds.",author:"Sarah K.",ts:"2025-06-01T09:00:00.000Z"},
-     {id:9008,type:"System",content:"Compliance checklist completed — 100%",author:"System",ts:"2025-06-12T00:00:00.000Z"},
+     {id:9007,type:"Note",content:"Strong paeds background. 6 years at Royal Childrens. Keen to travel. Wants QLD remote, ideally Cairns or surrounds.",author:"Sarah K.",ts:"2025-06-01T09:00:00.000Z"},
+     {id:9008,type:"System",content:"Compliance checklist completed, 100%",author:"System",ts:"2025-06-12T00:00:00.000Z"},
      {id:9009,type:"Email",content:"Submitted Sophie's profile to Cairns Base Hospital for Paediatrics ward. Awaiting facility response.",author:"Sarah K.",ts:"2025-06-19T13:00:00.000Z"},
-     {id:9010,type:"Call",content:"Quick call with Sophie. Excited about Cairns submission. Asked about accommodation — explained we handle it once offer is made.",author:"Sarah K.",ts:"2025-06-22T16:00:00.000Z"}
+     {id:9010,type:"Call",content:"Quick call with Sophie. Excited about Cairns submission. Asked about accommodation, explained we handle it once offer is made.",author:"Sarah K.",ts:"2025-06-22T16:00:00.000Z"}
    ],
    compliance:{items:{}},
    submissions:[{id:101,facilityId:2,facility:"Cairns Base Hospital",ward:"Paediatrics",nurseType:"RN",status:"Submitted",submittedDate:"2026-06-19",rate:"68",followUpDone:false,notes:"Awaiting response from facility."}],
@@ -1570,8 +1570,8 @@ var candidates=[
    travelLocations:["Darwin"],travelNotes:"Currently on placement.",tags:["ICU","Darwin","Long-Term"],
    activity:[
      {id:9011,type:"Note",content:"Long-term travel nurse. Third assignment with us. Always reliable and professional.",author:"Sarah K.",ts:"2025-03-01T09:00:00.000Z"},
-     {id:9012,type:"System",content:"Contract signed — Royal Darwin Hospital ICU. Start date 15 April 2025.",author:"System",ts:"2025-04-01T00:00:00.000Z"},
-     {id:9013,type:"Call",content:"Monthly check-in. Sara is happy on ward. Good feedback from NUM. Open to extending. Contract ends 5 July — need renewal conversation urgently.",author:"Sarah K.",ts:"2025-06-11T10:00:00.000Z"},
+     {id:9012,type:"System",content:"Contract signed, Royal Darwin Hospital ICU. Start date 15 April 2025.",author:"System",ts:"2025-04-01T00:00:00.000Z"},
+     {id:9013,type:"Call",content:"Monthly check-in. Sara is happy on ward. Good feedback from NUM. Open to extending. Contract ends 5 July, need renewal conversation urgently.",author:"Sarah K.",ts:"2025-06-11T10:00:00.000Z"},
      {id:9014,type:"Note",content:"Sara mentioned she would like to stay in Darwin if possible. Also open to Alice Springs. Contract renewal is now urgent.",author:"Sarah K.",ts:"2025-06-11T10:15:00.000Z"}
    ],
    compliance:{items:{}},submissions:[],
@@ -1580,14 +1580,14 @@ var candidates=[
      accommodation:[{id:401,contractId:201,name:"Darwin Central Apartments",address:"45 Smith St, Darwin NT 0800",checkIn:"2026-04-15",checkOut:"2026-08-05",bookingRef:"BK-5544",cost:"180",costUnit:"per night",approvalStatus:"Approved",approvedBy:"Josh O.",notes:""}],
      carHire:[],
      expenses:[{id:501,contractId:201,type:"Travel Allowance / Per Diem",description:"Daily allowance Darwin",amount:"80",date:"2026-04-15",receiptRef:"",approvalStatus:"Approved",approvedBy:"Josh O.",notes:""}]},
-   contracts:[{id:201,facilityId:1,facility:"Royal Darwin Hospital",ward:"ICU",status:"Active",startDate:"2026-04-15",endDate:"2026-08-05",rateType:"Casual",rate:"70",hours:"38",alertDays:14,healthRegion:"NT — Darwin Metro",loadingPct:0,perDiem:0,oncallRate:"",notes:"Renewal due — discuss extension urgently."}]},
+   contracts:[{id:201,facilityId:1,facility:"Royal Darwin Hospital",ward:"ICU",status:"Active",startDate:"2026-04-15",endDate:"2026-08-05",rateType:"Casual",rate:"70",hours:"38",alertDays:14,healthRegion:"NT - Darwin Metro",loadingPct:0,perDiem:0,oncallRate:"",notes:"Renewal due, discuss extension urgently."}]},
   {id:5,name:"David Kim",classification:"Theatre Scrub",clinicalSkills:["Theatre"],phase:"On Assignment",priority:"low",consultantId:3,adminId:6,hot:false,
    phone:"0456 789 012",email:"david.kim@email.com",state:"NT",availableFrom:"",lastCheckin:"2026-06-20",
    regions:["NT Remote","Theatre"],preferences:"Flexible. Happy anywhere remote.",
    travelLocations:["Remote NT","Alice Springs"],travelNotes:"No car. Flights required.",tags:["Theatre","Remote","Flexible"],
    activity:[
      {id:9015,type:"Note",content:"Second placement with us. Previously at Darwin, now Alice Springs. Easy to work with. NUM speaks highly.",author:"Megan T.",ts:"2025-05-10T09:00:00.000Z"},
-     {id:9016,type:"System",content:"Contract signed — Alice Springs Hospital Theatre. Start 10 June 2025.",author:"System",ts:"2025-06-01T00:00:00.000Z"},
+     {id:9016,type:"System",content:"Contract signed, Alice Springs Hospital Theatre. Start 10 June 2025.",author:"System",ts:"2025-06-01T00:00:00.000Z"},
      {id:9017,type:"Call",content:"Check-in call. David is happy. Theatre is busy but he is enjoying it. Contract ends Sept 15. Will discuss extension or redeployment in August.",author:"Megan T.",ts:"2025-06-20T14:00:00.000Z"}
    ],
    compliance:{items:{}},submissions:[],
@@ -1596,7 +1596,7 @@ var candidates=[
      accommodation:[{id:402,contractId:202,name:"Alice Springs Resort",address:"23 Todd St, Alice Springs NT 0870",checkIn:"2025-06-10",checkOut:"2025-09-15",bookingRef:"BK-9876",cost:"160",costUnit:"per night",approvalStatus:"Approved",approvedBy:"Josh O.",notes:""}],
      carHire:[{id:601,contractId:202,provider:"Avis",pickupDate:"2025-06-10",returnDate:"2025-09-15",pickupLocation:"Alice Springs Airport",vehicle:"Toyota Hilux",cost:"95",costUnit:"per day",bookingRef:"AV-33210",approvalStatus:"Approved",approvedBy:"Josh O.",notes:""}],
      expenses:[]},
-   contracts:[{id:202,facilityId:3,facility:"Alice Springs Hospital",ward:"Theatre",status:"Active",startDate:"2025-06-10",endDate:"2025-09-15",rateType:"Casual",rate:"67",hours:"38",alertDays:21,healthRegion:"NT — Alice Springs",loadingPct:18,perDiem:0,oncallRate:"",notes:"Check redeployment options in August."}]},
+   contracts:[{id:202,facilityId:3,facility:"Alice Springs Hospital",ward:"Theatre",status:"Active",startDate:"2025-06-10",endDate:"2025-09-15",rateType:"Casual",rate:"67",hours:"38",alertDays:21,healthRegion:"NT - Alice Springs",loadingPct:18,perDiem:0,oncallRate:"",notes:"Check redeployment options in August."}]},
   {id:6,name:"Priya Rao",classification:"ED RN",clinicalSkills:["Emergency"],phase:"New Lead",priority:"med",consultantId:4,adminId:6,hot:false,
    phone:"0467 890 123",email:"priya.rao@email.com",state:"SA",availableFrom:"2026-08-01",lastCheckin:"2025-05-30",
    regions:["SA Remote"],preferences:"Flexible on location. Wants remote experience.",
@@ -1612,7 +1612,7 @@ function uid(){return ++nid+Math.floor(Math.random()*99);}
 var TODAY=new Date();TODAY.setHours(0,0,0,0);
 function ddiff(d){return d?Math.ceil((new Date(d)-TODAY)/86400000):null;}
 function dateDiffStr(d){if(!d)return null;var todayStr=new Date().toISOString().slice(0,10);return Math.round((new Date(todayStr)-new Date(d))/86400000);}
-function fmt(d){return d?new Date(d).toLocaleDateString("en-AU",{day:"2-digit",month:"short",year:"numeric"}):"—";}
+function fmt(d){return d?new Date(d).toLocaleDateString("en-AU",{day:"2-digit",month:"short",year:"numeric"}):"-";}
 function fmtTS(d){if(!d)return"";var dt=new Date(d);return dt.toLocaleDateString("en-AU",{day:"2-digit",month:"short",year:"numeric"})+" at "+dt.toLocaleTimeString("en-AU",{hour:"2-digit",minute:"2-digit"});}
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 // For raw values embedded as single-quoted JS string arguments inside an inline
@@ -1651,7 +1651,7 @@ async function backfillComplianceLabels(){
 
 async function reconcileCompliance(){
   // mapCandidate always derives the in-memory `checked` from `status`, so by the time
-  // candidates are loaded, checked/status are already forced consistent in memory —
+  // candidates are loaded, checked/status are already forced consistent in memory,
   // any raw DB inconsistency (checked=true but status still 'Not Started') is invisible
   // here. Query the raw rows directly so we can actually find and fix it.
   var raw=await sb.from('compliance_items').select('id,checked,status');
@@ -1738,7 +1738,7 @@ function qkKey(e,onEnter,onEsc){if(e.key==='Enter'){e.preventDefault();onEnter()
 
 // ── MODAL FOCUS MANAGEMENT ─────────────────────────────────────────────────
 // Overlays can nest (a delete confirmation opens from inside an already-open
-// edit modal), so focus capture/restore uses a stack, not a single slot —
+// edit modal), so focus capture/restore uses a stack, not a single slot,
 // closing the inner overlay must restore to the outer modal's own trigger,
 // not to whatever opened the outermost one.
 var _focusStack=[];
@@ -2205,7 +2205,7 @@ function downloadTemplate(type){
 }
 
 // Auth stages 2-3 of 5: real Supabase Auth sign-in, running ALONGSIDE the
-// profile picker below (not replacing it — the picker's own functions are
+// profile picker below (not replacing it, the picker's own functions are
 // untouched). A successful sign-in resolves the auth user to a users row
 // via supabase_auth_id (already loaded client-side in `users`, so this is
 // a lookup, not a query) and then reuses completeLogin(), the same path
@@ -2220,9 +2220,9 @@ function authErrorMessage(err){
   var msg=(err&&err.message)||'';
   var lower=msg.toLowerCase();
   if(lower.indexOf('invalid login credentials')>=0)return'Incorrect email or password.';
-  if(lower.indexOf('email not confirmed')>=0)return'Email not confirmed yet — check your inbox.';
-  if(lower.indexOf('network')>=0||lower.indexOf('fetch')>=0||lower.indexOf('failed to fetch')>=0)return'Network error — check your connection and try again.';
-  return msg||'Sign-in failed — please try again.';
+  if(lower.indexOf('email not confirmed')>=0)return'Email not confirmed yet, check your inbox.';
+  if(lower.indexOf('network')>=0||lower.indexOf('fetch')>=0||lower.indexOf('failed to fetch')>=0)return'Network error, check your connection and try again.';
+  return msg||'Sign-in failed, please try again.';
 }
 function doAuthLogin(){
   var emailEl=document.getElementById('l-auth-email');
@@ -2237,7 +2237,7 @@ function doAuthLogin(){
     return;
   }
   if(!sb||!sb.auth){
-    if(msgEl)msgEl.textContent='Auth is not ready yet — try again in a moment.';
+    if(msgEl)msgEl.textContent='Auth is not ready yet, try again in a moment.';
     return;
   }
   if(btn){btn.disabled=true;btn.textContent='Signing in…';}
@@ -2274,7 +2274,7 @@ function doAuthLogin(){
   }catch(e){
     if(btn){btn.disabled=false;btn.textContent='Sign in';}
     console.error('[auth] sign-in threw sync',e);
-    var msg='Sign-in failed — please try again.';
+    var msg='Sign-in failed, please try again.';
     if(msgEl)msgEl.textContent=msg;
     showToast(msg,'err');
   }
@@ -2282,7 +2282,7 @@ function doAuthLogin(){
 // Called once on page load, after users are loaded. If a Supabase session
 // already exists and resolves to a linked users row, logs straight in and
 // the login screen is never shown to the user. If a session exists but
-// doesn't resolve, signs out — same "no half-logged-in state" rule as the
+// doesn't resolve, signs out, same "no half-logged-in state" rule as the
 // interactive sign-in path above. Returns true if it completed a login.
 async function tryResumeSession(){
   if(!sb||!sb.auth)return false;
@@ -2308,8 +2308,8 @@ async function tryResumeSession(){
   }
 }
 function initLogin(){var sel=document.getElementById("l-sel");users.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" · "+ROLES[u.role];sel.appendChild(o);});}
-function lPrev(){var id=parseInt(document.getElementById("l-sel").value);var u=users.find(function(x){return x.id===id;});var div=document.getElementById("l-prev");if(!u){div.innerHTML="";return;}var rc={ops:"b-pu",consultant:"b-bl",admin:"b-tl"}[u.role]||"b-gr";var rl={ops:"Full platform — all candidates, team, settings",consultant:"Your pipeline, targets and alerts",admin:"Candidates across assigned consultants"}[u.role]||"";div.innerHTML='<span class="badge '+rc+'" style="margin-bottom:4px;display:inline-block">'+ROLES[u.role]+'</span><div style="font-size:10px;color:var(--t3)">'+rl+'</div>';}
-// Shared post-login path — same steps doLogin() always ran, extracted so
+function lPrev(){var id=parseInt(document.getElementById("l-sel").value);var u=users.find(function(x){return x.id===id;});var div=document.getElementById("l-prev");if(!u){div.innerHTML="";return;}var rc={ops:"b-pu",consultant:"b-bl",admin:"b-tl"}[u.role]||"b-gr";var rl={ops:"Full platform, all candidates, team, settings",consultant:"Your pipeline, targets and alerts",admin:"Candidates across assigned consultants"}[u.role]||"";div.innerHTML='<span class="badge '+rc+'" style="margin-bottom:4px;display:inline-block">'+ROLES[u.role]+'</span><div style="font-size:10px;color:var(--t3)">'+rl+'</div>';}
+// Shared post-login path, same steps doLogin() always ran, extracted so
 // the auth path (stage 3) can reuse it instead of duplicating it. Sets CU
 // to a users row and proceeds into the app exactly as before; nothing
 // about the picker's own behaviour changed.
@@ -2827,7 +2827,7 @@ function renderHome(){
 }
 function setVC(id){VCon=id;updateBadges();renderPage();}
 
-// ── CANDIDATE GRID — clinical area colour map (Slice 2 step A), defined once ──
+// ── CANDIDATE GRID, clinical area colour map (Slice 2 step A), defined once ──
 // Real clinicalSkills/classification data is freeform text (e.g. "ICU/CCU", "Emergency"),
 // not a fixed taxonomy, so CA_ALIASES maps known synonyms to one of the 7 named areas.
 // Anything that doesn't match an alias falls back to CA_NEUTRAL, same as the mockup's
@@ -2865,7 +2865,7 @@ function caPillHtml(area,solid,on){
 }
 function candGridAreaPills(c){
   var skills=(c.clinicalSkills||[]).filter(Boolean);
-  if(!skills.length)return'<span style="color:var(--t3)">&mdash;</span>';
+  if(!skills.length)return'<span style="color:var(--t3)">-</span>';
   return skills.map(function(s){return caPillHtml(s,s===c.primarySkill,candGridFilt.areas.indexOf(s)>=0);}).join(' ');
 }
 // ── Inline primary-specialty editor (Slice 3, third cell) ────────────────
@@ -2888,7 +2888,7 @@ function cgSavePrimarySkill(id,value){
   renderCandidates();
   syncCandidateToDb(c).catch(function(err){
     c.primarySkill=prev; // rollback
-    showToast('Save failed — reverted','err');
+    showToast('Save failed, reverted','err');
     console.error('[DB] primary_skill save',err);
     renderCandidates();
   });
@@ -2917,7 +2917,7 @@ function candGridAreaCellHtml(c){
 }
 function candGridStatePills(c){
   var states=(c.statesOpen||[]).filter(Boolean);
-  if(!states.length)return'<span style="color:var(--t4)">&mdash;</span>';
+  if(!states.length)return'<span style="color:var(--t4)">-</span>';
   return states.map(function(s){
     var on=candGridFilt.states.indexOf(s)>=0;
     var ring=on?';box-shadow:0 0 0 2px var(--brand),0 0 0 4px var(--brand-l)':'';
@@ -2951,7 +2951,7 @@ function cgSaveStatesEditor(id){
   renderCandidates();
   syncCandidateToDb(c).catch(function(err){
     c.statesOpen=prev; // rollback
-    showToast('Save failed — reverted','err');
+    showToast('Save failed, reverted','err');
     console.error('[DB] states_open save',err);
     renderCandidates();
   });
@@ -2976,9 +2976,9 @@ function candGridStatesCellHtml(c){
     +'</div></div>';
 }
 function candGridAvailHtml(c){
-  if(c.availableFrom&&c.availableTo)return'<span style="font-size:11px;color:var(--t2)">'+fmt(c.availableFrom)+' &ndash; '+fmt(c.availableTo)+'</span>';
+  if(c.availableFrom&&c.availableTo)return'<span style="font-size:11px;color:var(--t2)">'+fmt(c.availableFrom)+' to '+fmt(c.availableTo)+'</span>';
   if(c.availableFrom)return'<span style="font-size:11px;color:var(--t2)">from '+fmt(c.availableFrom)+' <span style="color:var(--t4)">&middot; ongoing</span></span>';
-  return'<span style="color:var(--t4)">&mdash;</span>';
+  return'<span style="color:var(--t4)">-</span>';
 }
 // ── Inline availability editor (Slice 3, second cell) ────────────────────
 function cgOpenAvailEditor(id){
@@ -3002,7 +3002,7 @@ function cgSaveAvailEditor(id){
   renderCandidates();
   syncCandidateToDb(c).catch(function(err){
     c.availableFrom=prevFrom;c.availableTo=prevTo; // rollback
-    showToast('Save failed — reverted','err');
+    showToast('Save failed, reverted','err');
     console.error('[DB] availability save',err);
     renderCandidates();
   });
@@ -3033,7 +3033,7 @@ function candGridInitials(name){
 }
 function setCandView(v){candView=v;renderCandidates();}
 
-// ── CANDIDATE GRID — filters (Slice 2 step B) ──────────────────────────────
+// ── CANDIDATE GRID, filters (Slice 2 step B) ──────────────────────────────
 // AND across areas/states/availability, OR within areas and within states.
 function cgToggleArea(a){var i=candGridFilt.areas.indexOf(a);if(i>=0)candGridFilt.areas.splice(i,1);else candGridFilt.areas.push(a);renderCandidates();}
 function cgToggleState(s){var i=candGridFilt.states.indexOf(s);if(i>=0)candGridFilt.states.splice(i,1);else candGridFilt.states.push(s);renderCandidates();}
@@ -3067,13 +3067,13 @@ function candGridFilterList(list){
 function candGridChipsHtml(){
   // label is built pre-escaped (dynamic parts run through esc() here, at construction) and
   // inserted as-is below -- it is NOT re-escaped at render time, because the availability
-  // chip's label deliberately contains a raw &ndash; entity that a second esc() pass would
-  // turn into literal "&ndash;" text (esc() escapes '&', so &ndash; becomes &amp;ndash;).
+  // chip's label deliberately contains a raw to entity that a second esc() pass would
+  // turn into literal "-" text (esc() escapes '&', so to becomes &amp;ndash;).
   var chips=[];
   candGridFilt.areas.forEach(function(a){chips.push({label:'Clinical area: '+esc(a),onclick:'cgToggleArea(&apos;'+jsAttrEsc(a)+'&apos;)'});});
   candGridFilt.states.forEach(function(s){chips.push({label:'State: '+esc(s),onclick:'cgToggleState(&apos;'+jsAttrEsc(s)+'&apos;)'});});
   if(candGridFilt.availFrom||candGridFilt.availTo){
-    var lbl='Available: '+(candGridFilt.availFrom?esc(fmt(candGridFilt.availFrom)):'any')+' &ndash; '+(candGridFilt.availTo?esc(fmt(candGridFilt.availTo)):'ongoing');
+    var lbl='Available: '+(candGridFilt.availFrom?esc(fmt(candGridFilt.availFrom)):'any')+' to '+(candGridFilt.availTo?esc(fmt(candGridFilt.availTo)):'ongoing');
     chips.push({label:lbl,onclick:'cgClearAvail()'});
   }
   if(!chips.length)return'';
@@ -3145,7 +3145,7 @@ function renderCandidates(){
       +'</div></td>'
       +'<td><div class="prog"><div class="prog-t" style="width:44px"><div class="prog-f" style="width:'+sc+'%;background:'+scColor(sc)+'"></div></div><span class="prog-lbl" style="color:'+scColor(sc)+';font-size:11px;font-weight:700">'+sc+'%</span></div></td>'
       +'<td style="font-size:11px;font-weight:600;color:'+ci.color+'">'+ci.label+'</td>'
-      +'<td style="font-size:11px;color:var(--t3)">'+(c.availableFrom?fmt(c.availableFrom):"—")+'</td>'
+      +'<td style="font-size:11px;color:var(--t3)">'+(c.availableFrom?fmt(c.availableFrom):"-")+'</td>'
       +'<td onclick="event.stopPropagation()" style="min-width:160px">'
       +(listNAEditId===c.id
         ?'<div style="display:flex;gap:4px;align-items:center" onclick="event.stopPropagation()">'
@@ -3163,7 +3163,7 @@ function renderCandidates(){
       +(CU.role!=="consultant"
         ?'<td><div style="display:flex;align-items:center;gap:8px">'
           +'<span style="width:20px;height:20px;border-radius:50%;background:'+((u&&u.color)||"var(--t4)")+';display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0">'+((u&&u.initials)||"?")+'</span>'
-          +'<span style="font-size:11px;color:var(--t2)">'+((u&&u.name.split(" ")[0])||"—")+'</span>'
+          +'<span style="font-size:11px;color:var(--t2)">'+((u&&u.name.split(" ")[0])||"-")+'</span>'
           +'</div></td>'
         :"")
       +'</tr>';
@@ -3194,7 +3194,7 @@ function renderCandidates(){
     +'<button class="toggle-pill'+(candView==='grid'?' on':'')+'" onclick="setCandView(&apos;grid&apos;)">Grid</button>'
     +'</div></div>'
     +'</div>'
-    // Table — list view (existing, unchanged) or grid view (new, Slice 2 step A)
+    // Table, list view (existing, unchanged) or grid view (new, Slice 2 step A)
     +(candView==='grid'?renderCandGridTable(filtered,cands):
     '<div class="card" style="box-shadow:0 1px 3px rgba(0,0,0,.06)">'
     +'<table class="tbl" style="table-layout:auto"><thead><tr>'
@@ -3244,7 +3244,7 @@ function renderCandGridTable(filtered,cands){
 function setPF(p){phF=p;renderCandidates();}
 
 
-function renderHotlist(){var hot=vc().filter(function(c){return c.hot;});document.getElementById("tb-h").textContent="Hot List";document.getElementById("tb-s").textContent=hot.length+" flagged candidates";document.getElementById("tb-r").innerHTML="";var rows=hot.map(function(c){var sc=cmpScore(c);var ci=ciStatus(c);return'<tr onclick="openCandPage('+c.id+')" style="cursor:pointer">'+'<td><div class="cp">'+esc(c.name)+'</div><div class="cs">'+esc(c.travelLocations.join(", "))+'</div></td>'+'<td><span class="badge b-pu">'+esc(c.classification)+'</span></td>'+'<td><span class="badge '+bClass(c.phase)+'">'+c.phase+'</span></td>'+'<td><div class="prog"><div class="prog-t" style="width:42px"><div class="prog-f" style="width:'+sc+'%;background:'+scColor(sc)+'"></div></div><span class="prog-lbl" style="color:'+scColor(sc)+';font-size:9px">'+sc+'%</span></div></td>'+'<td style="font-size:10px;color:var(--t3)">'+(c.availableFrom?fmt(c.availableFrom):"—")+'</td>'+'<td style="font-size:10px;font-weight:600;color:'+ci.color+'">'+ci.label+'</td>'+'<td><div style="display:flex;gap:3px;flex-wrap:wrap">'+c.tags.map(function(t){return'<span class="badge b-am">'+esc(t)+'</span>';}).join("")+'</div></td>'+'</tr>';}).join("");document.getElementById("page").innerHTML='<div class="card"><table class="tbl"><thead><tr><th>Candidate</th><th>Classification</th><th>Phase</th><th>Compliance</th><th>Available</th><th>Check-in</th><th>Tags</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7"><div class="empty-st">'+I.flame+'<b>No hot candidates</b><p>Flag candidates on the Candidates page to track your hottest prospects here.</p></div></td></tr>')+'</tbody></table></div>';}
+function renderHotlist(){var hot=vc().filter(function(c){return c.hot;});document.getElementById("tb-h").textContent="Hot List";document.getElementById("tb-s").textContent=hot.length+" flagged candidates";document.getElementById("tb-r").innerHTML="";var rows=hot.map(function(c){var sc=cmpScore(c);var ci=ciStatus(c);return'<tr onclick="openCandPage('+c.id+')" style="cursor:pointer">'+'<td><div class="cp">'+esc(c.name)+'</div><div class="cs">'+esc(c.travelLocations.join(", "))+'</div></td>'+'<td><span class="badge b-pu">'+esc(c.classification)+'</span></td>'+'<td><span class="badge '+bClass(c.phase)+'">'+c.phase+'</span></td>'+'<td><div class="prog"><div class="prog-t" style="width:42px"><div class="prog-f" style="width:'+sc+'%;background:'+scColor(sc)+'"></div></div><span class="prog-lbl" style="color:'+scColor(sc)+';font-size:9px">'+sc+'%</span></div></td>'+'<td style="font-size:10px;color:var(--t3)">'+(c.availableFrom?fmt(c.availableFrom):"-")+'</td>'+'<td style="font-size:10px;font-weight:600;color:'+ci.color+'">'+ci.label+'</td>'+'<td><div style="display:flex;gap:3px;flex-wrap:wrap">'+c.tags.map(function(t){return'<span class="badge b-am">'+esc(t)+'</span>';}).join("")+'</div></td>'+'</tr>';}).join("");document.getElementById("page").innerHTML='<div class="card"><table class="tbl"><thead><tr><th>Candidate</th><th>Classification</th><th>Phase</th><th>Compliance</th><th>Available</th><th>Check-in</th><th>Tags</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7"><div class="empty-st">'+I.flame+'<b>No hot candidates</b><p>Flag candidates on the Candidates page to track your hottest prospects here.</p></div></td></tr>')+'</tbody></table></div>';}
 
 var _snz=JSON.parse(localStorage.getItem('hca_snooze')||'{}');
 function snzSet(id,days){var u=new Date();u.setDate(u.getDate()+days);_snz[id]=u.toISOString().slice(0,10);localStorage.setItem('hca_snooze',JSON.stringify(_snz));}
@@ -3264,7 +3264,7 @@ function refreshAlertsHeader(){
   var raw=getAutos(vc());
   var all=raw.filter(function(a){return !snzOk(a.id||'');});
   var snoozed=raw.length-all.length;
-  tbS.textContent=all.length+" alerts — "+all.filter(function(a){return a.level==="red";}).length+" urgent"+(snoozed?" ("+snoozed+" snoozed)":'');
+  tbS.textContent=all.length+" alerts, "+all.filter(function(a){return a.level==="red";}).length+" urgent"+(snoozed?" ("+snoozed+" snoozed)":'');
 }
 function alertSnooze(id,days){snzSet(id,days);alertDismiss(id);updateBadges();refreshAlertsHeader();}
 
@@ -3286,7 +3286,7 @@ function alertSaveCheckin(cid,id){
   alertDismiss(id);
   sb.from('activity').insert({candidate_id:cid,type:'Check-in',content:note,author:CU.name,ts:now}).then(function(r){
     if(r.error){
-      showToast('Failed to save check-in — reverted','err');console.error(r.error);
+      showToast('Failed to save check-in, reverted','err');console.error(r.error);
       if(c){c.lastCheckin=prevCheckin;c.activity=(c.activity||[]).filter(function(a){return a.ts!==now;});renderPage();}
       return;
     }
@@ -3305,7 +3305,7 @@ function alertMarkVerified(cid,key,id){
   alertDismiss(id);
   updateBadges();refreshAlertsHeader();
   sb.from('compliance_items').update({status:'Verified',checked:true,verified_by:CU.name,verified_at:ci.verifiedAt}).eq('id',ci.id).then(function(r){
-    if(r.error){Object.assign(ci,prev);showToast('Failed to verify item — reverted','err');console.error(r.error);renderPage();updateBadges();refreshAlertsHeader();}
+    if(r.error){Object.assign(ci,prev);showToast('Failed to verify item, reverted','err');console.error(r.error);renderPage();updateBadges();refreshAlertsHeader();}
   });
 }
 function alertMarkFU(cid,si,id){
@@ -3322,7 +3322,7 @@ function alertCompleteFollowup(followupId,id){
 function alertRowHtml(a){
   // Defensive fallback: every known alert-push site in getAutos() sets a stable id,
   // but a missing/malformed id here must degrade to one broken row, not kill the
-  // whole Alerts page render (see KNOWN-ISSUES.md — this crashed renderAlerts()
+  // whole Alerts page render (see KNOWN-ISSUES.md, this crashed renderAlerts()
   // entirely for any candidate list containing an id-less alert).
   var aid=(a&&a.id!=null)?String(a.id):('noid:'+(a&&a.type||'unknown')+':'+(a&&a.cid||'0')+':'+(a&&(a.key||a.subId||a.followupId||a.si)!=null?(a.key||a.subId||a.followupId||a.si):'0'));
   var elId=aid.replace(/:/g,'_');
@@ -3456,7 +3456,7 @@ function prepSub(s){
   var u=uById(s.cConsId);
   var nextIdx=SUB_PL.indexOf(s.status)+1;
   var nextStage=(nextIdx>0&&nextIdx<=2)?SUB_PL[nextIdx]:null;
-  return Object.assign({},s,{daysOpen:daysOpen,daysInStage:daysInStage,sla:sla,slaLevel:slaLevel,fuDiff:fuDiff,fuOverdue:fuOverdue,consName:u?u.name:'—',nextStage:nextStage});
+  return Object.assign({},s,{daysOpen:daysOpen,daysInStage:daysInStage,sla:sla,slaLevel:slaLevel,fuDiff:fuDiff,fuOverdue:fuOverdue,consName:u?u.name:'-',nextStage:nextStage});
 }
 function slaChipHtml(p){
   if(!p.slaLevel)return'';
@@ -3502,7 +3502,7 @@ function setSubStatus(cid,subId,newStatus,e){
   sb.from('submissions').update({status:newStatus,status_changed_at:now}).eq('id',subId).then(function(r){
     if(r.error){
       sub.status=prevStatus;sub.statusChangedAt=prevChangedAt;
-      showToast('Update failed — reverted: '+r.error.message,'err');
+      showToast('Update failed, reverted: '+r.error.message,'err');
       if(curPage==='submissions')renderSubmissions();else if(curPage==='candidateprofile')renderCandPage();
       return;
     }
@@ -3543,7 +3543,7 @@ function completeFollowup(fid,note){
   renderPage();
   var c=candidates.find(function(x){return x.id===f.candidateId;});
   var sub=c&&c.submissions.find(function(s){return s.id===f.submissionId;});
-  var actMsg='Follow-up ('+f.label+') completed'+(sub?' — '+(sub.facility||'facility'):'')+(note?': '+note:'');
+  var actMsg='Follow-up ('+f.label+') completed'+(sub?', '+(sub.facility||'facility'):'')+(note?': '+note:'');
   if(c){
     if(!c.activity)c.activity=[];
     c.activity.push({type:'System',content:actMsg,author:CU.name,ts:now,_synced:false});
@@ -3552,7 +3552,7 @@ function completeFollowup(fid,note){
   sb.from('submission_followups').update({status:'Completed',completed_at:now,completed_by:CU.name,notes:note||''}).eq('id',fid).then(function(r){
     if(r.error){
       Object.assign(f,prev);
-      showToast('Update failed — reverted: '+r.error.message,'err');
+      showToast('Update failed, reverted: '+r.error.message,'err');
       renderPage();
     }
   });
@@ -3583,7 +3583,7 @@ function subMarkFuDone(cid,subId,e){
   sb.from('submissions').update({follow_up_done:true}).eq('id',subId).then(function(r){
     if(r.error){
       sub.followUpDone=prevDone;
-      showToast('Update failed — reverted: '+r.error.message,'err');
+      showToast('Update failed, reverted: '+r.error.message,'err');
       if(curPage==='submissions')renderSubmissions();else if(curPage==='candidateprofile')renderCandPage();
     }
   });
@@ -3609,7 +3609,7 @@ function renderSubmissions(){
   // filter options
   var statuses=["All"].concat(Array.from(new Set(all.map(function(s){return s.status;}))).sort());
   var consIds=["All"].concat(Array.from(new Set(all.map(function(s){return s.cConsId;}).filter(Boolean))));
-  var facNames=["All"].concat(Array.from(new Set(all.map(function(s){return s.facility||"—";}))).sort());
+  var facNames=["All"].concat(Array.from(new Set(all.map(function(s){return s.facility||"-";}))).sort());
 
   // Drop any saved filter this user's options cannot show, before it is used
   // to filter anything or to build the dropdowns below. See subFiltPrune.
@@ -3621,7 +3621,7 @@ function renderSubmissions(){
   var baseFiltered=all.filter(function(s){
     if(subView==='list'&&subFiltStatus!=="All"&&s.status!==subFiltStatus)return false;
     if(subFiltConsId!=="All"&&String(s.cConsId)!==String(subFiltConsId))return false;
-    if(subFiltFacility!=="All"&&(s.facility||"—")!==subFiltFacility)return false;
+    if(subFiltFacility!=="All"&&(s.facility||"-")!==subFiltFacility)return false;
     return true;
   });
   var filtered=baseFiltered.map(prepSub);
@@ -3689,13 +3689,13 @@ function renderSubmissions(){
       +(_withdrawnExpanded&&withdrawn.length
         ?'<div style="padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--border)">'
           +'<div style="font-size:9px;font-weight:500;text-transform:uppercase;color:var(--t3);margin-bottom:8px">Withdrawn ('+withdrawn.length+')</div>'
-          +withdrawn.map(function(p){return'<div onclick="openCandAtSubAlert('+p.cid+','+(p.id||'null')+')" style="font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);cursor:pointer;color:var(--t2)">'+esc(p.cn)+' → '+esc(p.facility||'—')+'</div>';}).join('')
+          +withdrawn.map(function(p){return'<div onclick="openCandAtSubAlert('+p.cid+','+(p.id||'null')+')" style="font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);cursor:pointer;color:var(--t2)">'+esc(p.cn)+' → '+esc(p.facility||'-')+'</div>';}).join('')
           +'</div>'
         :'')
       +(_declinedExpanded&&declined.length
         ?'<div style="padding:12px 16px;background:var(--danger-l);border-bottom:1px solid var(--border)">'
           +'<div style="font-size:9px;font-weight:500;text-transform:uppercase;color:var(--danger);margin-bottom:8px">Declined ('+declined.length+')</div>'
-          +declined.map(function(p){return'<div onclick="openCandAtSubAlert('+p.cid+','+(p.id||'null')+')" style="font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);cursor:pointer;color:var(--t2)">'+esc(p.cn)+' → '+esc(p.facility||'—')+'</div>';}).join('')
+          +declined.map(function(p){return'<div onclick="openCandAtSubAlert('+p.cid+','+(p.id||'null')+')" style="font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);cursor:pointer;color:var(--t2)">'+esc(p.cn)+' → '+esc(p.facility||'-')+'</div>';}).join('')
           +'</div>'
         :'')
       +'<div class="kb-wrap">'
@@ -3725,7 +3725,7 @@ function renderSubmissions(){
                     +'</div>'
                   :'')
                 +'<div style="font-size:12px;font-weight:500;color:var(--t1);margin-bottom:4px;padding-right:24px">'+esc(p.cn)+'</div>'
-                +'<div style="font-size:10px;color:var(--t3);margin-bottom:4px">'+esc(p.facility||'—')+(p.ward?' · '+esc(p.ward):'')+'</div>'
+                +'<div style="font-size:10px;color:var(--t3);margin-bottom:4px">'+esc(p.facility||'-')+(p.ward?' · '+esc(p.ward):'')+'</div>'
                 +(rateClean!==''?'<div style="font-size:10px;color:var(--ok);font-weight:500;margin-bottom:4px">$'+rateClean+'/hr</div>':'')
                 +'<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">'
                 +(p.daysInStage!==null?'<span style="font-size:9px;color:var(--t3)">'+p.daysInStage+'d in stage</span>':'')
@@ -3751,7 +3751,7 @@ function renderSubmissions(){
   var rows=filtered.map(function(p){
     var fuHtml=p.followUpDate
       ?'<div style="font-size:10px;'+(p.fuOverdue?'color:var(--danger);font-weight:500':p.fuDiff===0?'color:var(--warn);font-weight:500':'color:var(--t3)')+'">'+fmt(p.followUpDate)+(p.fuOverdue?' &#8226;':'')+'</div>'
-      :'<span style="color:var(--t3);font-size:10px">&mdash;</span>';
+      :'<span style="color:var(--t3);font-size:10px">-</span>';
     var stSel='<select class="sub-st-sel" onclick="event.stopPropagation()" onchange="setSubStatus('+p.cid+','+(p.id||'null')+',this.value,event);styleSubSel(this)" style="background:'+(SUB_BG[p.status]||'#fff')+';color:'+(SUB_TC[p.status]||'var(--t1)')+';font-weight:500;font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:6px">'
       +SUB_ALL.map(function(st){return'<option'+(p.status===st?' selected':'')+'>'+esc(st)+'</option>';}).join('')
       +'</select>'
@@ -3760,11 +3760,11 @@ function renderSubmissions(){
         :'');
     return '<tr onclick="openCandAtSubAlert('+p.cid+','+(p.id||'null')+')" style="cursor:pointer">'
       +'<td><div class="cp">'+esc(p.cn)+'</div><div class="cs">'+esc(p.cc)+'</div></td>'
-      +'<td style="font-size:11px">'+esc(p.facility||"—")+'</td>'
-      +'<td style="font-size:10px;color:var(--t3)">'+esc(p.ward||"—")+'</td>'
+      +'<td style="font-size:11px">'+esc(p.facility||"-")+'</td>'
+      +'<td style="font-size:10px;color:var(--t3)">'+esc(p.ward||"-")+'</td>'
       +'<td style="font-size:10px;color:var(--t3)">'+fmt(p.submittedDate)+'</td>'
       +'<td>'+stSel+'</td>'
-      +'<td style="font-size:11px;text-align:center;font-weight:500">'+(p.daysOpen!==null?p.daysOpen+'d':'—')+'</td>'
+      +'<td style="font-size:11px;text-align:center;font-weight:500">'+(p.daysOpen!==null?p.daysOpen+'d':'-')+'</td>'
       +'<td>'+slaChipHtml(p)+followupChipHtml(p.id)+'</td>'
       +'<td>'+fuHtml+'</td>'
       +'<td style="font-size:10px;color:var(--t3)">'+esc(p.consName)+'</td>'
@@ -3807,9 +3807,9 @@ function renderTravel(){
     if(!activeRows.length&&!pastRows.length)body='<tr><td colspan="'+hdrs.length+'"><div class="empty-st" style="padding:12px">None</div></td></tr>';
     return'<div class="card" style="margin-bottom:16px"><div class="card-hd"><div class="card-title">'+title+'</div></div><table class="tbl"><thead><tr>'+hdrs.map(function(h){return'<th>'+h+'</th>';}).join("")+'</tr></thead><tbody>'+body+'</tbody></table></div>';
   };
-  var fAll=cands.reduce(function(a,c){return a.concat(c.travel.flights.map(function(f){return{past:travelIsPast(f.departDate),html:'<tr onclick="'+(f.contractId?("openManagePlacement("+f.contractId+")"):("openCandPage("+c.id+")"))+'" style="cursor:pointer">'+'<td class="cp">'+esc(c.name)+'</td><td style="font-size:11px">'+esc(f.airline)+" "+esc(f.flightNo)+'</td><td style="font-size:10px">'+esc(f.from)+" &rarr; "+esc(f.to)+'</td><td style="font-size:10px;color:var(--t3)">'+fmt(f.departDate)+'</td><td style="font-weight:500">'+( f.cost?"$"+f.cost:"—")+'</td><td>'+apB(f.approvalStatus)+'</td></tr>'};}));}, []);
-  var aAll=cands.reduce(function(a,c){return a.concat(c.travel.accommodation.map(function(ac){return{past:travelIsPast(ac.checkOut),html:'<tr onclick="'+(ac.contractId?("openManagePlacement("+ac.contractId+")"):("openCandPage("+c.id+")"))+'" style="cursor:pointer">'+'<td class="cp">'+esc(c.name)+'</td><td style="font-size:11px">'+esc(ac.name)+'</td><td style="font-size:10px;color:var(--t3)">'+esc(ac.address)+'</td><td style="font-size:10px;color:var(--t3)">'+fmt(ac.checkIn)+'</td><td style="font-weight:500">'+( ac.cost?"$"+ac.cost+"/"+ac.costUnit:"—")+'</td><td>'+apB(ac.approvalStatus)+'</td></tr>'};}));}, []);
-  var eAll=cands.reduce(function(a,c){return a.concat(c.travel.expenses.map(function(e){return{past:travelIsPast(e.date),html:'<tr onclick="'+(e.contractId?("openManagePlacement("+e.contractId+")"):("openCandPage("+c.id+")"))+'" style="cursor:pointer">'+'<td class="cp">'+esc(c.name)+'</td><td style="font-size:11px">'+esc(e.type)+'</td><td style="font-size:10px;color:var(--t3)">'+esc(e.description)+'</td><td style="font-size:10px;color:var(--t3)">'+fmt(e.date)+'</td><td style="font-weight:500">'+( e.amount?"$"+e.amount:"—")+'</td><td>'+apB(e.approvalStatus)+'</td></tr>'};}));}, []);
+  var fAll=cands.reduce(function(a,c){return a.concat(c.travel.flights.map(function(f){return{past:travelIsPast(f.departDate),html:'<tr onclick="'+(f.contractId?("openManagePlacement("+f.contractId+")"):("openCandPage("+c.id+")"))+'" style="cursor:pointer">'+'<td class="cp">'+esc(c.name)+'</td><td style="font-size:11px">'+esc(f.airline)+" "+esc(f.flightNo)+'</td><td style="font-size:10px">'+esc(f.from)+" &rarr; "+esc(f.to)+'</td><td style="font-size:10px;color:var(--t3)">'+fmt(f.departDate)+'</td><td style="font-weight:500">'+( f.cost?"$"+f.cost:"-")+'</td><td>'+apB(f.approvalStatus)+'</td></tr>'};}));}, []);
+  var aAll=cands.reduce(function(a,c){return a.concat(c.travel.accommodation.map(function(ac){return{past:travelIsPast(ac.checkOut),html:'<tr onclick="'+(ac.contractId?("openManagePlacement("+ac.contractId+")"):("openCandPage("+c.id+")"))+'" style="cursor:pointer">'+'<td class="cp">'+esc(c.name)+'</td><td style="font-size:11px">'+esc(ac.name)+'</td><td style="font-size:10px;color:var(--t3)">'+esc(ac.address)+'</td><td style="font-size:10px;color:var(--t3)">'+fmt(ac.checkIn)+'</td><td style="font-weight:500">'+( ac.cost?"$"+ac.cost+"/"+ac.costUnit:"-")+'</td><td>'+apB(ac.approvalStatus)+'</td></tr>'};}));}, []);
+  var eAll=cands.reduce(function(a,c){return a.concat(c.travel.expenses.map(function(e){return{past:travelIsPast(e.date),html:'<tr onclick="'+(e.contractId?("openManagePlacement("+e.contractId+")"):("openCandPage("+c.id+")"))+'" style="cursor:pointer">'+'<td class="cp">'+esc(c.name)+'</td><td style="font-size:11px">'+esc(e.type)+'</td><td style="font-size:10px;color:var(--t3)">'+esc(e.description)+'</td><td style="font-size:10px;color:var(--t3)">'+fmt(e.date)+'</td><td style="font-weight:500">'+( e.amount?"$"+e.amount:"-")+'</td><td>'+apB(e.approvalStatus)+'</td></tr>'};}));}, []);
   var grp=function(all){return{active:all.filter(function(x){return !x.past;}).map(function(x){return x.html;}),past:all.filter(function(x){return x.past;}).map(function(x){return x.html;})};};
   var fG=grp(fAll),aG=grp(aAll),eG=grp(eAll);
   document.getElementById("page").innerHTML=heroHtml
@@ -3909,7 +3909,7 @@ function renderContracts(){
     +dcv2Tile({icon:I.sheet,label:'Pipeline value',val:fmtMon(pipelineVal),hue:'blue'})
     +'</div>';
 
-  // ── DRILL-DOWN FILTER BAR — same UX as the candidate grid: removable chips,
+  // ── DRILL-DOWN FILTER BAR, same UX as the candidate grid: removable chips,
   // Clear all, live "Showing X of Y". Click an existing facility/ward/status
   // badge or the consultant name on a card to filter by it (OR within that
   // dimension); state has no existing cell on the card so it gets its own
@@ -3954,7 +3954,7 @@ function renderContracts(){
       +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">'
       +'<div><div style="font-size:13px;font-weight:500">'+esc(k.cn)+'</div>'
       +'<div style="font-size:10px;color:var(--t3)">'+esc(k.cc)
-      +(k.cConsId?" — "+'<span onclick="event.stopPropagation();ctToggleConsultant('+k.cConsId+')" style="cursor:pointer'+(consOn?';color:var(--brand);font-weight:700':'')+'">'+esc((uById(k.cConsId)||{name:""}).name)+'</span>':"")
+      +(k.cConsId?", "+'<span onclick="event.stopPropagation();ctToggleConsultant('+k.cConsId+')" style="cursor:pointer'+(consOn?';color:var(--brand);font-weight:700':'')+'">'+esc((uById(k.cConsId)||{name:""}).name)+'</span>':"")
       +'</div>'
       +(isDanger?'<div style="font-size:10px;font-weight:500;color:var(--danger);margin-top:4px">Expires in '+d+' day'+(d===1?"":"s")+'</div>':isWarn?'<div style="font-size:10px;font-weight:500;color:var(--warn);margin-top:4px">Expires in '+d+' days</div>':"")
       +'</div>'
@@ -3977,7 +3977,7 @@ function renderContracts(){
       +'</div></div>';
   }).join("");
 
-  document.getElementById("page").innerHTML=heroHtml+filterBarHtml+(cards||'<div class="card"><div class="empty-st">'+(all.length?'No contracts match'+(ctHasActiveFilters()?' — <span style="cursor:pointer;color:var(--brand);text-decoration:underline" onclick="ctClearAll()">clear filters</span>':''):'No contracts')+'</div></div>');
+  document.getElementById("page").innerHTML=heroHtml+filterBarHtml+(cards||'<div class="card"><div class="empty-st">'+(all.length?'No contracts match'+(ctHasActiveFilters()?', <span style="cursor:pointer;color:var(--brand);text-decoration:underline" onclick="ctClearAll()">clear filters</span>':''):'No contracts')+'</div></div>');
 }
 
 // Substring match against a facility's name OR any of its aliases. q must
@@ -4059,7 +4059,7 @@ function renderFacilities(){
       +'<td><div style="display:flex;gap:3px;flex-wrap:wrap;max-width:240px;align-items:center">'+(wardBadges||'<span style="font-size:10px;color:var(--t3)">No wards set</span>')+moreWards+'</div></td>'
       +'<td style="text-align:center;font-weight:500">'+f.activeContracts+'</td>'
       +'<td style="text-align:center">'+f.totalSubs+'</td>'
-      +'<td style="text-align:center;font-weight:500;color:'+convColor+'">'+(f.convRate===null?"—":f.convRate+"%")+'</td>'
+      +'<td style="text-align:center;font-weight:500;color:'+convColor+'">'+(f.convRate===null?"-":f.convRate+"%")+'</td>'
       +'<td style="font-size:10px;color:var(--t3)">'+(function(){var pc=facPrimaryContact(f.id);return pc?esc(pc.name):'<span style="color:var(--t4)">None</span>';})()+'</td>'
       +'<td><button class="btn btn-g btn-xs" onclick="event.stopPropagation();openFacModal('+f.id+')">Edit</button></td>'
       +'</tr>';
@@ -4154,7 +4154,7 @@ function mgmtTileNav(kind){
 // Home dashboard hero tiles -> filtered navigation. Same pattern as
 // mgmtTileNav above: sets the target page's own EXISTING filter globals,
 // then nav(). 'submissions' also resets subView to 'list' since subFiltStatus
-// is silently ignored in pipeline view (known quirk, not fixed here) — this
+// is silently ignored in pipeline view (known quirk, not fixed here), this
 // keeps the unfiltered nav predictable. Guarded, falls back to Home.
 function homeTileNav(kind){
   try{
@@ -4181,7 +4181,7 @@ function facTileNav(kind){
 }
 
 // Job Board hero tiles -> filtered navigation. Same pattern as mgmtTileNav.
-// 'Total positions' shares the 'open' kind — same target filter as Open roles.
+// 'Total positions' shares the 'open' kind, same target filter as Open roles.
 function jobTileNav(kind){
   try{
     if(kind==='open'){roleFilt.status='Open';}
@@ -4208,7 +4208,7 @@ function renderStateGuide(){
 function _renderStateGuideFull(){document.getElementById("tb-h").textContent="State Guide";document.getElementById("tb-s").textContent="Regions, requirements, paperwork, FAQs and pay by state";document.getElementById("tb-r").innerHTML='<button class="btn" onclick="window.open(\'state-guide.html\',\'_blank\',\'noopener\')">Open full screen</button>';var pg=document.getElementById("page");var top=pg.getBoundingClientRect().top+window.scrollY;pg.innerHTML='<iframe id="sg-frame" src="state-guide.html" title="State Guide" style="display:block;width:100%;height:calc(100vh - '+Math.round(top+24)+'px);min-height:560px;border:1px solid var(--border);border-radius:12px;background:#fff"></iframe>';}
 function renderRateRef(){document.getElementById("tb-h").textContent="Rate Reference";document.getElementById("tb-s").textContent="State health regions, loadings, per diems and band rate guides";document.getElementById("tb-r").innerHTML="";var stateCards=Object.entries(SR).map(function(entry){var sk=entry[0];var st=entry[1];var regionBlocks=Object.entries(st.regions).map(function(re){var rk=re[0];var rd=re[1];return'<div style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap"><span style="font-size:12px;font-weight:500">'+esc(rk)+'</span><span class="badge b-pu">'+rd.hours+'hr/wk</span>'+(rd.loading?'<span class="badge b-rd">'+rd.loading+'% loading</span>':"")+(rd.pd?'<span class="badge b-tl">$'+rd.pd+'/day per diem</span>':"")+'</div><div style="font-size:10px;color:var(--t3);margin-bottom:8px;font-style:italic">'+esc(rd.note)+'</div><table class="btbl"><thead><tr><th>Band</th><th style="text-align:center">Base rate</th>'+(rd.loading?'<th style="text-align:center">With '+rd.loading+'% loading</th>':"")+'</tr></thead><tbody>'+rd.bands.map(function(b){return'<tr><td style="font-weight:500;font-size:11px">'+esc(b.b)+'</td><td class="br">$'+b.mn+' to $'+b.mx+'/hr</td>'+(rd.loading?'<td class="bl">$'+Math.round(b.mn*(1+rd.loading/100))+' to $'+Math.round(b.mx*(1+rd.loading/100))+'/hr</td>':"")+'</tr>';}).join("")+'</tbody></table></div>';}).join('<hr style="border:none;border-top:1px solid var(--border);margin:14px 0">');return'<div class="card" style="margin-bottom:16px"><div class="card-hd"><div class="card-title"><span class="dot" style="background:'+st.color+'"></span>'+esc(st.label)+'</div><span style="font-size:10px;color:var(--t3)">'+Object.keys(st.regions).length+' regions</span></div><div style="padding:16px">'+regionBlocks+'</div></div>';}).join("");document.getElementById("page").innerHTML='<div class="callout c-amber" style="margin-bottom:16px">'+I.warn+' Indicative rate guidance only. Confirm against the current enterprise agreement before issuing any contract.</div>'+stateCards;}
 
-function renderSettings(){document.getElementById("tb-h").textContent="Settings";document.getElementById("tb-s").textContent="Users, roles and targets";document.getElementById("tb-r").innerHTML='<button class="btn btn-p" onclick="openUserModal()">Add user</button>';var rows=users.map(function(u){return'<tr onclick="openUserModal('+u.id+')" style="cursor:pointer">'+'<td><div style="display:flex;align-items:center;gap:8px"><div style="width:24px;height:24px;border-radius:8px;background:'+u.color+';display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:500;color:#fff">'+u.initials+'</div><span class="cp">'+esc(u.name)+'</span></div></td>'+'<td><span class="badge '+({ops:"b-pu",consultant:"b-bl",admin:"b-tl"}[u.role]||"b-gr")+'">'+ROLES[u.role]+'</span></td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.role==="admin"?users.filter(function(c){return u.adminFor.indexOf(c.id)>=0;}).map(function(c){return c.name;}).join(", ")||"None":"—")+'</td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.targets&&u.targets.p||0)+' pl &middot; '+(u.targets&&u.targets.s||0)+' sub &middot; $'+Math.round(((u.targets&&u.targets.rev)||0)/1000)+'k</td>'+'<td><button class="btn btn-g btn-xs" onclick="event.stopPropagation();openUserModal('+u.id+')">Edit</button></td>'+'</tr>';}).join("");document.getElementById("page").innerHTML='<div class="card"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Admin for</th><th>Targets</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+'<div class="card" style="margin-top:16px;padding:16px"><div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--t3);margin-bottom:12px">Data tools</div><div style="display:flex;gap:10px;align-items:center"><button class="btn btn-p" onclick="seedDatabase()">Seed sandbox data</button><span id="seed-status" style="font-size:11px;color:var(--t3)"></span></div><div style="font-size:10px;color:var(--t3);margin-top:8px">Inserts the 6 original test candidates with activity, submissions, contracts and travel records. Only use on an empty candidates table.</div></div>';}
+function renderSettings(){document.getElementById("tb-h").textContent="Settings";document.getElementById("tb-s").textContent="Users, roles and targets";document.getElementById("tb-r").innerHTML='<button class="btn btn-p" onclick="openUserModal()">Add user</button>';var rows=users.map(function(u){return'<tr onclick="openUserModal('+u.id+')" style="cursor:pointer">'+'<td><div style="display:flex;align-items:center;gap:8px"><div style="width:24px;height:24px;border-radius:8px;background:'+u.color+';display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:500;color:#fff">'+u.initials+'</div><span class="cp">'+esc(u.name)+'</span></div></td>'+'<td><span class="badge '+({ops:"b-pu",consultant:"b-bl",admin:"b-tl"}[u.role]||"b-gr")+'">'+ROLES[u.role]+'</span></td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.role==="admin"?users.filter(function(c){return u.adminFor.indexOf(c.id)>=0;}).map(function(c){return c.name;}).join(", ")||"None":"-")+'</td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.targets&&u.targets.p||0)+' pl &middot; '+(u.targets&&u.targets.s||0)+' sub &middot; $'+Math.round(((u.targets&&u.targets.rev)||0)/1000)+'k</td>'+'<td><button class="btn btn-g btn-xs" onclick="event.stopPropagation();openUserModal('+u.id+')">Edit</button></td>'+'</tr>';}).join("");document.getElementById("page").innerHTML='<div class="card"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Admin for</th><th>Targets</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+'<div class="card" style="margin-top:16px;padding:16px"><div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--t3);margin-bottom:12px">Data tools</div><div style="display:flex;gap:10px;align-items:center"><button class="btn btn-p" onclick="seedDatabase()">Seed sandbox data</button><span id="seed-status" style="font-size:11px;color:var(--t3)"></span></div><div style="font-size:10px;color:var(--t3);margin-top:8px">Inserts the 6 original test candidates with activity, submissions, contracts and travel records. Only use on an empty candidates table.</div></div>';}
 var EC=null,ECid=null;
 // CANDIDATE MODAL
 var MTab="Profile";
@@ -4437,7 +4437,7 @@ function toggleAdminFor(id,on){if(!EU.adminFor)EU.adminFor=[];if(on){if(EU.admin
 
 
 // QUICK MODAL
-function qMod(tab){var cands=vc();document.getElementById("modal").style.maxWidth="400px";document.getElementById("m-ttl").textContent="Select Candidate";document.getElementById("m-info").innerHTML="";document.getElementById("m-tabs").innerHTML="";document.getElementById("m-body").innerHTML="<div class=\"fb\"><div class=\"fg\" style=\"margin-bottom:12px\"><label>Candidate</label><select id=\"qsel\"><option value=\"\">Select...</option>"+cands.map(function(c){return"<option value=\""+c.id+"\">"+esc(c.name)+" — "+esc(c.classification)+"</option>";}).join("")+"</select></div><p style=\"font-size:10px;color:var(--t3)\">Opens the candidate record on the "+esc(tab)+" tab.</p></div>";document.getElementById("m-foot").innerHTML="<span></span><div style=\"display:flex;gap:7px\"><button class=\"btn btn-g\" onclick=\"closeModal()\">Cancel</button><button class=\"btn btn-p\" onclick=\"goQ(\&apos;"+tab+"\&apos;)\">Continue</button></div>";document.getElementById("mo").style.display="flex";}
+function qMod(tab){var cands=vc();document.getElementById("modal").style.maxWidth="400px";document.getElementById("m-ttl").textContent="Select Candidate";document.getElementById("m-info").innerHTML="";document.getElementById("m-tabs").innerHTML="";document.getElementById("m-body").innerHTML="<div class=\"fb\"><div class=\"fg\" style=\"margin-bottom:12px\"><label>Candidate</label><select id=\"qsel\"><option value=\"\">Select...</option>"+cands.map(function(c){return"<option value=\""+c.id+"\">"+esc(c.name)+", "+esc(c.classification)+"</option>";}).join("")+"</select></div><p style=\"font-size:10px;color:var(--t3)\">Opens the candidate record on the "+esc(tab)+" tab.</p></div>";document.getElementById("m-foot").innerHTML="<span></span><div style=\"display:flex;gap:7px\"><button class=\"btn btn-g\" onclick=\"closeModal()\">Cancel</button><button class=\"btn btn-p\" onclick=\"goQ(\&apos;"+tab+"\&apos;)\">Continue</button></div>";document.getElementById("mo").style.display="flex";}
 function goQ(tab){var id=parseInt(document.getElementById("qsel").value);if(!id)return;closeModal();openCandPage(id);}
 // GLOBAL SEARCH
 function openSearch(q){
@@ -4457,11 +4457,11 @@ function toggleAssistant(){
   document.getElementById("ai-launcher").classList.toggle("hide",aiOpen);
 }
 
-// ── AI assistant Stage 2 — scripted responses ───────────────────────────────
+// ── AI assistant Stage 2, scripted responses ───────────────────────────────
 // CONCEPT ONLY: everything below is client-side pattern matching against
 // on-screen data (curPage/curCandId/candidates/CU/getAutos). No API call, no
 // key, no network request, nothing ever written to Supabase. Per
-// AI-ASSISTANT-BRIEF.md this must never throw visibly — every entry point is
+// AI-ASSISTANT-BRIEF.md this must never throw visibly, every entry point is
 // wrapped so an unexpected input always ends in a graceful reply, never a
 // broken panel.
 var aiTypingActive=false,aiDraftSeq=0,aiDrafts={};
@@ -4492,7 +4492,7 @@ function aiTypingThen(fn){
     aiHideTyping();
     try{fn();}catch(e){
       console.error('[ai]',e);
-      aiAppendBotMsg("Sorry, I tripped over that one — I'm still a preview. Try rephrasing, or use one of the quick actions below.");
+      aiAppendBotMsg("Sorry, I tripped over that one. I'm still a preview. Try rephrasing, or use one of the quick actions below.");
     }
     aiTypingActive=false;aiSetInputEnabled(true);
     var inp=document.getElementById('ai-input');if(inp)inp.focus();
@@ -4516,7 +4516,7 @@ function aiAppendBotMsg(bubbleHtml,extraHtml){
     +'</div>';
   wrap.appendChild(div);wrap.scrollTop=wrap.scrollHeight;
 }
-// text is treated as PLAIN TEXT (no HTML) — escaped once here, so callers
+// text is treated as PLAIN TEXT (no HTML), escaped once here, so callers
 // must not pre-escape or embed markup in it.
 function aiDraftBoxHtml(text){
   aiDraftSeq++;
@@ -4532,7 +4532,7 @@ function aiFallbackCopy(text){
   var ta=document.createElement('textarea');
   ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
   document.body.appendChild(ta);ta.select();
-  try{document.execCommand('copy');showToast('Copied to clipboard');}catch(e){showToast('Could not copy — select the text manually','err');}
+  try{document.execCommand('copy');showToast('Copied to clipboard');}catch(e){showToast('Could not copy, select the text manually','err');}
   document.body.removeChild(ta);
 }
 function aiCopyDraft(id){
@@ -4547,7 +4547,7 @@ function aiRefineText(text){
   var lines=text.split('\n').filter(Boolean);
   var greeting=lines[0]||'Hi,';
   var closing=lines.slice(-2).join('\n');
-  return greeting+'\n\nQuick note — hope things are tracking well! Wanted to check in and see if you need anything from me before we go further.\n\n'+closing;
+  return greeting+'\n\nQuick note, hope things are tracking well! Wanted to check in and see if you need anything from me before we go further.\n\n'+closing;
 }
 function aiRefineDraft(id){
   var text=aiDrafts[id];if(!text||aiTypingActive)return;
@@ -4556,26 +4556,26 @@ function aiRefineDraft(id){
 
 function aiDraftFollowup(){
   var c=aiCurrentCandidate();
-  if(!c){aiAppendBotMsg("I'd love to help draft a follow-up — open a candidate's profile first, then ask again.");return;}
+  if(!c){aiAppendBotMsg("I'd love to help draft a follow-up. Open a candidate's profile first, then ask again.");return;}
   var lastSub=aiLatestSubmission(c);
   var facBit=lastSub&&lastSub.facility?(' at <b>'+esc(lastSub.facility)+'</b>'):'';
-  var draft='Hi '+c.name.split(' ')[0]+',\n\nJust checking in'+(lastSub&&lastSub.facility?' following your submission to '+lastSub.facility:'')+' — wanted to see how things are tracking and if you had any questions.\n\n'
+  var draft='Hi '+c.name.split(' ')[0]+',\n\nJust checking in'+(lastSub&&lastSub.facility?' following your submission to '+lastSub.facility:'')+', wanted to see how things are tracking and if you had any questions.\n\n'
     +(c.nextAction?('One thing on my list: '+c.nextAction+'. '):'')
     +'Let me know a good time for a quick call this week.\n\nThanks,\n'+(CU&&CU.name?CU.name.split(' ')[0]:'Your consultant');
   aiAppendBotMsg('Here\'s a follow-up draft for <b>'+esc(c.name)+'</b>'+facBit+':',aiDraftBoxHtml(draft));
 }
 function aiDraftSubmissionEmail(){
   var c=aiCurrentCandidate();
-  if(!c){aiAppendBotMsg("Tell me — or open — which candidate you'd like to submit, and I'll draft the email.");return;}
+  if(!c){aiAppendBotMsg("Tell me, or open, which candidate you'd like to submit, and I'll draft the email.");return;}
   var openSub=(c.submissions||[]).find(function(s){return s.status==='Promoting'||s.status==='Submitted';})||aiLatestSubmission(c);
   var facName=openSub&&openSub.facility?openSub.facility:null;
-  var subject='Submission — '+c.name+(facName?' — '+facName:'');
+  var subject='Submission: '+c.name+(facName?', '+facName:'');
   var body='Hi'+(facName?' team at '+facName:'')+',\n\nPlease find '+c.name+' ('+(c.classification||'RN')+') submitted for your consideration'+(facName?' at '+facName:'')+'.\n\n'
     +(c.yearsExperience?c.yearsExperience+' years’ experience. ':'')+(c.availableFrom?'Available from '+fmt(c.availableFrom)+'.':'')
-    +'\n\nHappy to answer any questions — let me know next steps.\n\nKind regards,\n'+(CU&&CU.name?CU.name:'');
+    +'\n\nHappy to answer any questions, let me know next steps.\n\nKind regards,\n'+(CU&&CU.name?CU.name:'');
   aiAppendBotMsg('Draft submission email for <b>'+esc(c.name)+'</b>'+(facName?' &rarr; <b>'+esc(facName)+'</b>':'')+':',aiDraftBoxHtml('Subject: '+subject+'\n\n'+body));
 }
-// ── AI assistant — expanded scripted library (additive) ─────────────────────
+// ── AI assistant, expanded scripted library (additive) ─────────────────────
 // Shared helpers used by the new scenarios below. Every one of these reads
 // live app state (candidates/facilities/complianceRequirements/getAutos/vc())
 // and is written to degrade to a plain sentence on missing data, never throw
@@ -4635,11 +4635,11 @@ function aiSummariseCandidate(){
   var missing=aiMissingComplianceItems(c);
   var openSub=(c.submissions||[]).find(function(s){return s.status==='Promoting'||s.status==='Submitted';});
   var bits=[];
-  bits.push(c.name+' is a '+(c.classification||'nurse')+(c.state?' based in '+c.state:'')+', currently '+(c.phase||'—')+'.');
+  bits.push(c.name+' is a '+(c.classification||'nurse')+(c.state?' based in '+c.state:'')+', currently '+(c.phase||'-')+'.');
   bits.push('Primary area '+(c.primarySkill||'not set')+(flex.length?', also does '+flex.join(', '):'')+'.');
   bits.push('Open to '+statesTxt+'.');
   bits.push('Available '+aiAvailabilityText(c)+'.');
-  bits.push('Compliance sits at '+pct+'% — '+(missing.length?'missing '+missing.slice(0,4).join(', ')+(missing.length>4?' + '+(missing.length-4)+' more':''):'all clear')+'.');
+  bits.push('Compliance sits at '+pct+'%, '+(missing.length?'missing '+missing.slice(0,4).join(', ')+(missing.length>4?' + '+(missing.length-4)+' more':''):'all clear')+'.');
   bits.push(openSub?('Currently out to '+(openSub.facility||'a facility')+'.'):'Not currently submitted.');
   if(pct===100&&aiZinger())bits.push('Fully compliant, references and all. Rare as hen\'s teeth.');
   aiAppendBotMsg('Here\'s a quick summary of <b>'+esc(c.name)+'</b>:',aiDraftBoxHtml(bits.join(' ')));
@@ -4648,7 +4648,7 @@ function aiWhatsOnToday(){
   if(!CU){aiAppendBotMsg("Once you're logged in I can pull your real priorities for the day.");return;}
   var first=(CU.name||'').split(' ')[0];
   var alerts=getAutos(vc()).filter(function(a){return !snzOk(a.id||'');});
-  if(!alerts.length){aiAppendBotMsg('Looking good, '+esc(first)+' — nothing urgent on your list right now. Might be a good day to work the Job Board for new matches.');return;}
+  if(!alerts.length){aiAppendBotMsg('Looking good, '+esc(first)+', nothing urgent on your list right now. Might be a good day to work the Job Board for new matches.');return;}
   var reds=alerts.filter(function(a){return a.level==='red';});
   var ambers=alerts.filter(function(a){return a.level==='amber';});
   var lines=[];
@@ -4660,19 +4660,19 @@ function aiWhatsOnToday(){
 // ── NEW: candidate scenarios ─────────────────────────────────────────────
 function aiIsCandidateReady(){
   var c=aiCurrentCandidate();
-  if(!c){aiAppendBotMsg("Open a candidate's profile and ask me again — I'll check their compliance.");return;}
+  if(!c){aiAppendBotMsg("Open a candidate's profile and ask me again, I'll check their compliance.");return;}
   var pct=cmpScore(c);
   var missing=aiMissingComplianceItems(c);
   var bits=[c.name+' is at '+pct+'% compliance.'];
   if(pct===100){
-    bits.push('All clear — ready to submit.');
+    bits.push('All clear, ready to submit.');
     if(aiZinger())bits.push('Fully compliant, references and all. Rare as hen\'s teeth.');
   } else {
     bits.push('Still outstanding: '+(missing.length?missing.slice(0,5).join(', ')+(missing.length>5?' + '+(missing.length-5)+' more':''):'a few items')+'. Sort those before submitting.');
     if(pct<60&&aiZinger())bits.push(pct+'% compliant. That\'s not a submission, that\'s a project.');
   }
   var soon=aiSoonestExpiry(c,60);
-  if(soon)bits.push('Heads up — '+soon.label+' expires '+fmt(soon.expiry)+', worth renewing before a placement locks in.');
+  if(soon)bits.push('Heads up, '+soon.label+' expires '+fmt(soon.expiry)+', worth renewing before a placement locks in.');
   aiAppendBotMsg(bits.join(' '));
 }
 function aiCandidateHistory(){
@@ -4682,7 +4682,7 @@ function aiCandidateHistory(){
   var lastContract=(c.contracts||[]).slice().sort(function(a,b){return(b.startDate||'')<(a.startDate||'')?-1:1;})[0];
   var lastActivity=(c.activity||[]).slice().sort(function(a,b){return(b.ts||'')<(a.ts||'')?-1:1;})[0];
   var bits=[c.name+' has done '+placements+' placement'+(placements!==1?'s':'')+(lastContract?', most recently '+(lastContract.facility||'a facility')+(lastContract.ward?' ('+lastContract.ward+')':''):'')+'.'];
-  bits.push('Last activity: '+(lastActivity?(lastActivity.content||lastActivity.type||'logged')+' — '+fmtTS(lastActivity.ts):'none logged yet')+'.');
+  bits.push('Last activity: '+(lastActivity?(lastActivity.content||lastActivity.type||'logged')+', '+fmtTS(lastActivity.ts):'none logged yet')+'.');
   if(c.hot)bits.push('Flagged as a hot candidate.');
   aiAppendBotMsg(bits.join(' '));
 }
@@ -4694,7 +4694,7 @@ function aiFindNurseFor(query){
     var stateHits=(c.statesOpen||[]).filter(function(s){return s&&q.indexOf(s.toLowerCase())>=0;}).length;
     return{c:c,score:skillHits*2+stateHits};
   }).filter(function(x){return x.score>0;});
-  if(!scored.length){aiAppendBotMsg('I couldn\'t match a clinical area or state in that — try naming one directly, like "find me an ICU nurse for QLD".');return;}
+  if(!scored.length){aiAppendBotMsg('I couldn\'t match a clinical area or state in that, try naming one directly, like "find me an ICU nurse for QLD".');return;}
   scored.sort(function(a,b){return b.score-a.score||cmpScore(b.c)-cmpScore(a.c);});
   var top=scored.slice(0,3).map(function(x){return x.c.name+' ('+cmpScore(x.c)+'% compliant, '+aiAvailabilityText(x.c)+')';});
   var bits=['I can see '+scored.length+' match'+(scored.length!==1?'es':'')+' for that. Top of the list: '+top.join('; ')+'.'];
@@ -4706,13 +4706,13 @@ function aiFindNurseFor(query){
 // ── NEW: compliance / facility scenarios (Track 2 showcase) ─────────────
 function aiFacilityRequirementsResponse(query){
   var f=aiFindFacilityInText(query);
-  if(!f){aiAppendBotMsg('I couldn\'t spot a facility name in that — try naming one directly, e.g. "what does Royal Hobart Hospital require".');return;}
+  if(!f){aiAppendBotMsg('I couldn\'t spot a facility name in that, try naming one directly, e.g. "what does Royal Hobart Hospital require".');return;}
   var rows=aiFacilityRequirementRows(f);
-  if(!rows.length){aiAppendBotMsg(esc(f.name)+' ('+(f.healthAuthority||f.state||'—')+') — no compliance pack loaded for '+(f.state||'this state')+' yet.');return;}
+  if(!rows.length){aiAppendBotMsg(esc(f.name)+' ('+(f.healthAuthority||f.state||'-')+'), no compliance pack loaded for '+(f.state||'this state')+' yet.');return;}
   var onSub=rows.filter(function(r){return r.timing==='on_submission';});
   var before=rows.filter(function(r){return r.timing!=='on_submission';});
   var label=function(r){return r.item_label||r.item_key||'item';};
-  var bits=[f.name+' ('+(f.healthAuthority||f.state||'—')+') requires '+rows.length+' item'+(rows.length!==1?'s':'')+'.'];
+  var bits=[f.name+' ('+(f.healthAuthority||f.state||'-')+') requires '+rows.length+' item'+(rows.length!==1?'s':'')+'.'];
   if(onSub.length)bits.push('On submission: '+onSub.slice(0,5).map(label).join(', ')+(onSub.length>5?' + '+(onSub.length-5)+' more':'')+'.');
   if(before.length)bits.push('Before commencing: '+before.slice(0,5).map(label).join(', ')+(before.length>5?' + '+(before.length-5)+' more':'')+'.');
   aiAppendBotMsg(bits.join(' '));
@@ -4720,7 +4720,7 @@ function aiFacilityRequirementsResponse(query){
 function aiCandidateCompliantForFacility(query){
   var c=aiFindCandidateInText(query)||aiCurrentCandidate();
   var f=aiFindFacilityInText(query);
-  if(!c||!f){aiAppendBotMsg('Name both a candidate and a facility and I\'ll cross-check them — e.g. "is Marco Thompson compliant for Royal Hobart Hospital".');return;}
+  if(!c||!f){aiAppendBotMsg('Name both a candidate and a facility and I\'ll cross-check them, e.g. "is Marco Thompson compliant for Royal Hobart Hospital".');return;}
   var rows=aiFacilityRequirementRows(f);
   if(!rows.length){aiAppendBotMsg('No compliance pack loaded for '+(f.state||'that state')+' yet, so I can\'t check '+esc(c.name)+' against '+esc(f.name)+'.');return;}
   var met=0,missing=[],onlyKeys={};
@@ -4732,22 +4732,22 @@ function aiCandidateCompliantForFacility(query){
   var bits=['For '+f.name+', '+c.name+' has '+met+' of '+rows.length+' requirements met.'];
   if(missing.length)bits.push('Missing: '+missing.slice(0,6).join(', ')+(missing.length>6?' + '+(missing.length-6)+' more':'')+'.');
   var soon=aiSoonestExpiry(c,60,onlyKeys);
-  if(soon)bits.push('And '+soon.label+' expires '+fmt(soon.expiry)+' — that would fall mid-placement.');
+  if(soon)bits.push('And '+soon.label+' expires '+fmt(soon.expiry)+', that would fall mid-placement.');
   if(!missing.length&&aiZinger())bits.push('Fully compliant, references and all. Rare as hen\'s teeth.');
   aiAppendBotMsg(bits.join(' '));
 }
 function aiWhatsExpiring(){
   var alerts=getAutos(vc()).filter(function(a){return a.type==='comp'||a.type==='ahpra'||a.type==='contract_comp';});
-  if(!alerts.length){aiAppendBotMsg('Nothing expiring or overdue right now — you\'re clear on that front.');return;}
+  if(!alerts.length){aiAppendBotMsg('Nothing expiring or overdue right now, you\'re clear on that front.');return;}
   var order={red:0,amber:1,blue:2};
   alerts.sort(function(a,b){return(order[a.level]!=null?order[a.level]:9)-(order[b.level]!=null?order[b.level]:9);});
   var top=alerts[0];
   var topCand=candidates.find(function(c){return c.id===top.cid;});
   var duringContract=alerts.filter(function(a){return a.type==='contract_comp';}).length;
   var bits=[alerts.length+' compliance item'+(alerts.length!==1?'s':'')+' expiring or overdue right now.'];
-  bits.push('Most urgent: '+(top.itemName||'an item')+' for '+(topCand?topCand.name:'a candidate')+' — '+(top.desc||'').split(' — ').slice(-1)[0]+'.');
+  bits.push('Most urgent: '+(top.itemName||'an item')+' for '+(topCand?topCand.name:'a candidate')+', '+((top.desc||'').split(', ').slice(1).join(', ')||'due now')+'.');
   if(duringContract){
-    bits.push(duringContract+' of those fall during an active contract — that\'s the audit risk pile.');
+    bits.push(duringContract+' of those fall during an active contract, that\'s the audit risk pile.');
     if(aiZinger())bits.push('That cert expires mid-placement. The kind of thing that\'s fine until it very much isn\'t.');
   }
   aiAppendBotMsg(bits.join(' '));
@@ -4812,7 +4812,7 @@ function aiPipelineForecast(){
   var upForExt=getAutos(vc()).filter(function(a){return a.type==='extend';}).length;
   var bits=[active.length+' active contract'+(active.length!==1?'s':'')+' worth '+fmtMon(totalVal)+', plus '+inSub+' in submission.'];
   bits.push('Next 90 days looks like '+fmtMon(next90)+'.');
-  bits.push(upForExt+' up for extension — that\'s the low-hanging renewal money.');
+  bits.push(upForExt+' up for extension, that\'s the low-hanging renewal money.');
   if(aiZinger())bits.push('That\'s the number that keeps the lights on.');
   aiAppendBotMsg(bits.join(' '));
 }
@@ -4830,7 +4830,7 @@ function aiChipClick(kind){
 function aiRespondToText(text){
   var q=text.toLowerCase();
   var first=CU&&CU.name?CU.name.split(' ')[0]:'';
-  // greeting/thanks/help — existing, enriched with live counts + occasional zinger
+  // greeting/thanks/help, existing, enriched with live counts + occasional zinger
   if(/^(hi|hey|hello|yo|morning)\b/.test(q)){
     var boardCount=CU?getAutos(vc()).filter(function(a){return !snzOk(a.id||'');}).length:0;
     aiAppendBotMsg('Morning'+(first?' '+esc(first):'')+'. '+boardCount+' thing'+(boardCount!==1?'s':'')+' on the board today. Where do you want to start?');
@@ -4842,7 +4842,7 @@ function aiRespondToText(text){
     if(aiZinger())helpMsg+=' Mostly I stop you drowning in tabs.';
     aiAppendBotMsg(helpMsg);return;
   }
-  // compliance / facility (Track 2 showcase) — "compliant for a facility" must be
+  // compliance / facility (Track 2 showcase), "compliant for a facility" must be
   // checked before the plain "is this candidate ready" trigger below, since both
   // share the words "ready"/"compliant".
   if(/(what does|requirements? for|what.?s needed for)/.test(q)&&aiFindFacilityInText(q)){aiFacilityRequirementsResponse(q);return;}
@@ -4856,13 +4856,13 @@ function aiRespondToText(text){
   if(/\b(team|performance|how are we|numbers)\b/.test(q)){aiHowsTeamDoing();return;}
   if(/risks?|worry about|problems|attention/.test(q)){aiWhereAreRisks();return;}
   if(/pipeline|forecast|revenue|\bvalue\b/.test(q)){aiPipelineForecast();return;}
-  // existing candidate scenarios — unchanged
+  // existing candidate scenarios, unchanged
   if(/follow.?up/.test(q)){aiDraftFollowup();return;}
   if(/submi(t|ssion)/.test(q)&&/(email|draft|write|send)/.test(q)){aiDraftSubmissionEmail();return;}
   if(/summar/.test(q)){aiSummariseCandidate();return;}
   if(/today|priorit|agenda|what.?s (on|up)/.test(q)){aiWhatsOnToday();return;}
-  if(/\b(book|approve|schedule a call|call them|actually send|send it|save this|delete)\b/.test(q)){aiAppendBotMsg("I'm only a preview right now, so I can't take real actions yet — no sending, booking, or saving. I can draft the words for you to send yourself though!");return;}
-  aiAppendBotMsg('I\'m still a preview, so my range is limited today — I\'m built for drafting follow-ups, summarising a candidate, prepping a submission email, or a quick "what\'s on today." Try one of the chips below, or ask me one of those directly.');
+  if(/\b(book|approve|schedule a call|call them|actually send|send it|save this|delete)\b/.test(q)){aiAppendBotMsg("I'm only a preview right now, so I can't take real actions yet, no sending, booking, or saving. I can draft the words for you to send yourself though!");return;}
+  aiAppendBotMsg('I\'m still a preview, so my range is limited today, I\'m built for drafting follow-ups, summarising a candidate, prepping a submission email, or a quick "what\'s on today." Try one of the chips below, or ask me one of those directly.');
 }
 function aiSendUser(text){
   text=(text||'').trim();
@@ -4878,7 +4878,7 @@ function doSearch(q){
   var hl=function(txt){return String(txt).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+')','gi'),'<span class="sr-hl">$1</span>');};
   var html="";
   var byName=cands.filter(function(c){return c.name.toLowerCase().indexOf(ql)>=0||c.classification.toLowerCase().indexOf(ql)>=0||c.email.toLowerCase().indexOf(ql)>=0;});
-  if(byName.length){html+='<div class="sr-sec">Candidates</div>';html+=byName.slice(0,5).map(function(c){return'<div class="sr-item" onclick="closeSearch();openCandPage('+c.id+')"><div class="sr-icon" style="background:var(--brand-l);color:var(--brand)">'+I.person+'</div><div><div class="sr-title">'+hl(c.name)+'</div><div class="sr-sub">'+hl(c.classification)+' — '+c.phase+(c.availableFrom?" — Avail: "+fmt(c.availableFrom):"")+'</div></div></div>';}).join("");}
+  if(byName.length){html+='<div class="sr-sec">Candidates</div>';html+=byName.slice(0,5).map(function(c){return'<div class="sr-item" onclick="closeSearch();openCandPage('+c.id+')"><div class="sr-icon" style="background:var(--brand-l);color:var(--brand)">'+I.person+'</div><div><div class="sr-title">'+hl(c.name)+'</div><div class="sr-sub">'+hl(c.classification)+', '+c.phase+(c.availableFrom?", Avail: "+fmt(c.availableFrom):"")+'</div></div></div>';}).join("");}
   var actM=[];cands.forEach(function(c){(c.activity||[]).forEach(function(e){if(e.content.toLowerCase().indexOf(ql)>=0)actM.push({c:c,e:e});});});
   if(actM.length){html+='<div class="sr-sec">Activity Notes</div>';html+=actM.slice(0,5).map(function(m){var color=NC[m.e.type]||"#454e68";var bg=NB[m.e.type]||"#f0f1f5";return'<div class="sr-item" onclick="closeSearch();openCandPage('+m.c.id+')"><div class="sr-icon" style="background:'+bg+';color:'+color+'">'+ntIcon(m.e.type)+'</div><div><div class="sr-title">'+esc(m.c.name)+' <span style="font-size:9px;font-weight:700;color:var(--t3)">'+m.e.type.toUpperCase()+'</span></div><div class="sr-sub" style="max-width:380px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+hl(m.e.content.slice(0,100))+'</div><div style="font-size:9px;color:var(--t3)">'+fmtTS(m.e.ts)+'</div></div></div>';}).join("");}
   var byLoc=cands.filter(function(c){return c.travelLocations.some(function(l){return l.toLowerCase().indexOf(ql)>=0;});}).filter(function(c){return byName.indexOf(c)<0;});
@@ -4886,9 +4886,9 @@ function doSearch(q){
   var bySkill=cands.filter(function(c){return c.clinicalSkills.some(function(s){return s.toLowerCase().indexOf(ql)>=0;})||(c.tags&&c.tags.some(function(t){return t.toLowerCase().indexOf(ql)>=0;}));}).filter(function(c){return byName.indexOf(c)<0&&byLoc.indexOf(c)<0;});
   if(bySkill.length){html+='<div class="sr-sec">By Skill / Tag</div>';html+=bySkill.slice(0,4).map(function(c){return'<div class="sr-item" onclick="closeSearch();openCandPage('+c.id+')"><div class="sr-icon" style="background:var(--teal-l);color:var(--teal)">'+I.person+'</div><div><div class="sr-title">'+esc(c.name)+'</div><div class="sr-sub">'+hl(c.clinicalSkills.concat(c.tags||[]).join(", "))+'</div></div></div>';}).join("");}
   var byFac=facilities.filter(function(f){return facAliasMatch(f,ql)||f.state.toLowerCase().indexOf(ql)>=0||(f.wards||[]).some(function(w){return w.name.toLowerCase().indexOf(ql)>=0;});});
-  if(byFac.length){html+='<div class="sr-sec">Facilities</div>';html+=byFac.slice(0,3).map(function(f){return'<div class="sr-item" onclick="closeSearch();nav(&apos;facilities&apos;)"><div class="sr-icon" style="background:var(--ok-l);color:var(--ok)">'+I.hosp+'</div><div><div class="sr-title">'+hl(f.name)+'</div><div class="sr-sub">'+f.state+' — '+hl((f.wards||[]).map(function(w){return w.name;}).join(", "))+'</div></div></div>';}).join("");}
+  if(byFac.length){html+='<div class="sr-sec">Facilities</div>';html+=byFac.slice(0,3).map(function(f){return'<div class="sr-item" onclick="closeSearch();nav(&apos;facilities&apos;)"><div class="sr-icon" style="background:var(--ok-l);color:var(--ok)">'+I.hosp+'</div><div><div class="sr-title">'+hl(f.name)+'</div><div class="sr-sub">'+f.state+', '+hl((f.wards||[]).map(function(w){return w.name;}).join(", "))+'</div></div></div>';}).join("");}
   var bySub=cands.filter(function(c){return c.submissions.some(function(s){return (s.facility||"").toLowerCase().indexOf(ql)>=0;});}).filter(function(c){return byName.indexOf(c)<0;});
-  if(bySub.length){html+='<div class="sr-sec">Submissions</div>';html+=bySub.slice(0,3).map(function(c){var s=c.submissions.find(function(s){return (s.facility||"").toLowerCase().indexOf(ql)>=0;});return'<div class="sr-item" onclick="closeSearch();openCandAtSubs('+c.id+')"><div class="sr-icon" style="background:#f0f1f5;color:var(--t2)">'+I.doc+'</div><div><div class="sr-title">'+esc(c.name)+'</div><div class="sr-sub">'+hl(s.facility)+" — "+esc(s.ward)+" — "+esc(s.status)+'</div></div></div>';}).join("");}
+  if(bySub.length){html+='<div class="sr-sec">Submissions</div>';html+=bySub.slice(0,3).map(function(c){var s=c.submissions.find(function(s){return (s.facility||"").toLowerCase().indexOf(ql)>=0;});return'<div class="sr-item" onclick="closeSearch();openCandAtSubs('+c.id+')"><div class="sr-icon" style="background:#f0f1f5;color:var(--t2)">'+I.doc+'</div><div><div class="sr-title">'+esc(c.name)+'</div><div class="sr-sub">'+hl(s.facility)+", "+esc(s.ward)+", "+esc(s.status)+'</div></div></div>';}).join("");}
   document.getElementById("sr-res").innerHTML=html||'<div class="sr-empty">No results for "'+esc(q)+'"</div>';
 }
 
@@ -4945,7 +4945,7 @@ function buildChaseList(){
         if(d!==null&&d<=-1)actions.push({
           priority:d<=-2?1:2,color:"var(--danger)",icon:I.phone,
           label:"Call "+s.facility+" re: "+esc(c.name),
-          detail:(d<=-2?"URGENT "+Math.abs(d)+"d overdue":"Due today")+" — "+c.classification,
+          detail:(d<=-2?"URGENT "+Math.abs(d)+"d overdue":"Due today")+", "+c.classification,
           cid:c.id,tab:"Submissions",action:"markFU("+c.id+","+i+")",actionLabel:"Done"
         });
       }
@@ -4954,7 +4954,7 @@ function buildChaseList(){
         if(di!==null&&di>=0&&di<=1)actions.push({
           priority:1,color:"#8a3800",icon:I.cal,
           label:"Interview "+(di===0?"TODAY":"tomorrow")+": "+esc(c.name),
-          detail:s.facility+" — make sure they are prepped",
+          detail:s.facility+", make sure they are prepped",
           cid:c.id,tab:"Submissions",action:null,actionLabel:null
         });
       }
@@ -4964,21 +4964,21 @@ function buildChaseList(){
       if(d!==null&&d>=0&&d<=14&&k.status==="Active")
         actions.push({priority:d<=7?1:2,color:d<=7?"var(--danger)":"#d4900a",icon:I.doc,
           label:"Extension talk: "+esc(c.name),
-          detail:"Contract at "+k.facility+" ends in "+d+"d — have the conversation now",
+          detail:"Contract at "+k.facility+" ends in "+d+"d, have the conversation now",
           cid:c.id,tab:"Contracts",action:null,actionLabel:null});
       var ds=ddiff(k.startDate);
       if(ds!==null&&ds>=0&&ds<=5&&["Signed","Active"].indexOf(k.status)>=0
           &&(!k.shiftConfirmed||!k.flightConfirmed||!k.accomConfirmed))
         actions.push({priority:1,color:"var(--danger)",icon:I.plane,
           label:"Confirm start: "+esc(c.name),
-          detail:"Starting "+(ds===0?"TODAY":"in "+ds+"d")+" — travel/accom/shift not confirmed",
+          detail:"Starting "+(ds===0?"TODAY":"in "+ds+"d")+", travel/accom/shift not confirmed",
           cid:c.id,tab:"Contracts",action:null,actionLabel:null});
     });
     var ci=ciStatus(c);
     if(ci.stale&&["Compliance","Submission","Offer","Contract"].indexOf(c.phase)>=0)
       actions.push({priority:3,color:"var(--t3)",icon:I.person,
         label:"Check in: "+esc(c.name),
-        detail:"No contact 14+ days — "+c.phase,
+        detail:"No contact 14+ days, "+c.phase,
         cid:c.id,tab:"Activity",action:null,actionLabel:null});
   });
   actions.sort(function(a,b){return a.priority-b.priority;});
@@ -5035,7 +5035,7 @@ function renderMgmtDash(){
     var mActC=mc.reduce(function(t,c){return t+(c.contracts||[]).filter(function(k){return k.status==="Active";}).length;},0);
     var allAct=mc.reduce(function(a,c){return a.concat((c.activity||[]).map(function(e){return e.ts||"";}));},[]);
     allAct.sort(function(a,b){return a<b?1:-1;});
-    var lastAct=allAct[0]?fmtTS(allAct[0]):"—";
+    var lastAct=allAct[0]?fmtTS(allAct[0]):"-";
     var crCol=convRate>=60?"var(--ok)":convRate>=30?"#d4900a":"var(--danger)";
     return '<tr onclick="setVC('+u.id+');nav(&apos;candidates&apos;)" style="cursor:pointer">'
       +'<td><div style="display:flex;align-items:center;gap:8px">'
@@ -5119,7 +5119,7 @@ function renderMgmtDash(){
         return '<tr onclick="openCandPage('+x.c.id+')" style="cursor:pointer">'
           +'<td class="cp">'+esc(x.c.name)+'</td>'
           +'<td style="font-size:11px">'+esc(x.k.facility||'')+'</td>'
-          +'<td style="font-size:11px">'+esc(x.k.ward||'—')+'</td>'
+          +'<td style="font-size:11px">'+esc(x.k.ward||'-')+'</td>'
           +'<td style="font-size:10px;color:var(--t3)">'+fmt(x.k.endDate)+'</td>'
           +'<td style="font-weight:700;color:'+col+'">'+x.d+'d</td>'
           +'</tr>';
@@ -5158,7 +5158,7 @@ function renderMgmtDash(){
         +'<div style="flex:1;min-width:0">'
         +'<div style="font-size:11px;font-weight:600;margin-bottom:4px">'
         +'<a href="#" onclick="event.preventDefault();openCandPage('+a.cid+')" style="color:var(--brand);text-decoration:none">'+esc(a.cn)+'</a>'
-        +'<span style="color:var(--t3);font-weight:400"> &mdash; '+esc(a.type)+'</span></div>'
+        +'<span style="color:var(--t3);font-weight:400">, '+esc(a.type)+'</span></div>'
         +'<div style="font-size:12px;color:var(--t1);line-height:1.4;white-space:pre-wrap">'+esc(a.content)+'</div>'
         +'</div>'
         +'<div style="flex-shrink:0;text-align:right">'
@@ -5405,7 +5405,7 @@ function cpUpdateComplianceStatus(cid,key,status){
   renderCandPage();
   if(item.id){
     sb.from('compliance_items').update({status:status,checked:checked,last_edited_by:CU.name,last_edited_at:new Date().toISOString()}).eq('id',item.id).then(function(res){
-      if(res.error){item.status=prevStatus;item.checked=prevChecked;showToast('Update failed — reverted','err');renderCandPage();}
+      if(res.error){item.status=prevStatus;item.checked=prevChecked;showToast('Update failed, reverted','err');renderCandPage();}
     });
     var msg=compLabel(key,item.itemLabel)+' marked '+status+' by '+CU.name;
     var ts=new Date().toISOString();
@@ -5788,7 +5788,7 @@ function generateCvPdf(cid){
     var c=candidates.find(function(x){return x.id===cid;});
     if(!c){showToast('Candidate not found','err');return null;}
     var jsPDFCtor=(window.jspdf&&window.jspdf.jsPDF)?window.jspdf.jsPDF:null;
-    if(!jsPDFCtor){showToast('PDF library failed to load — check your connection','err');return null;}
+    if(!jsPDFCtor){showToast('PDF library failed to load, check your connection','err');return null;}
     var model=buildCvModel(c);
     var sections=cvCurSections().filter(function(s){return s.on;});
     var displayName=cvDisplayName(model,cvNameLevel);
@@ -5893,7 +5893,7 @@ function cvExportPdf(cid){
   _cvPdfBlobUrl=doc.output('bloburl');
   var c=candidates.find(function(x){return x.id===cid;});
   document.getElementById('modal').style.maxWidth='820px';
-  document.getElementById('m-ttl').textContent='CV Preview'+(c?(' — '+esc(c.name)):'');
+  document.getElementById('m-ttl').textContent='CV Preview'+(c?(': '+esc(c.name)):'');
   document.getElementById('m-info').innerHTML='';document.getElementById('m-tabs').innerHTML='';
   document.getElementById('m-body').innerHTML='<div style="padding:0 0 8px">'
     +'<iframe src="'+_cvPdfBlobUrl+'" style="width:100%;height:70vh;border:1px solid var(--border);border-radius:8px"></iframe>'
@@ -7117,15 +7117,15 @@ function cpUpdateContractStatus(cid,kid,status){
   k.status=status;
   renderCandPage();
   sb.from('contracts').update({status:status,last_edited_by:CU.name,last_edited_at:new Date().toISOString()}).eq('id',kid).then(function(r){
-    if(r.error){k.status=prev;showToast('Update failed — reverted: '+r.error.message,'err');renderCandPage();return;}
-    var msg='Contract status updated to '+status+' — '+(k.facility||'facility');
+    if(r.error){k.status=prev;showToast('Update failed, reverted: '+r.error.message,'err');renderCandPage();return;}
+    var msg='Contract status updated to '+status+', '+(k.facility||'facility');
     var ts=new Date().toISOString();
     if(!c.activity)c.activity=[];
     c.activity.push({type:'System',content:msg,author:CU.name,ts:ts,_synced:false});
     sb.from('activity').insert({candidate_id:cid,entity_type:'candidate',entity_id:cid,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:ts}).then(function(r2){if(r2.error)console.error('[DB] contract status activity',r2.error);});
     // CONTRACT-EDIT-BRIEF Stage 4: status stays owned by this dropdown (not
     // moved into the edit form), but now logs to the same contract_audit
-    // table and insert pattern as saveContractEdit() — one row, id never sent.
+    // table and insert pattern as saveContractEdit(), one row, id never sent.
     sb.from('contract_audit').insert({contract_id:kid,field_name:'status',
       old_value:auditVal(prev),new_value:auditVal(status),
       changed_by:CU.name,changed_at:ts}).then(function(r3){if(r3.error)console.error('[DB] contract status audit',r3.error);});
@@ -7190,7 +7190,7 @@ function renderCpTravel(c){
     acs.forEach(function(a){h+='<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:11px"><div style="font-weight:600">'+esc(a.name||'')+'</div>'+(a.address?'<div style="color:var(--t3)">'+esc(a.address)+'</div>':'')+(a.checkIn?'<div style="color:var(--t2)">'+fmt(a.checkIn)+' → '+fmt(a.checkOut||'')+'</div>':'')+(a.cost?'<div style="color:var(--ok);font-weight:700;margin-top:4px">$'+esc(a.cost)+' '+esc(a.costUnit||'per night')+'</div>':'')+'<div style="margin-top:4px">'+approvalBadge(a.approvalStatus)+'</div></div>';});
   } else if(cpTravelTab==='cars'){
     if(!cars.length)return h+'<div style="color:var(--t3);font-size:12px;padding:12px 0">No car hire recorded.</div>';
-    cars.forEach(function(car){h+='<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:11px"><div style="font-weight:600">'+esc(car.provider||'')+(car.vehicle?' — '+esc(car.vehicle):'')+'</div>'+(car.pickupLocation?'<div style="color:var(--t3)">Pickup: '+esc(car.pickupLocation)+'</div>':'')+(car.pickupDate?'<div style="color:var(--t2)">'+fmt(car.pickupDate)+' → '+fmt(car.returnDate||'')+'</div>':'')+(car.cost?'<div style="color:var(--ok);font-weight:700;margin-top:4px">$'+esc(car.cost)+' '+esc(car.costUnit||'per day')+'</div>':'')+'<div style="margin-top:4px">'+approvalBadge(car.approvalStatus)+'</div></div>';});
+    cars.forEach(function(car){h+='<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:11px"><div style="font-weight:600">'+esc(car.provider||'')+(car.vehicle?', '+esc(car.vehicle):'')+'</div>'+(car.pickupLocation?'<div style="color:var(--t3)">Pickup: '+esc(car.pickupLocation)+'</div>':'')+(car.pickupDate?'<div style="color:var(--t2)">'+fmt(car.pickupDate)+' → '+fmt(car.returnDate||'')+'</div>':'')+(car.cost?'<div style="color:var(--ok);font-weight:700;margin-top:4px">$'+esc(car.cost)+' '+esc(car.costUnit||'per day')+'</div>':'')+'<div style="margin-top:4px">'+approvalBadge(car.approvalStatus)+'</div></div>';});
   } else if(cpTravelTab==='expenses'){
     if(!exps.length)return h+'<div style="color:var(--t3);font-size:12px;padding:12px 0">No expenses recorded.</div>';
     var tot=exps.reduce(function(s,e){return s+(parseFloat(e.amount)||0);},0);
@@ -7200,12 +7200,12 @@ function renderCpTravel(c){
   return h;
 }
 
-// ── FLIGHT ADD (KNOWN-ISSUES #11 build, Stage 1 — flights first, template
+// ── FLIGHT ADD (KNOWN-ISSUES #11 build, Stage 1, flights first, template
 // for accommodation/car hire/expenses in later stages). Fields shown: the
 // user-editable flight fields only (airline, flight_no, from_loc, to_loc,
 // depart_date, return_date, booking_ref, cost, notes). Excluded per spec:
 // id, candidate_id, contract_id, created_at, approval_status/approved_by,
-// and the doc_* fields — those are set by system/save logic or a later
+// and the doc_* fields, those are set by system/save logic or a later
 // feature, not this form. Candidate is known from context (the page the
 // button was clicked from), not asked for in the form.
 var EFlight=null,EFlightCandId=null;
@@ -7214,7 +7214,7 @@ function openFlightAddModal(cid){
   if(!cand){showToast('Candidate not found','err');return;}
   EFlightCandId=cid;
   EFlight={airline:'',flightNo:'',from:'',to:'',departDate:'',returnDate:'',bookingRef:'',cost:'',notes:''};
-  document.getElementById('m-ttl').textContent='Add Flight — '+esc(cand.name);
+  document.getElementById('m-ttl').textContent='Add Flight: '+esc(cand.name);
   document.getElementById('m-info').innerHTML='';document.getElementById('m-tabs').innerHTML='';
   document.getElementById('m-body').innerHTML='<div style="padding:16px">'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
@@ -7568,7 +7568,7 @@ function renderFilesSection(type,id,isAdminOps){
   }).join('')+'<th style="text-align:right">Actions</th>'+'</tr>';
 
   var tbody=visible.length?visible.map(function(d){
-    var kb=d.fileSize?(d.fileSize>=1048576?(d.fileSize/1048576).toFixed(1)+' MB':Math.round(d.fileSize/1024)+' KB'):'—';
+    var kb=d.fileSize?(d.fileSize>=1048576?(d.fileSize/1048576).toFixed(1)+' MB':Math.round(d.fileSize/1024)+' KB'):'-';
     var editing=st.editingId===d.id;
     return '<tr class="'+(d.isCurrent===false?'superseded':'')+'">'
       +'<td><div style="display:flex;align-items:center;gap:8px;min-width:0">'
@@ -7581,7 +7581,7 @@ function renderFilesSection(type,id,isAdminOps){
         +'</div></div></td>'
       +'<td><select class="files-cat-sel '+fileCatClass(d.category)+'" onchange="event.stopPropagation();filesEditCat(\''+type+'\','+id+','+d.id+',this.value)">'+FILE_CATS.map(function(c){return '<option'+(d.category===c?' selected':'')+'>'+c+'</option>';}).join('')+'</select></td>'
       +'<td style="color:var(--t3);font-size:11px;white-space:nowrap">'+kb+'</td>'
-      +'<td style="font-size:11px;white-space:nowrap">'+esc(d.uploadedBy||'—')+'</td>'
+      +'<td style="font-size:11px;white-space:nowrap">'+esc(d.uploadedBy||'-')+'</td>'
       +'<td style="font-size:11px;white-space:nowrap;color:var(--t3)">'+fmtTS(d.uploadedAt||'')+'</td>'
       +'<td style="text-align:right;white-space:nowrap">'
         +'<a class="files-act-btn" href="'+esc(d.fileUrl||'')+'" target="_blank" rel="noopener" title="View" onclick="event.stopPropagation()">'+ico(I.doc,14)+'</a>'
@@ -7666,7 +7666,7 @@ function buildPromoEmailHtml(){
   if(fac.remoteLoadingApplies)accomText+=' &middot; +'+parseFloat(fac.remoteLoadingPct||0)+'% remote loading';
   var factSheetRow=factSheet
     ?'<tr><td style="padding:0 32px 28px;font-family:Arial,Helvetica,sans-serif">'
-      +'<a href="'+esc(factSheet.fileUrl)+'" target="_blank" style="display:inline-block;background:'+PROMO_BRAND+';color:#ffffff;font-size:13px;font-weight:bold;text-decoration:none;padding:10px 20px;border-radius:6px">View fact sheet &mdash; '+esc(factSheet.fileName)+'</a>'
+      +'<a href="'+esc(factSheet.fileUrl)+'" target="_blank" style="display:inline-block;background:'+PROMO_BRAND+';color:#ffffff;font-size:13px;font-weight:bold;text-decoration:none;padding:10px 20px;border-radius:6px">View fact sheet, '+esc(factSheet.fileName)+'</a>'
       +'</td></tr>'
     :'<tr><td style="padding:0 32px 28px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#9397ae">No fact sheet on file for this facility yet.</td></tr>';
   return '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;background:#ffffff">'
@@ -7717,7 +7717,7 @@ function renderPromoPanel(){
         +'<span style="font-size:12px;color:var(--t1);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(factSheet.fileName)+'</span>'
         +'<span class="badge b-gn" style="flex-shrink:0">Auto-attached</span>'
         +'</div>'
-      :'<div style="font-size:11px;color:var(--warn);background:var(--warn-l);border-radius:8px;padding:8px 12px;margin-top:8px">No Fact Sheet document found on this facility yet &mdash; upload one on the Facility page first.</div>')
+      :'<div style="font-size:11px;color:var(--warn);background:var(--warn-l);border-radius:8px;padding:8px 12px;margin-top:8px">No Fact Sheet document found on this facility yet, upload one on the Facility page first.</div>')
     :'';
   document.getElementById('promo-inner').innerHTML=''
     +'<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px">'
@@ -7767,7 +7767,7 @@ async function promoCopyFormatted(){
     }
     var c=candidates.find(function(x){return x.id===promoCandId;});
     promoLogSend(fac,c);
-    showToast('Formatted email copied — paste into Outlook');
+    showToast('Formatted email copied, paste into Outlook');
   }catch(e){
     showToast('Copy failed: '+e.message,'err');console.error('[promo] copy formatted',e);
   }
@@ -7787,7 +7787,7 @@ function promoPlainText(fac){
   var locationLine=[fac.region,fac.state].filter(Boolean).join(', ');
   var accom=(fac.accommodationProvided?(fac.accommodationType||'Provided'):'Not provided')+(fac.carRequired?' (car required)':'');
   var lines=[];
-  lines.push('CAPTAIN CONTRACT — LOCATION PROMO','');
+  lines.push('CAPTAIN CONTRACT: LOCATION PROMO','');
   lines.push(fac.name+(locationLine?' ('+locationLine+')':''),'');
   lines.push(promoIntro,'');
   lines.push('Job dates: '+(promoJobDates||'TBC'));
@@ -7905,7 +7905,7 @@ function renderCandPage(){
       :(c.nextAction
         ?'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">'
           +'<div><div style="font-size:12px;font-weight:500;color:var(--brand)">'+esc(c.nextAction)+'</div>'
-          +(c.nextActionDue?'<div style="font-size:11px;margin-top:2px;color:'+(dateDiffStr(c.nextActionDue)>0?'var(--danger)':dateDiffStr(c.nextActionDue)===0?'var(--warn)':'var(--t2)')+'">Due '+fmt(c.nextActionDue)+(dateDiffStr(c.nextActionDue)>0?' — overdue':'')+'</div>':'')
+          +(c.nextActionDue?'<div style="font-size:11px;margin-top:2px;color:'+(dateDiffStr(c.nextActionDue)>0?'var(--danger)':dateDiffStr(c.nextActionDue)===0?'var(--warn)':'var(--t2)')+'">Due '+fmt(c.nextActionDue)+(dateDiffStr(c.nextActionDue)>0?' (overdue)':'')+'</div>':'')
           +'</div>'
           +'<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">'
           +'<button class="icon-btn-danger" style="color:var(--brand)" title="Edit" onclick="cpNAEditing=true;renderCandPage()">'+ico(I.pencil,14)+'</button>'
@@ -7918,7 +7918,7 @@ function renderCandPage(){
     :'';
 
   // ── GLANCE ROW (CANDIDATE-PAGE-OVERHAUL-BRIEF stage 2) ────────────────────────
-  // Next action card — same data/logic as naContent above, recoloured for the
+  // Next action card, same data/logic as naContent above, recoloured for the
   // dark gradient card (naContent's colours assume a light band, so contrast
   // requires different colour values here; the underlying ids/onclicks are
   // identical to naContent).
@@ -7928,7 +7928,7 @@ function renderCandPage(){
       ?'<div class="fg" style="margin-bottom:8px"><input id="cpna-action" value="'+esc(c.nextAction||'')+'" placeholder="e.g. Call re: availability" style="margin-bottom:6px" onkeydown="qkKey(event,function(){cpSaveNA('+c.id+')},function(){cpNAEditing=false;renderCandPage()})"><input id="cpna-due" type="date" value="'+(c.nextActionDue||'')+'" onkeydown="qkKey(event,function(){cpSaveNA('+c.id+')},function(){cpNAEditing=false;renderCandPage()})"></div>'
         +'<div style="display:flex;gap:6px"><button class="btn btn-sm" style="background:#fff;color:var(--brand)" onclick="cpSaveNA('+c.id+')">Save</button><button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff" onclick="cpNAEditing=false;renderCandPage()">Cancel</button></div>'
       :'<div style="font-size:13px;font-weight:500;color:#fff;line-height:1.4">'+esc(c.nextAction)+'</div>'
-        +(c.nextActionDue?'<div style="font-size:11px;margin-top:4px;color:'+(dateDiffStr(c.nextActionDue)>0?'#ffd0c4':dateDiffStr(c.nextActionDue)===0?'#ffe4b0':'rgba(255,255,255,.7)')+'">Due '+fmt(c.nextActionDue)+(dateDiffStr(c.nextActionDue)>0?' — overdue':'')+'</div>':'')
+        +(c.nextActionDue?'<div style="font-size:11px;margin-top:4px;color:'+(dateDiffStr(c.nextActionDue)>0?'#ffd0c4':dateDiffStr(c.nextActionDue)===0?'#ffe4b0':'rgba(255,255,255,.7)')+'">Due '+fmt(c.nextActionDue)+(dateDiffStr(c.nextActionDue)>0?' (overdue)':'')+'</div>':'')
         +'<button class="btn btn-sm" style="background:#fff;color:var(--brand);margin-top:12px" onclick="completeNextAction('+c.id+')">'+I.chk+' Mark done</button>';
     naGlanceHtml='<div style="background:var(--brand-grad);border-radius:16px;padding:18px;box-shadow:var(--shadow-card);color:#fff">'
       +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:11px;font-weight:500;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.05em">'+ico(I.clock,13,'#fff')+' Next action</div>'
@@ -7936,7 +7936,7 @@ function renderCandPage(){
       +'</div>';
   }
 
-  // Compliance card — real cmpScore(c) value, no fabricated data.
+  // Compliance card, real cmpScore(c) value, no fabricated data.
   var compExpiring=mbComplianceExpiring([c]);
   var ringColor=sc===100?'#0F6E56':sc>=60?'#d4900a':'#993C1D';
   var compRingHtml='<div style="position:relative;width:124px;height:124px;flex-shrink:0;border-radius:50%;background:conic-gradient('+ringColor+' '+sc+'%, #E5E4EE 0)">'
@@ -7949,7 +7949,7 @@ function renderCandPage(){
     +(compExpiring.length?'<div style="font-size:10px;color:var(--warn);margin-top:4px">'+esc(compExpiring[0].label)+(compExpiring[0].d<0?' expired '+Math.abs(compExpiring[0].d)+'d ago':' expires in '+compExpiring[0].d+'d')+'</div>':'')
     +'</div>';
 
-  // Current placement card — same contract-selection logic as before, shrunk
+  // Current placement card, same contract-selection logic as before, shrunk
   // into a glance-row card (facility, ward, rate, end date, progress bar).
   var contsAll=c.contracts||[];
   var curK=contsAll.find(function(k){return k.status==='Active'||k.status==='Expiring';})
@@ -7972,7 +7972,7 @@ function renderCandPage(){
       +'<div style="font-size:13px;font-weight:500;color:var(--t1)">'+esc(curK.facility)+'</div>'
       +'<div style="font-size:11px;color:var(--t3);margin-top:2px">'+esc(curK.ward)+'</div>'
       +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'
-      +'<div style="font-size:11px;color:var(--t2)">'+(curK.endDate?'Ends '+fmt(curK.endDate):'—')+'</div>'
+      +'<div style="font-size:11px;color:var(--t2)">'+(curK.endDate?'Ends '+fmt(curK.endDate):'-')+'</div>'
       +(pRate!==''?'<div style="font-size:13px;font-weight:500;color:var(--ok)">$'+pRate+'/hr</div>':'')
       +'</div>'
       +(pActive&&pTotalW?'<div style="margin-top:10px"><div class="prog-t" style="width:100%;height:5px"><div class="prog-f" style="width:'+pElapsed+'%;background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,0) 70%),'+pBarCol+'"></div></div><div style="font-size:10px;color:var(--t3);margin-top:5px">'+pElapsed+'% through'+(pD!==null&&pD>=0?' · '+pD+'d left':'')+'</div></div>':'')
@@ -7993,15 +7993,15 @@ function renderCandPage(){
     +'<div class="card-section-title">Key facts</div>'
     +'<div class="key-facts" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px">'
     +cpKeyFact('Nurse Type',c.nurseType||'RN')
-    +cpKeyFact('Years Exp',c.yearsExperience?c.yearsExperience+'yr':'—')
-    +cpKeyFact('AHPRA',c.ahpraExpiry?'<span style="color:'+(ahpraExp?'var(--danger)':ahpraWarn?'var(--warn)':'var(--ok)')+'">'+fmt(c.ahpraExpiry)+(ahpraExp?' <span style="font-size:9px;font-weight:500;background:var(--danger-l);color:var(--danger);padding:4px 4px;border-radius:4px">EXP</span>':ahpraWarn?' <span style="font-size:9px;font-weight:500;background:var(--warn-l);color:var(--warn);padding:4px 4px;border-radius:4px">60d</span>':'')+'</span>':'—')
-    +cpKeyFact('Home State',c.state||'—')
+    +cpKeyFact('Years Exp',c.yearsExperience?c.yearsExperience+'yr':'-')
+    +cpKeyFact('AHPRA',c.ahpraExpiry?'<span style="color:'+(ahpraExp?'var(--danger)':ahpraWarn?'var(--warn)':'var(--ok)')+'">'+fmt(c.ahpraExpiry)+(ahpraExp?' <span style="font-size:9px;font-weight:500;background:var(--danger-l);color:var(--danger);padding:4px 4px;border-radius:4px">EXP</span>':ahpraWarn?' <span style="font-size:9px;font-weight:500;background:var(--warn-l);color:var(--warn);padding:4px 4px;border-radius:4px">60d</span>':'')+'</span>':'-')
+    +cpKeyFact('Home State',c.state||'-')
     +cpKeyFact('Has Car',c.hasCar?'Yes':'No')
     +cpKeyFact('Block Pref',c.preferredBlockLength?c.preferredBlockLength+'wk':'Flex')
-    +cpKeyFact('Min Rate',c.minRate?'$'+c.minRate+'/hr':'—')
-    +cpKeyFact('Notice',c.startNoticeDays?c.startNoticeDays+'d':'—')
+    +cpKeyFact('Min Rate',c.minRate?'$'+c.minRate+'/hr':'-')
+    +cpKeyFact('Notice',c.startNoticeDays?c.startNoticeDays+'d':'-')
     +cpKeyFact('Accom Req',c.accommodationRequired?'Required':'No')
-    +cpKeyFact('Airport',c.nearestAirport?c.nearestAirport.replace(/\s*\(.*?\)/,'').trim():'—')
+    +cpKeyFact('Airport',c.nearestAirport?c.nearestAirport.replace(/\s*\(.*?\)/,'').trim():'-')
     +'</div></div>';
   var teamHtml=(u||ad)?'<div class="facts-card">'
       +'<div class="card-section-title">Team</div>'
@@ -8023,7 +8023,7 @@ function renderCandPage(){
     +'<div class="cp-val">'
     +(c.spiel
       ?'<div style="font-size:12px;line-height:1.6;white-space:pre-wrap">'+esc(c.spiel)+'</div>'
-      :'<div style="color:var(--t3);font-size:11px;font-style:italic;padding:8px 12px;background:var(--bg);border-radius:5px">No spiel written yet — add one to use in submission packages.</div>')
+      :'<div style="color:var(--t3);font-size:11px;font-style:italic;padding:8px 12px;background:var(--bg);border-radius:5px">No spiel written yet, add one to use in submission packages.</div>')
     +'</div></div>'
     +'<div class="cp-cell cp-full" style="margin-bottom:8px">'
     +'<div class="cp-lbl" style="margin-bottom:8px">MATCHED ROLES</div>'
@@ -8036,7 +8036,7 @@ function renderCandPage(){
     +(c.travelNotes?cpCell('TRAVEL NOTES',esc(c.travelNotes),true):'')
     +(c.preferences?cpCell('OTHER PREFERENCES',esc(c.preferences),true):'')
     +'</div>';
-  var ovEdit='<div class="fg"><label>Candidate Spiel</label><textarea oninput="cpEditData.spiel=this.value" rows="6" placeholder="Write a summary for this candidate — used in submission packages and job board matching..." style="line-height:1.6">'+esc(d.spiel||'')+'</textarea></div>'
+  var ovEdit='<div class="fg"><label>Candidate Spiel</label><textarea oninput="cpEditData.spiel=this.value" rows="6" placeholder="Write a summary for this candidate, used in submission packages and job board matching..." style="line-height:1.6">'+esc(d.spiel||'')+'</textarea></div>'
     +'<div class="fg"><label>Travel Notes</label><input value="'+esc(d.travelNotes||'')+'" oninput="cpEditData.travelNotes=this.value" placeholder="e.g. Has own car, available at short notice"></div>'
     +'<div class="fg"><label>Other Preferences</label><textarea oninput="cpEditData.preferences=this.value" rows="2" placeholder="Prefers 13-week blocks, single accommodation required...">'+esc(d.preferences||'')+'</textarea></div>';
 
@@ -8078,8 +8078,8 @@ function renderCandPage(){
     +cpCell('CLASSIFICATION','<span class="badge b-pu">'+esc(c.classification)+'</span>')
     +cpCell('YEARS EXPERIENCE',c.yearsExperience?c.yearsExperience+' yrs':'')
     +cpCell('YEARS TRAVEL NURSING',c.yearsTravelNursing?c.yearsTravelNursing+' yrs':'')
-    +cpCell('AHPRA NUMBER',c.ahpraNumber||'—')
-    +'<div class="cp-cell"><div class="cp-lbl">AHPRA EXPIRY</div><div class="cp-val"><strong style="color:'+(ahpraExp?'var(--danger)':ahpraWarn?'#d4900a':'inherit')+'">'+(c.ahpraExpiry?fmt(c.ahpraExpiry)+(ahpraExp?' — EXPIRED':ahpraWarn?' ('+ahpraD+'d)':''):'—')+'</strong></div></div>'
+    +cpCell('AHPRA NUMBER',c.ahpraNumber||'-')
+    +'<div class="cp-cell"><div class="cp-lbl">AHPRA EXPIRY</div><div class="cp-val"><strong style="color:'+(ahpraExp?'var(--danger)':ahpraWarn?'#d4900a':'inherit')+'">'+(c.ahpraExpiry?fmt(c.ahpraExpiry)+(ahpraExp?' (EXPIRED)':ahpraWarn?' ('+ahpraD+'d)':''):'-')+'</strong></div></div>'
     +cpCell('CURRENT EMPLOYER',c.currentEmployer||'')
     +cpCell('EMPLOYMENT TYPE',c.homeEmploymentType||'')
     +cpCell('HIGHEST QUALIFICATION',c.highestQualification||'')
@@ -8169,7 +8169,7 @@ function renderCandPage(){
       +'<th style="font-size:8px;text-transform:uppercase;color:var(--t3);font-weight:700;border-bottom:1px solid var(--border);padding:4px 8px;text-align:left">Status</th>'
       +'<th style="font-size:8px;text-transform:uppercase;color:var(--t3);font-weight:700;border-bottom:1px solid var(--border);padding:4px 8px;text-align:left">Hours</th>'
       +'</tr></thead><tbody>';
-    siKeys.forEach(function(st){var r=si[st];var sc2=r.status==='Activated'?'color:var(--ok);font-weight:700':r.status==='Pending'?'color:#d4900a':'color:var(--t3)';incrTbl+='<tr><td style="padding:4px 8px;border-bottom:1px solid var(--border)"><strong>'+esc(st)+'</strong></td><td style="padding:4px 8px;border-bottom:1px solid var(--border)">'+esc(r.classification||'')+'</td><td style="padding:4px 8px;border-bottom:1px solid var(--border)"><strong>'+esc(r.increment||'—')+'</strong></td><td style="padding:4px 8px;border-bottom:1px solid var(--border)"><span style="'+sc2+'">'+esc(r.status||'')+'</span></td><td style="padding:4px 8px;border-bottom:1px solid var(--border)">'+(r.hours||'—')+'</td></tr>'+(r.notes?'<tr><td colspan="5" style="font-size:9px;color:var(--t3);padding:4px 8px 8px">'+esc(r.notes)+'</td></tr>':'');});
+    siKeys.forEach(function(st){var r=si[st];var sc2=r.status==='Activated'?'color:var(--ok);font-weight:700':r.status==='Pending'?'color:#d4900a':'color:var(--t3)';incrTbl+='<tr><td style="padding:4px 8px;border-bottom:1px solid var(--border)"><strong>'+esc(st)+'</strong></td><td style="padding:4px 8px;border-bottom:1px solid var(--border)">'+esc(r.classification||'')+'</td><td style="padding:4px 8px;border-bottom:1px solid var(--border)"><strong>'+esc(r.increment||'-')+'</strong></td><td style="padding:4px 8px;border-bottom:1px solid var(--border)"><span style="'+sc2+'">'+esc(r.status||'')+'</span></td><td style="padding:4px 8px;border-bottom:1px solid var(--border)">'+(r.hours||'-')+'</td></tr>'+(r.notes?'<tr><td colspan="5" style="font-size:9px;color:var(--t3);padding:4px 8px 8px">'+esc(r.notes)+'</td></tr>':'');});
     incrTbl+='</tbody></table>';
   }
   var rView='<div class="cp-grid">'
@@ -8193,7 +8193,7 @@ function renderCandPage(){
   var adView='<div class="cp-grid">'
     +cpCell('PRIORITY','<span class="badge '+(c.priority==='high'?'b-rd':c.priority==='med'?'b-am':'b-gy')+'">'+esc(c.priority||'')+'</span>')
     +cpCell('HOT CANDIDATE',cpBool(c.hot,'<span style="display:inline-flex;align-items:center;gap:4px;color:#d4900a">'+ico(I.flame,12)+' Yes</span>','No'))
-    +(c.doNotContact?'<div class="cp-cell cp-full"><span class="badge b-rd" style="font-size:10px">DO NOT CONTACT</span>'+(c.doNotContactReason?' — '+esc(c.doNotContactReason):'')+'</div>':'')
+    +(c.doNotContact?'<div class="cp-cell cp-full"><span class="badge b-rd" style="font-size:10px">DO NOT CONTACT</span>'+(c.doNotContactReason?', '+esc(c.doNotContactReason):'')+'</div>':'')
     +cpCell('BLACKLISTED FACILITIES',c.blacklistedFacilities?'<span style="color:var(--danger)">'+esc(c.blacklistedFacilities)+'</span>':'',true)
     +'<div class="cp-cell cp-full"><div class="cp-lbl">TAGS</div><div class="cp-val">'+cpBadges(c.tags,'b-am')+'</div></div>'
     +(c.adminNotes?'<div class="cp-cell cp-full"><div class="cp-lbl">ADMIN NOTES (Private)</div><div class="cp-val" style="background:var(--bg);padding:8px 12px;border-radius:5px;font-size:11px;line-height:1.5;border-left:3px solid #d4900a">'+esc(c.adminNotes)+'</div></div>':'')
@@ -8374,7 +8374,7 @@ function renderFacOverview(f,d,isAdminOps){
     +'<div style="background:var(--ok-l);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:500;color:var(--ok)">'+active+'</div><div style="font-size:10px;color:var(--t3);margin-top:4px">Active</div></div>'
     +'<div style="background:var(--brand-l);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:500;color:var(--brand)">'+placed+'</div><div style="font-size:10px;color:var(--t3);margin-top:4px">Placed</div></div>'
     +'<div style="background:var(--accent-l);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:500;color:var(--accent)">'+allSubs.length+'</div><div style="font-size:10px;color:var(--t3);margin-top:4px">Submitted</div></div>'
-    +'<div style="background:var(--bg);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:500;color:var(--t1)">'+(convRate!==null?convRate+'%':'&mdash;')+'</div><div style="font-size:10px;color:var(--t3);margin-top:4px">Conv. rate</div></div>'
+    +'<div style="background:var(--bg);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:500;color:var(--t1)">'+(convRate!==null?convRate+'%':'-')+'</div><div style="font-size:10px;color:var(--t3);margin-top:4px">Conv. rate</div></div>'
     +'</div>';
   var wardList='<div style="margin-bottom:16px">'
     +'<div class="cp-lbl">Wards &amp; specialties</div>'
@@ -8407,7 +8407,7 @@ function renderFacRoles(f,isAdminOps){
       +'<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">'
       +'<div><div style="font-size:13px;font-weight:500;color:var(--t1)">'+esc(r.ward)+'</div>'
       +'<div style="font-size:11px;color:var(--t2);margin-top:4px">'+esc(r.nurseType)+(r.positionsAvailable?' &middot; '+r.positionsAvailable+' pos':'')+'</div>'
-      +'<div style="font-size:10px;color:var(--t3);margin-top:4px">'+(r.startDate?'From '+fmt(r.startDate):'Dates TBC')+(r.endDate?' &ndash; '+fmt(r.endDate):'')+'</div>'
+      +'<div style="font-size:10px;color:var(--t3);margin-top:4px">'+(r.startDate?'From '+fmt(r.startDate):'Dates TBC')+(r.endDate?' to '+fmt(r.endDate):'')+'</div>'
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:5px">'
       +'<span class="badge '+(r.status==='Open'?'b-gn':'b-am')+'" style="font-size:9px">'+esc(r.status)+'</span>'
@@ -8429,10 +8429,10 @@ function renderFacSubmissions(f){
     +all.map(function(s){
       return '<tr onclick="openCandPage('+s.cid+')" style="cursor:pointer">'
         +'<td><div class="cp">'+esc(s.cn)+'</div><div class="cs">'+esc(s.cc)+'</div></td>'
-        +'<td style="font-size:11px">'+(s.ward?esc(s.ward):'&mdash;')+'</td>'
+        +'<td style="font-size:11px">'+(s.ward?esc(s.ward):'-')+'</td>'
         +'<td style="font-size:10px;color:var(--t3)">'+fmt(s.submittedDate)+'</td>'
         +'<td><span class="badge '+bClass(s.status)+'">'+esc(s.status)+'</span></td>'
-        +'<td style="font-size:10px;color:var(--t3)">'+(s.outcome?esc(s.outcome):'&mdash;')+'</td>'
+        +'<td style="font-size:10px;color:var(--t3)">'+(s.outcome?esc(s.outcome):'-')+'</td>'
         +'</tr>';
     }).join('')+'</tbody></table>';
 }
@@ -8449,10 +8449,10 @@ function renderFacContracts(f){
       var rateClean=cleanRate(k.rate);
       return '<tr onclick="openCandPage('+k.cid+')" style="cursor:pointer">'
         +'<td><div class="cp">'+esc(k.cn)+'</div><div class="cs">'+esc(k.cc)+'</div></td>'
-        +'<td style="font-size:11px">'+(k.ward?esc(k.ward):'&mdash;')+'</td>'
+        +'<td style="font-size:11px">'+(k.ward?esc(k.ward):'-')+'</td>'
         +'<td style="font-size:10px;color:var(--t3)">'+fmt(k.startDate)+'</td>'
         +'<td style="font-size:10px;font-weight:500;color:'+col+'">'+fmt(k.endDate)+(d!==null&&d>=0&&d<=14?' <span style="color:var(--danger)">('+d+'d)</span>':'')+'</td>'
-        +'<td style="font-size:11px;font-weight:500">'+(rateClean!==''?'$'+rateClean+'/hr':'&mdash;')+'</td>'
+        +'<td style="font-size:11px;font-weight:500">'+(rateClean!==''?'$'+rateClean+'/hr':'-')+'</td>'
         +'<td><span class="badge '+bClass(k.status)+'">'+esc(k.status)+'</span></td>'
         +'</tr>';
     }).join('')+'</tbody></table>';
@@ -8787,7 +8787,7 @@ function renderFacPage(){
   var openRoles=facRoles.filter(function(r){return r.status==='Open'||r.status==='Likely';}).length;
 
   document.getElementById('tb-h').textContent=f.name;
-  document.getElementById('tb-s').textContent=(f.type||'Facility')+(f.state?' — '+f.state:'')+(f.region?' / '+f.region:'');
+  document.getElementById('tb-s').textContent=(f.type||'Facility')+(f.state?', '+f.state:'')+(f.region?' / '+f.region:'');
   document.getElementById('tb-r').innerHTML=''
     +'<button class="btn btn-g btn-sm" onclick="nav(\'facilities\')">'+I.back+' Facilities</button>'
     // Notes are open to everyone, so this one is not gated to admin and ops.
@@ -8834,10 +8834,10 @@ function renderFacPage(){
     +'<div class="facts-card">'
     +'<div class="card-section-title">Key facts</div>'
     +'<div class="key-facts" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px">'
-    +cpKeyFact('Beds',f.beds||'&mdash;')
-    +cpKeyFact('Type',esc(f.type)||'&mdash;')
-    +cpKeyFact('Health Authority',f.healthAuthority?esc(f.healthAuthority):'&mdash;')
-    +cpKeyFact('Region',f.region?esc(f.region):'&mdash;')
+    +cpKeyFact('Beds',f.beds||'-')
+    +cpKeyFact('Type',esc(f.type)||'-')
+    +cpKeyFact('Health Authority',f.healthAuthority?esc(f.healthAuthority):'-')
+    +cpKeyFact('Region',f.region?esc(f.region):'-')
     +(facAddrLine?cpKeyFact('Address',esc(facAddrLine)):'')
     +cpKeyFact('Accommodation',f.accommodationProvided?(f.accommodationType?esc(f.accommodationType):'Provided'):'Not provided')
     +cpKeyFact('Car Required',f.carRequired?'<span class="badge b-rd" style="font-size:9px">Yes</span>':'No')
@@ -9287,7 +9287,7 @@ function matchScore(c,role){
   var availMet=false,availDetail='Availability unknown';
   if(avFrom&&rStart){
     var diffDays=Math.round((avFrom-rStart)/86400000);
-    if(diffDays<=14){availMet=true;availDetail=diffDays<=0?'Available before role starts':'Available '+diffDays+'d after start — within window';}
+    if(diffDays<=14){availMet=true;availDetail=diffDays<=0?'Available before role starts':'Available '+diffDays+'d after start, within window';}
     else{var wks=Math.round(diffDays/7);availDetail='Not available until '+(wks>=1?wks+' week'+(wks!==1?'s':''):diffDays+'d')+' after start';}
   }
   factors.push({label:'Availability',points:availMet?15:0,max:15,met:availMet,detail:availDetail});
@@ -9419,7 +9419,7 @@ function renderJobBoard(){
 
 function renderRoleDetail(role){
   var fac=facilities.find(function(f){return f.id===role.facilityId;});
-  var facName=fac?fac.name:'—';
+  var facName=fac?fac.name:'-';
   var facState=fac?fac.state:'';
   var canManage=CU.role==='admin'||CU.role==='ops';
   var myPool=CU.role==='consultant'?candidates.filter(function(c){return c.consultantId===CU.id;}):candidates;
@@ -9430,7 +9430,7 @@ function renderRoleDetail(role){
   h+='<div>';
   h+=fac?('<div style="font-size:13px;font-weight:500;color:var(--accent);cursor:pointer;text-decoration:underline;display:inline-block" onclick="openFacPage('+fac.id+')">'+esc(facName)+'</div>'):('<div style="font-size:13px;font-weight:500;color:var(--t1)">'+esc(facName)+'</div>');
   h+='<div style="font-size:11px;color:var(--t2);margin-top:4px">'+esc(role.ward)+' &middot; '+esc(role.nurseType)+'</div>';
-  h+='<div style="font-size:10px;color:var(--t3);margin-top:4px">'+(facState?esc(facState):'')+(role.startDate?' &middot; Starts '+fmt(role.startDate):'')+(role.endDate?' &ndash; '+fmt(role.endDate):'')+(role.positionsAvailable?' &middot; '+role.positionsAvailable+' position'+(role.positionsAvailable!==1?'s':''):'')+'</div>';
+  h+='<div style="font-size:10px;color:var(--t3);margin-top:4px">'+(facState?esc(facState):'')+(role.startDate?' &middot; Starts '+fmt(role.startDate):'')+(role.endDate?' to '+fmt(role.endDate):'')+(role.positionsAvailable?' &middot; '+role.positionsAvailable+' position'+(role.positionsAvailable!==1?'s':''):'')+'</div>';
   h+='</div>';
   h+='<button onclick="selectRole(null)" style="background:none;border:none;font-size:19px;color:var(--t3);cursor:pointer;line-height:1;padding:4px 4px">&times;</button>';
   h+='</div>';
@@ -9609,7 +9609,7 @@ function openContractModal(subId){
     status:'Draft',startDate:sub.startDate||'',endDate:sub.endDate||'',
     rateType:'Casual',rate:'',hours:'',healthRegion:'',loadingPct:0,perDiem:0,oncallRate:'',
     contractNumber:'',notes:'',supervisor:''};
-  document.getElementById('m-ttl').textContent='Create Contract — '+esc(cand.name);
+  document.getElementById('m-ttl').textContent='Create Contract: '+esc(cand.name);
   document.getElementById('m-info').innerHTML='';document.getElementById('m-tabs').innerHTML='';
   document.getElementById('m-body').innerHTML='<div style="padding:16px">'
     +'<div class="fg"><label>Facility</label><select onchange="EK.facilityId=+this.value;wardPickerOnFacilityChange(&apos;ek-ward-pick&apos;,EK.facilityId,EK.ward,&apos;EK.ward&apos;)"><option value="">Select facility...</option>'
@@ -9668,7 +9668,7 @@ function saveContract(){
       cand.phase='Contract';
       sb.from('candidates').update({phase:'Contract'}).eq('id',cand.id).then(function(r2){if(r2.error)console.error('[DB] phase->Contract',r2.error);});
     }
-    var msg='Contract created — '+(fac.name||'facility')+(EK.ward?' — '+EK.ward:'')+' ('+fmt(EK.startDate)+' to '+fmt(EK.endDate)+')';
+    var msg='Contract created, '+(fac.name||'facility')+(EK.ward?', '+EK.ward:'')+' ('+fmt(EK.startDate)+' to '+fmt(EK.endDate)+')';
     if(!cand.activity)cand.activity=[];
     cand.activity.push({type:'System',content:msg,author:CU.name,ts:nowIso,_synced:false});
     sb.from('activity').insert({candidate_id:cand.id,entity_type:'candidate',entity_id:cand.id,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:nowIso}).then(function(r3){if(r3.error)console.error('[DB] contract activity',r3.error);});
@@ -9682,11 +9682,11 @@ function saveContract(){
 // mapCandidate(), except status (owned by the existing inline dropdown,
 // cpUpdateContractStatus) and pure system/provenance fields (id, candidate_id,
 // created_by/at, last_edited_by/at, doc_added_by/at). submission_id/role_id are
-// structural links set at contract creation, not exposed here — no picker UI
+// structural links set at contract creation, not exposed here, no picker UI
 // was implied by the brief. contract_number, extension_count,
 // total_contract_value, and weekly_hours exist as columns on contracts but are
 // NOT currently read by mapCandidate() into local candidate state at all, so
-// they cannot be honestly pre-filled with their real current value yet —
+// they cannot be honestly pre-filled with their real current value yet,
 // left out of this form rather than showing a fake blank. Flagged in the
 // Stage 2 report.
 var ECT=null,ECTid=null;
@@ -9706,7 +9706,7 @@ function openContractEditModal(contractId){
     firstShiftTime:k.firstShiftTime||'',alertDays:k.alertDays||14,docUrl:k.docUrl||'',
     flightConfirmed:!!k.flightConfirmed,accomConfirmed:!!k.accomConfirmed,shiftConfirmed:!!k.shiftConfirmed,
     notes:k.notes||''};
-  document.getElementById('m-ttl').textContent='Edit Contract — '+esc(cand.name);
+  document.getElementById('m-ttl').textContent='Edit Contract: '+esc(cand.name);
   document.getElementById('m-info').innerHTML='';document.getElementById('m-tabs').innerHTML='';
   document.getElementById('m-body').innerHTML='<div style="padding:16px">'
     +'<div class="fg"><label>Facility</label><select onchange="ECT.facilityId=+this.value;wardPickerOnFacilityChange(&apos;ect-ward-pick&apos;,ECT.facilityId,ECT.ward,&apos;ECT.ward&apos;)"><option value="">Select facility...</option>'
@@ -9737,7 +9737,7 @@ function openContractEditModal(contractId){
     +'<div style="display:flex;gap:7px"><button class="btn btn-p btn-sm" onclick="saveContractEdit()">Save Changes</button></div>';
   document.getElementById('mo').style.display='flex';
 }
-// Fields covered by the audit diff — everything the edit form exposes except
+// Fields covered by the audit diff, everything the edit form exposes except
 // facility (handled separately below, so old/new can be logged as facility
 // names rather than raw facility_id numbers).
 var CONTRACT_EDIT_FIELDS=[
@@ -9757,7 +9757,7 @@ function saveContractEdit(){
   if(!k||!cand){showToast('Contract not found','err');return;}
   var fac=facilities.find(function(f){return f.id===ECT.facilityId;})||{};
   var nowIso=new Date().toISOString();
-  // contracts.id is GENERATED ALWAYS AS IDENTITY — per-row .update().eq('id',...),
+  // contracts.id is GENERATED ALWAYS AS IDENTITY, per-row .update().eq('id',...),
   // same confirmed pattern as submissions/contracts/facilities/users. id is never
   // sent in the payload.
   var payload={facility_id:ECT.facilityId||null,facility:fac.name||'',
@@ -9791,7 +9791,7 @@ function saveContractEdit(){
       showToast('Contract saved');
       closeModal();renderPage();
     };
-    // Audit insert never sends id — contract_audit.id is also GENERATED ALWAYS
+    // Audit insert never sends id, contract_audit.id is also GENERATED ALWAYS
     // AS IDENTITY. Only rows for fields that actually changed are written.
     if(auditRows.length){
       sb.from('contract_audit').insert(auditRows).then(function(r2){
@@ -9804,11 +9804,11 @@ function saveContractEdit(){
   });
 }
 
-// ── MANAGE PLACEMENT (PLACEMENT-SETUP-BRIEF Stage 1 — read-only shell) ─────
+// ── MANAGE PLACEMENT (PLACEMENT-SETUP-BRIEF Stage 1, read-only shell) ─────
 // Shows, for one contract: header facts, the at-a-glance duty-of-care line
 // (Flight/Accom/Car status, or "Not set"), and four read-only sections
 // listing whatever flights/accommodation/car_hire/expenses records are
-// already tied to this contract (contractId===k.id). No add/edit/save here —
+// already tied to this contract (contractId===k.id). No add/edit/save here,
 // that's Stage 2 onward. Flights is the template other sections mirror.
 function mpFirstWithStatus(arr){
   for(var i=0;i<arr.length;i++){if(arr[i].status)return arr[i];}
@@ -9846,7 +9846,7 @@ function mpRowHtml(type,item){
     +(item.notes?'<div style="color:var(--t3);margin-top:2px">'+esc(item.notes)+'</div>':'')
     +'</div>';
   if(type==='cars')return '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:11px">'
-    +'<div style="font-weight:500">'+esc(item.provider||'')+(item.vehicle?' — '+esc(item.vehicle):'')+'</div>'
+    +'<div style="font-weight:500">'+esc(item.provider||'')+(item.vehicle?', '+esc(item.vehicle):'')+'</div>'
     +(item.pickupLocation?'<div style="color:var(--t3)">Pickup: '+esc(item.pickupLocation)+'</div>':'')
     +(item.pickupDate?'<div style="color:var(--t2)">'+fmt(item.pickupDate)+' → '+fmt(item.returnDate||'')+'</div>':'')
     +(item.cost?'<div style="color:var(--ok);font-weight:500;margin-top:2px">$'+esc(item.cost)+' '+esc(item.costUnit||'per day')+'</div>':'')
@@ -9865,7 +9865,7 @@ function mpRowActionsHtml(editFn,delFn,id){
     +'<button class="btn btn-g btn-xs" onclick="'+delFn+'('+id+')">Delete</button>'
     +'</div>';
 }
-// Stage 4B: one attached document per record, plain file only (no parsing —
+// Stage 4B: one attached document per record, plain file only (no parsing,
 // that's a noted future enhancement). Reuses the existing uploadToStorage()
 // helper (candidate-docs bucket) rather than the generic documents-table
 // pipeline: doc_url/doc_added_by/doc_added_at live directly on each record's
@@ -9879,7 +9879,7 @@ function mpDocBlockHtml(type,item){
   if(item.docUrl){
     return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0 8px;border-bottom:1px solid var(--border);font-size:11px;color:var(--t3)">'
       +'<a href="'+esc(item.docUrl)+'" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none">View document</a>'
-      +'<span>Added by '+esc(item.docAddedBy||'—')+(item.docAddedAt?' · '+fmtTS(item.docAddedAt):'')+'</span>'
+      +'<span>Added by '+esc(item.docAddedBy||'-')+(item.docAddedAt?' · '+fmtTS(item.docAddedAt):'')+'</span>'
       +'<label for="'+inputId+'" class="btn btn-g btn-xs" style="cursor:pointer;margin:0">Replace</label>'
       +picker
       +'</div>';
@@ -9910,10 +9910,10 @@ async function mpUploadDoc(type,id,inputEl){
     showToast('Upload failed: '+e.message,'err');console.error('[DB] '+type+' doc upload',e);
   }
 }
-// Flights is the template — status control (Not required / Booked /
+// Flights is the template, status control (Not required / Booked /
 // Self-booked) + conditional form. The SAME form (mpFlightFormHtml) is used
 // for both adding a new record (no existing flights yet) and editing an
-// existing one (MPFlightEditId set) — only the pre-fill and the save target
+// existing one (MPFlightEditId set), only the pre-fill and the save target
 // (.insert() vs .update().eq('id',...)) differ.
 var MPContractId=null,MPFlight=null,MPAccom=null,MPCar=null,MPExpense=null;
 var MPFlightEditId=null,MPAccomEditId=null,MPCarEditId=null,MPExpenseEditId=null;
@@ -9980,7 +9980,7 @@ function mpSaveFlight(){
     booking_ref:isBooked?(MPFlight.bookingRef||null):null,
     cost:isBooked?(MPFlight.cost||null):null,
     notes:MPFlight.notes||null};
-  // flights.id is GENERATED ALWAYS AS IDENTITY — plain .insert() with no id
+  // flights.id is GENERATED ALWAYS AS IDENTITY, plain .insert() with no id
   // sent, same safe pattern used everywhere else this session.
   sb.from('flights').insert(payload).select().single().then(function(r){
     if(r.error){showToast('Save error: '+r.error.message,'err');console.error('[DB] flight insert',r.error);return;}
@@ -10028,7 +10028,7 @@ function mpUpdateFlight(){
     booking_ref:isBooked?(MPFlight.bookingRef||null):null,
     cost:isBooked?(MPFlight.cost||null):null,
     notes:MPFlight.notes||null};
-  // Never send id in the update payload — .eq('id',id) targets the row.
+  // Never send id in the update payload, .eq('id',id) targets the row.
   sb.from('flights').update(payload).eq('id',id).then(function(r){
     if(r.error){showToast('Save error: '+r.error.message,'err');console.error('[DB] flight update',r.error);return;}
     var hit=findContractById(MPContractId),cand=hit.cand;
@@ -10058,7 +10058,7 @@ function mpDeleteFlight(id){
     });
   });
 }
-// Stage 3: Accommodation — same pattern as Flights, plus subsidy fields
+// Stage 3: Accommodation, same pattern as Flights, plus subsidy fields
 // shown only when status is "Self-booked".
 function mpSetAccomStatus(s){MPAccom.status=s;mpRenderBody();}
 function mpAccomFormFieldsHtml(){
@@ -10131,7 +10131,7 @@ function mpSaveAccom(){
     cost_unit:isBooked?(MPAccom.costUnit||'per night'):null,
     subsidy_type:subsidyType,subsidy_amount:subsidyAmount,
     notes:MPAccom.notes||null};
-  // accommodation.id is GENERATED ALWAYS AS IDENTITY — plain .insert() with
+  // accommodation.id is GENERATED ALWAYS AS IDENTITY, plain .insert() with
   // no id sent.
   sb.from('accommodation').insert(payload).select().single().then(function(r){
     if(r.error){showToast('Save error: '+r.error.message,'err');console.error('[DB] accommodation insert',r.error);return;}
@@ -10213,7 +10213,7 @@ function mpDeleteAccom(id){
   });
 }
 
-// Stage 3: Car Hire — same pattern as Flights, no subsidy fields.
+// Stage 3: Car Hire, same pattern as Flights, no subsidy fields.
 function mpSetCarStatus(s){MPCar.status=s;mpRenderBody();}
 function mpCarFormFieldsHtml(){
   if(!MPCar.status)return '<div style="color:var(--t3);font-size:12px">Choose a status to record the car hire arrangement.</div>';
@@ -10276,7 +10276,7 @@ function mpSaveCar(){
     cost:isBooked?(MPCar.cost||null):null,
     cost_unit:isBooked?(MPCar.costUnit||'per day'):null,
     notes:MPCar.notes||null};
-  // car_hire.id is GENERATED ALWAYS AS IDENTITY — plain .insert() with no id
+  // car_hire.id is GENERATED ALWAYS AS IDENTITY, plain .insert() with no id
   // sent.
   sb.from('car_hire').insert(payload).select().single().then(function(r){
     if(r.error){showToast('Save error: '+r.error.message,'err');console.error('[DB] car_hire insert',r.error);return;}
@@ -10354,7 +10354,7 @@ function mpDeleteCar(id){
   });
 }
 
-// Expenses — NO status. Always-available "+ Add Expense" form alongside the
+// Expenses, NO status. Always-available "+ Add Expense" form alongside the
 // existing list (expenses are real spend records, not a single arrangement
 // decision, so multiple entries are normal). Edit reuses the same form,
 // pre-filled, saving via .update().eq('id',...) instead of .insert().
@@ -10409,8 +10409,8 @@ function mpSaveExpense(){
     type:MPExpense.type||null,amount:MPExpense.amount||null,
     description:MPExpense.description||null,expense_date:MPExpense.date||null,
     receipt_ref:MPExpense.receiptRef||null,notes:MPExpense.notes||null};
-  // expenses.id is GENERATED ALWAYS AS IDENTITY — plain .insert() with no id
-  // sent. expenses has no status column (Stage 0 deliberately excluded it —
+  // expenses.id is GENERATED ALWAYS AS IDENTITY, plain .insert() with no id
+  // sent. expenses has no status column (Stage 0 deliberately excluded it,
   // expenses are real spend, always concrete).
   sb.from('expenses').insert(payload).select().single().then(function(r){
     if(r.error){showToast('Save error: '+r.error.message,'err');console.error('[DB] expense insert',r.error);return;}
@@ -10476,7 +10476,7 @@ function mpDeleteExpense(id){
 
 // ── Captain Contract PDF generator ──────────────────────────────────────────
 // Client-side only: merges real contract/candidate/facility data into an
-// original template and renders it with jsPDF. No Supabase write, no send —
+// original template and renders it with jsPDF. No Supabase write, no send,
 // preview (blob URL in the existing modal) and download only. Every value
 // goes through pdfTbc() so a missing field renders as "TBC" and this never
 // throws on incomplete data.
@@ -10501,7 +10501,7 @@ function generateContractPdf(contractId){
     var fac=k.facilityId?(facilities.find(function(f){return f.id===k.facilityId;})||null):null;
     var consultant=cand.consultantId?uById(cand.consultantId):null;
     var jsPDFCtor=(window.jspdf&&window.jspdf.jsPDF)?window.jspdf.jsPDF:null;
-    if(!jsPDFCtor){showToast('PDF library failed to load — check your connection','err');return null;}
+    if(!jsPDFCtor){showToast('PDF library failed to load, check your connection','err');return null;}
 
     var doc=new jsPDFCtor({unit:'pt',format:'a4'});
     var pageW=doc.internal.pageSize.getWidth();
@@ -10609,7 +10609,7 @@ function generateContractPdf(contractId){
     for(var p=1;p<=pageCount;p++){
       doc.setPage(p);
       doc.setFont('helvetica','italic');doc.setFontSize(7);doc.setTextColor(140,140,150);
-      doc.text('This is a template document generated by Captain Contract for record-keeping purposes only. It is not legal advice — seek independent legal review before relying on it as a binding agreement.',margin,pageH-32,{maxWidth:pageW-margin*2});
+      doc.text('This is a template document generated by Captain Contract for record-keeping purposes only. It is not legal advice, seek independent legal review before relying on it as a binding agreement.',margin,pageH-32,{maxWidth:pageW-margin*2});
       doc.setTextColor(20,20,30);
     }
     return doc;
@@ -10628,7 +10628,7 @@ function openContractPdfPreview(contractId){
   _cpPdfBlobUrl=doc.output('bloburl');
   var hit=findContractById(contractId),cand=hit.cand;
   document.getElementById('modal').style.maxWidth='820px';
-  document.getElementById('m-ttl').textContent='Contract Preview'+(cand?(' — '+esc(cand.name)):'');
+  document.getElementById('m-ttl').textContent='Contract Preview'+(cand?(': '+esc(cand.name)):'');
   document.getElementById('m-info').innerHTML='';document.getElementById('m-tabs').innerHTML='';
   document.getElementById('m-body').innerHTML='<div style="padding:0 0 8px">'
     +'<iframe src="'+_cpPdfBlobUrl+'" style="width:100%;height:70vh;border:1px solid var(--border);border-radius:8px"></iframe>'
@@ -10648,9 +10648,9 @@ function downloadContractPdf(){
 
 // ── Weekend Handover report ─────────────────────────────────────────────────
 // Client-side only: flattens every contract across the FULL candidate roster
-// (not vc() — on-call covers everyone regardless of consultant), filters to
+// (not vc(), on-call covers everyone regardless of consultant), filters to
 // contracts starting or finishing in the picked date range, and renders a
-// gap-flagging PDF via jsPDF. No Supabase write, no send — preview (blob URL
+// gap-flagging PDF via jsPDF. No Supabase write, no send, preview (blob URL
 // in the existing modal) and download only. Every displayed field resolves
 // through whResolve() so a missing value renders as "** MISSING **" instead
 // of blank, and every lookup (facility, contacts, travel) is guarded so a
@@ -10723,7 +10723,7 @@ function whBuildEntry(e){
   // (no way to reach the candidate/facility, or no confirmed travel for
   // someone starting). Every field below still renders ** MISSING ** on the
   // page via field()'s own null-check regardless of whether it's counted
-  // here — name/email/ward/first-shift/supervisor/contact-name are visible
+  // here, name/email/ward/first-shift/supervisor/contact-name are visible
   // flags but don't inflate the summary count, since most placements have
   // some low-stakes blank field and that was drowning out the real gaps.
   var gaps=[];
@@ -10742,7 +10742,7 @@ function whBuildEntry(e){
 function generateWeekendHandoverPdf(startStr,endStr){
   try{
     var jsPDFCtor=(window.jspdf&&window.jspdf.jsPDF)?window.jspdf.jsPDF:null;
-    if(!jsPDFCtor){showToast('PDF library failed to load — check your connection','err');return null;}
+    if(!jsPDFCtor){showToast('PDF library failed to load, check your connection','err');return null;}
 
     var rangeStart=startStr?new Date(startStr):null;
     var rangeEnd=endStr?new Date(endStr):null;
@@ -10811,7 +10811,7 @@ function generateWeekendHandoverPdf(startStr,endStr){
     function flagLine(text){
       ensureRoom(lineH);
       doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(190,30,30);
-      var wrapped=doc.splitTextToSize('** MISSING ** — '+text,pageW-margin*2-10);
+      var wrapped=doc.splitTextToSize('** MISSING **: '+text,pageW-margin*2-10);
       wrapped.forEach(function(line){ensureRoom(lineH);doc.text(line,margin+10,y);y+=lineH;});
       doc.setTextColor(20,20,30);
     }
@@ -10828,7 +10828,7 @@ function generateWeekendHandoverPdf(startStr,endStr){
     doc.text('Weekend Handover',margin,y);
     y+=20;
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(100,100,110);
-    doc.text('Range: '+(startStr?fmt(startStr):'—')+' to '+(endStr?fmt(endStr):'—')+'   |   Generated: '+fmt(new Date().toISOString()),margin,y);
+    doc.text('Range: '+(startStr?fmt(startStr):'-')+' to '+(endStr?fmt(endStr):'-')+'   |   Generated: '+fmt(new Date().toISOString()),margin,y);
     y+=22;doc.setTextColor(20,20,30);
 
     doc.setFont('helvetica','bold');doc.setFontSize(10);
@@ -10847,7 +10847,7 @@ function generateWeekendHandoverPdf(startStr,endStr){
       var label=d.starting&&d.finishing
         ?'STARTING '+fmt(d.k.startDate)+'   &   FINISHING '+fmt(d.k.endDate)
         :d.starting?'STARTING '+fmt(d.k.startDate):'FINISHING '+fmt(d.k.endDate);
-      entryHeader((d.candName||'** MISSING **')+'  —  '+label);
+      entryHeader((d.candName||'** MISSING **')+'  |  '+label);
       field('Phone',d.candPhone);
       field('Email',d.candEmail);
       field('Facility',d.facName);
@@ -10865,7 +10865,7 @@ function generateWeekendHandoverPdf(startStr,endStr){
           var route=[whResolve(fl.from),whResolve(fl.to)].filter(Boolean).join(' -> ')||'** MISSING **';
           var depart=fl.departDate?fmt(fl.departDate):'** MISSING **';
           var ref=whResolve(fl.bookingRef)||'** MISSING **';
-          plainLine(carrier+' — '+route+' — depart '+depart+' — ref '+ref);
+          plainLine(carrier+', '+route+', depart '+depart+', ref '+ref);
         });
       }else if(d.starting){
         flagLine('No flight record on file for this starting placement.');
@@ -10880,7 +10880,7 @@ function generateWeekendHandoverPdf(startStr,endStr){
           var addr=whResolve(a.address)||'** MISSING **';
           var ci=a.checkIn?fmt(a.checkIn):'** MISSING **';
           var co=a.checkOut?fmt(a.checkOut):'** MISSING **';
-          plainLine(name+' — '+addr+' — check-in '+ci+' — check-out '+co);
+          plainLine(name+', '+addr+', check-in '+ci+', check-out '+co);
         });
       }else if(d.starting){
         flagLine('No accommodation record on file for this starting placement.');
@@ -10980,7 +10980,7 @@ function mpRenderBody(){
   }
   var glanceLine='Flight: '+esc(flightStatus||'Not set')+'  ·  Accom: '+esc(accomStatus||'Not set')+esc(accomSubsidyBit)+'  ·  Car: '+esc(carStatus||'Not set');
 
-  // Persistent compliance-during-placement marker — the durable backstop
+  // Persistent compliance-during-placement marker, the durable backstop
   // counterpart to the contract_comp alert in getAutos(). Deliberately NOT
   // driven by alerts/snooze state at all: it's recomputed fresh from
   // cand.compliance.items + k.startDate/k.endDate on every render, so it
@@ -11004,7 +11004,7 @@ function mpRenderBody(){
   placementCompRisk.sort(function(a,b){return a.expiry<b.expiry?-1:1;});
   var placementCompHtml=placementCompRisk.length
     ?'<div class="callout c-red">'+I.warn+' <b>Compliance expires during this placement:</b> '
-      +placementCompRisk.map(function(r){return esc(r.label)+' — '+fmt(r.expiry);}).join('; ')
+      +placementCompRisk.map(function(r){return esc(r.label)+', '+fmt(r.expiry);}).join('; ')
       +'</div>'
     :'';
 
@@ -11147,7 +11147,7 @@ function _renderChecklistModal(){
   }).join('');
   body+='<button class="btn btn-g btn-sm" style="margin-top:8px" onclick="editCLItems.push({facility_id:editCLFacId,item_key:\'\',item_label:\'\',required:true,sort_order:editCLItems.length});_renderChecklistModal()">+ Add Item</button>';
   body+='</div>';
-  document.getElementById('m-ttl').textContent='Submission Checklist — '+(fac?fac.name:'');
+  document.getElementById('m-ttl').textContent='Submission Checklist: '+(fac?fac.name:'');
   document.getElementById('m-info').innerHTML='';document.getElementById('m-tabs').innerHTML='';
   document.getElementById('m-body').innerHTML=body;
   document.getElementById('m-foot').innerHTML='<span></span><div style="display:flex;gap:7px"><button class="btn btn-g btn-sm" onclick="closeModal()">Cancel</button><button class="btn btn-p btn-sm" onclick="saveChecklist()">Save</button></div>';
@@ -11183,7 +11183,7 @@ function openSubFlow(candId,roleId){
   sfSelectedDocIds=(c.documents||[]).filter(function(d){return !d.complianceItemId&&d.category==='CV'&&d.isCurrent!==false;}).map(function(d){return d.id;});
   sfReqSatisfiedBy={};sfReqAttachOpen={};sfPackCollapseOpen={};
   sfTo=(fac&&(fac.submissionEmail||sfFacContactEmail(fac)))||'';
-  sfSubject='Captain Contract Submission — '+c.name+' — '+c.classification+(fac?' — '+fac.name:'');
+  sfSubject='Captain Contract Submission: '+c.name+', '+c.classification+(fac?', '+fac.name:'');
   document.getElementById('sf-ov').style.display='flex';
   sfRender();
 }
@@ -11232,7 +11232,7 @@ function sfPickRole(id){
   var fac=role?facilities.find(function(f){return f.id===role.facilityId;}):null;
   var c=candidates.find(function(x){return x.id===sfCandId;});
   if(fac){sfTo=fac.submissionEmail||sfFacContactEmail(fac)||sfTo;}
-  if(c){sfSubject='Captain Contract Submission — '+c.name+' — '+c.classification+(fac?' — '+fac.name:'');}
+  if(c){sfSubject='Captain Contract Submission: '+c.name+', '+c.classification+(fac?', '+fac.name:'');}
   if(role){sfStartDate=role.startDate||'';sfEndDate=role.endDate||'';}
   sfRender();
 }
@@ -11284,7 +11284,7 @@ function sfBuildEmailBody(c,role,fac){
   if(c.availableFrom)lines.push('Available From:    '+fmt(c.availableFrom));
   if(c.state)lines.push('Home State:        '+c.state);
   if(c.regions&&c.regions.length)lines.push('Preferred Regions: '+c.regions.join(', '));
-  if(sfStartDate||sfEndDate)lines.push('Proposed Dates:    '+(sfStartDate?fmt(sfStartDate):'TBC')+' — '+(sfEndDate?fmt(sfEndDate):'TBC'));
+  if(sfStartDate||sfEndDate)lines.push('Proposed Dates:    '+(sfStartDate?fmt(sfStartDate):'TBC')+', '+(sfEndDate?fmt(sfEndDate):'TBC'));
   lines.push('');
   if(sfSpiel){lines.push(sep,'ABOUT '+c.name.toUpperCase(),'',sfSpiel,'');}
   if(c.certifications&&c.certifications.length){
@@ -11296,7 +11296,7 @@ function sfBuildEmailBody(c,role,fac){
   var verifiedKeys=Object.keys(compItems).filter(function(k){return compItems[k].status==='Verified';});
   if(verifiedKeys.length){
     lines.push(sep,'COMPLIANCE DOCUMENTS');
-    verifiedKeys.forEach(function(k){var it=compItems[k];lines.push('  • '+k.replace(/_/g,' ')+(it.docUrl?' — '+it.docUrl:'  ✓'));});
+    verifiedKeys.forEach(function(k){var it=compItems[k];lines.push('  • '+k.replace(/_/g,' ')+(it.docUrl?', '+it.docUrl:'  ✓'));});
     lines.push('');
   }
   var attachedDocs=(c.documents||[]).filter(function(d){return sfSelectedDocIds.indexOf(d.id)>=0;});
@@ -11342,7 +11342,7 @@ function sfStep1Html(c,role,fac){
       +'<div style="font-size:15px;font-weight:500;color:var(--t1);margin-bottom:4px">'+esc(fac.name)+'</div>'
       +'<div style="font-size:12px;color:var(--t2);margin-bottom:12px">'+esc(role.ward)+' &middot; '+esc(role.nurseType)+'</div>'
       +'<div style="font-size:11px;color:var(--t2);display:flex;flex-direction:column;gap:4px">'
-      +(role.startDate?'<div><span style="color:var(--t3)">Role dates:</span> '+fmt(role.startDate)+(role.endDate?' &ndash; '+fmt(role.endDate):'')+'</div>':'')
+      +(role.startDate?'<div><span style="color:var(--t3)">Role dates:</span> '+fmt(role.startDate)+(role.endDate?' to '+fmt(role.endDate):'')+'</div>':'')
       +(role.positionsAvailable?'<div><span style="color:var(--t3)">Positions:</span> '+role.positionsAvailable+'</div>':'')
       +(fac.state?'<div><span style="color:var(--t3)">State:</span> '+esc(fac.state)+'</div>':'')
       +(role.description?'<div style="margin-top:8px;font-size:10px;color:var(--t3)">'+esc(role.description.slice(0,120))+(role.description.length>120?'&hellip;':'')+'</div>':'')
@@ -11354,8 +11354,8 @@ function sfStep1Html(c,role,fac){
     roleCard='<div style="flex:1;background:var(--brand-l);border-radius:12px;padding:16px;min-width:0">'
       +'<div class="cp-lbl" style="margin-bottom:8px;color:var(--brand)">Select role</div>'
       +'<select id="sf-role-pick" style="width:100%;border:1px solid rgba(38,33,92,.25);border-radius:8px;padding:8px;font-size:12px;color:var(--t1)" onchange="sfPickRole(this.value)">'
-      +'<option value="">— Ad-hoc (no role) —</option>'
-      +openR.map(function(r){var f2=facilities.find(function(x){return x.id===r.facilityId;})||{name:'?'};return'<option value="'+r.id+'"'+(sfRoleId===r.id?' selected':'')+'>'+esc(f2.name)+' — '+esc(r.ward)+' ('+esc(r.nurseType)+')</option>';}).join('')
+      +'<option value="">Ad-hoc (no role)</option>'
+      +openR.map(function(r){var f2=facilities.find(function(x){return x.id===r.facilityId;})||{name:'?'};return'<option value="'+r.id+'"'+(sfRoleId===r.id?' selected':'')+'>'+esc(f2.name)+', '+esc(r.ward)+' ('+esc(r.nurseType)+')</option>';}).join('')
       +'</select>'
       +'<div style="margin-top:8px;font-size:11px;color:var(--brand)">Select a role or proceed without one for a direct facility submission.</div>'
       +dateInputsHtml
@@ -11375,7 +11375,7 @@ function sfStep2Html(c,fac){
     +'</div>'
     +'<label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;cursor:pointer">'
     +'<input type="checkbox" id="sf-save-spiel" '+(sfSaveToCand?'checked ':'')+'onchange="sfSaveToCand=this.checked"> Save this version to candidate profile</label>'
-    +'<div style="margin-top:12px;font-size:11px;color:var(--brand);background:var(--brand-l);border-radius:5px;padding:8px 12px">Tip &mdash; personalise this spiel for '+esc(facName)+'</div>'
+    +'<div style="margin-top:12px;font-size:11px;color:var(--brand);background:var(--brand-l);border-radius:5px;padding:8px 12px">Tip, personalise this spiel for '+esc(facName)+'</div>'
     +'</div>';
 }
 
@@ -11398,7 +11398,7 @@ function sfDocAttachHtml(c){
   var h='<div style="margin-top:16px">'
     +'<div class="cp-lbl" style="margin-bottom:8px">Attach documents</div>';
   if(!all.length){
-    h+='<div style="background:var(--bg);border-radius:8px;padding:16px;font-size:11px;color:var(--t3);text-align:center">No files on this candidate yet &mdash; upload one below, or add one via the Files tab.</div>';
+    h+='<div style="background:var(--bg);border-radius:8px;padding:16px;font-size:11px;color:var(--t3);text-align:center">No files on this candidate yet, upload one below, or add one via the Files tab.</div>';
   } else {
     h+='<div style="background:var(--bg);border-radius:12px;padding:4px 0;overflow:hidden">'
       +sfDocGroupHtml('Compliance documents',compDocs)
@@ -11447,16 +11447,16 @@ function sfPickExistingForReq(reqId,docId){
   sfRender();
 }
 
-// ── Compliance pack matching (submit flow) — reuses resolveFacilityRequirements
+// ── Compliance pack matching (submit flow), reuses resolveFacilityRequirements
 // unchanged. Three tiers, in order: (1) exact item_key match, (2) a curated
 // synonym-group match for the well-known compliance concepts (AHPRA, Photo ID,
 // immunisations, references, police check, etc.) so common items match reliably
 // instead of falling back to generic word overlap, (3) generic key-substring /
 // label-word-overlap fallback for anything not covered by (1) or (2). MET
 // requires the matched candidate item(s) to be "done" per the app's own
-// compItemDone() (Verified OR Received — same rule the rest of the app already
+// compItemDone() (Verified OR Received, same rule the rest of the app already
 // uses) and not expired. Tier 3 never resolves to MET on its own, only tiers 1/2
-// can — genuinely uncertain matches stay UNVERIFIED rather than a false MET.
+// can, genuinely uncertain matches stay UNVERIFIED rather than a false MET.
 // MISSING only when no candidate item corresponds at all, by any tier.
 var REQ_SYNONYM_GROUPS=[
   {triggers:['ahpra'],candKeys:['ahpra']},
@@ -11541,7 +11541,7 @@ function reqMatchCandidate(req,c){
     var ca=credAssess(exact,req.item_key,req);
     return{status:ca.valid?'met':'unverified',match:exact,matchedKey:req.item_key,cred:ca};
   }
-  // Tier 2: curated synonym group — checks ALL relevant candidate keys for the
+  // Tier 2: curated synonym group, checks ALL relevant candidate keys for the
   // concept (e.g. immunisations -> hep_b + covid + flu); MET only if every
   // matched item found is itself valid.
   var synKeys=reqSynonymCandKeys(req).filter(function(k){return compItems[k];});
@@ -11558,7 +11558,7 @@ function reqMatchCandidate(req,c){
     }
     return{status:'unverified',match:compItems[invalidKey],matchedKey:invalidKey,cred:invalidCred};
   }
-  // Tier 3: generic fallback — key substring or label word overlap. Can only
+  // Tier 3: generic fallback, key substring or label word overlap. Can only
   // ever land on UNVERIFIED, never MET.
   var reqWords=reqNormWords(req.item_label);
   var keys=Object.keys(compItems);
@@ -11770,7 +11770,7 @@ function sfCompliancePackHtml(c,fac){
 function sfStep3Html(c,role,fac){
   if(!role||!fac){
     return '<div style="background:var(--bg);border-radius:8px;padding:24px;font-size:12px;color:var(--t2);text-align:center">'
-      +'No role selected &mdash; compliance check skipped. You can still proceed.</div>'
+      +'No role selected, compliance check skipped. You can still proceed.</div>'
       +sfDocAttachHtml(c);
   }
   var packHtml=sfCompliancePackHtml(c,fac);
@@ -11898,7 +11898,7 @@ async function sfConfirm(){
     }));
     if(sdRes.error){showToast('Document link failed: '+sdRes.error.message,'err');console.error('[DB] submission_documents ins',sdRes.error);}
   }
-  var sfCandActMsg='Submitted to '+(fac?fac.name:'facility')+(role?' for '+role.ward+' ('+role.nurseType+')':'')+(role&&role.startDate?' — '+fmt(role.startDate)+(role.endDate?' to '+fmt(role.endDate):''):'');
+  var sfCandActMsg='Submitted to '+(fac?fac.name:'facility')+(role?' for '+role.ward+' ('+role.nurseType+')':'')+(role&&role.startDate?', '+fmt(role.startDate)+(role.endDate?' to '+fmt(role.endDate):''):'');
   var sfCandActTs=new Date().toISOString();
   sb.from('activity').insert([{candidate_id:sfCandId,entity_type:'candidate',entity_id:sfCandId,type:'Submission',
     content:sfCandActMsg,
@@ -12399,7 +12399,7 @@ function toggleNotifyMute(){
   CU.notifyMuted=!CU.notifyMuted;
   updateMuteBtn();
   sb.from('users').update({notify_muted:CU.notifyMuted}).eq('id',CU.id).then(function(r){
-    if(r.error){showToast('Mute setting not saved — run the notify_muted migration','err');console.error('[DB] notify_muted',r.error);}
+    if(r.error){showToast('Mute setting not saved, run the notify_muted migration','err');console.error('[DB] notify_muted',r.error);}
   });
 }
 function updateMuteBtn(){
@@ -13283,7 +13283,7 @@ function saveFac(){
       // second contact is just another row in facility_contacts now.
       notes_candidate:EF.notesCandidate||null
     };
-    // facilities.id is GENERATED ALWAYS AS IDENTITY — a batch/single .upsert() with
+    // facilities.id is GENERATED ALWAYS AS IDENTITY, a batch/single .upsert() with
     // an explicit id fails outright (Postgres 428C9), same failure mode as
     // submissions/contracts above. Existing rows: .update().eq('id',...), which
     // never touches the identity column. New rows: plain .insert() with no id at
@@ -13413,7 +13413,7 @@ function saveUser(){
     color:EU.color,email:EU.email||null,targets:EU.targets,admin_for:EU.adminFor||[],
     edit_level:EU.editLevel||null,last_edited_by:EU.lastEditedBy,last_edited_at:EU.lastEditedAt
   };
-  // users.id is GENERATED ALWAYS AS IDENTITY — same 428C9 failure mode as
+  // users.id is GENERATED ALWAYS AS IDENTITY, same 428C9 failure mode as
   // facilities/submissions/contracts. Existing rows: .update().eq('id',...).
   // New rows: plain .insert() with no id, then capture the real generated id
   // back and correct the login dropdown option that was optimistically built
@@ -13573,10 +13573,10 @@ async function seedDatabase(){
      lastEditedBy:"Sarah K.",lastEditedAt:"2025-06-22T16:00:00.000Z",
      createdBy:"System",createdAt:"2025-06-01T09:00:00.000Z",
      activity:[
-       {type:"Note",content:"Strong paeds background. 6 years at Royal Childrens. Keen to travel. Wants QLD remote — ideally Cairns or surrounds.",author:"Sarah K.",ts:"2025-06-01T09:00:00.000Z"},
-       {type:"System",content:"Compliance checklist completed — 100%",author:"System",ts:"2025-06-12T00:00:00.000Z"},
+       {type:"Note",content:"Strong paeds background. 6 years at Royal Childrens. Keen to travel. Wants QLD remote, ideally Cairns or surrounds.",author:"Sarah K.",ts:"2025-06-01T09:00:00.000Z"},
+       {type:"System",content:"Compliance checklist completed, 100%",author:"System",ts:"2025-06-12T00:00:00.000Z"},
        {type:"Email",content:"Submitted Sophie's profile to Cairns Base Hospital for Paediatrics ward. Awaiting facility response.",author:"Sarah K.",ts:"2025-06-19T13:00:00.000Z"},
-       {type:"Call",content:"Quick call with Sophie. Excited about Cairns submission. Asked about accommodation — explained we handle it once offer is made.",author:"Sarah K.",ts:"2025-06-22T16:00:00.000Z"}
+       {type:"Call",content:"Quick call with Sophie. Excited about Cairns submission. Asked about accommodation, explained we handle it once offer is made.",author:"Sarah K.",ts:"2025-06-22T16:00:00.000Z"}
      ],
      compliance:{items:{}},
      submissions:[{facilityId:2,facility:"Cairns Base Hospital",ward:"Paediatrics",nurseType:"RN",
@@ -13594,8 +13594,8 @@ async function seedDatabase(){
      createdBy:"System",createdAt:"2025-03-01T09:00:00.000Z",
      activity:[
        {type:"Note",content:"Long-term travel nurse. Third assignment with us. Always reliable and professional.",author:"Sarah K.",ts:"2025-03-01T09:00:00.000Z"},
-       {type:"System",content:"Contract signed — Royal Darwin Hospital ICU. Start date 15 April 2025.",author:"System",ts:"2025-04-01T00:00:00.000Z"},
-       {type:"Call",content:"Monthly check-in. Sara is happy on ward. Good feedback from NUM. Open to extending. Contract ends 5 July — need renewal conversation urgently.",author:"Sarah K.",ts:"2025-06-11T10:00:00.000Z"},
+       {type:"System",content:"Contract signed, Royal Darwin Hospital ICU. Start date 15 April 2025.",author:"System",ts:"2025-04-01T00:00:00.000Z"},
+       {type:"Call",content:"Monthly check-in. Sara is happy on ward. Good feedback from NUM. Open to extending. Contract ends 5 July, need renewal conversation urgently.",author:"Sarah K.",ts:"2025-06-11T10:00:00.000Z"},
        {type:"Note",content:"Sara mentioned she would like to stay in Darwin if possible. Also open to Alice Springs. Contract renewal is now urgent.",author:"Sarah K.",ts:"2025-06-11T10:15:00.000Z"}
      ],
      compliance:{items:{}},submissions:[],
@@ -13611,8 +13611,8 @@ async function seedDatabase(){
          amount:"80",date:"2026-04-15",receiptRef:"",approvalStatus:"Approved",approvedBy:"Josh O.",notes:"",docUrl:"",docAddedBy:"",docAddedAt:""}]},
      contracts:[{facilityId:1,facility:"Royal Darwin Hospital",ward:"ICU",status:"Active",
        startDate:"2026-04-15",endDate:"2026-08-05",rateType:"Casual",rate:"70",hours:"38",
-       alertDays:14,healthRegion:"NT — Darwin Metro",loadingPct:0,perDiem:0,oncallRate:"",
-       notes:"Renewal due — discuss extension urgently.",docUrl:"",docAddedBy:"",docAddedAt:"",
+       alertDays:14,healthRegion:"NT - Darwin Metro",loadingPct:0,perDiem:0,oncallRate:"",
+       notes:"Renewal due, discuss extension urgently.",docUrl:"",docAddedBy:"",docAddedAt:"",
        firstShiftTime:"",supervisor:"",flightConfirmed:false,accomConfirmed:false,shiftConfirmed:false,
        lastEditedBy:"",lastEditedAt:""}]},
     {id:9905,name:"David Kim",classification:"Theatre Scrub",clinicalSkills:["Theatre"],
@@ -13626,7 +13626,7 @@ async function seedDatabase(){
      createdBy:"System",createdAt:"2025-05-10T09:00:00.000Z",
      activity:[
        {type:"Note",content:"Second placement with us. Previously at Darwin, now Alice Springs. Easy to work with. NUM speaks highly.",author:"Megan T.",ts:"2025-05-10T09:00:00.000Z"},
-       {type:"System",content:"Contract signed — Alice Springs Hospital Theatre. Start 10 June 2025.",author:"System",ts:"2025-06-01T00:00:00.000Z"},
+       {type:"System",content:"Contract signed, Alice Springs Hospital Theatre. Start 10 June 2025.",author:"System",ts:"2025-06-01T00:00:00.000Z"},
        {type:"Call",content:"Check-in call. David is happy. Theatre is busy but he is enjoying it. Contract ends Sept 15. Will discuss extension or redeployment in August.",author:"Megan T.",ts:"2025-06-20T14:00:00.000Z"}
      ],
      compliance:{items:{}},submissions:[],
@@ -13643,7 +13643,7 @@ async function seedDatabase(){
        expenses:[]},
      contracts:[{facilityId:3,facility:"Alice Springs Hospital",ward:"Theatre",status:"Active",
        startDate:"2025-06-10",endDate:"2025-09-15",rateType:"Casual",rate:"67",hours:"38",
-       alertDays:21,healthRegion:"NT — Alice Springs",loadingPct:18,perDiem:0,oncallRate:"",
+       alertDays:21,healthRegion:"NT - Alice Springs",loadingPct:18,perDiem:0,oncallRate:"",
        notes:"Check redeployment options in August.",docUrl:"",docAddedBy:"",docAddedAt:"",
        firstShiftTime:"",supervisor:"",flightConfirmed:false,accomConfirmed:false,shiftConfirmed:false,
        lastEditedBy:"",lastEditedAt:""}]},
@@ -13667,7 +13667,7 @@ async function seedDatabase(){
   for(var si=0;si<seedCands.length;si++){
     var sc=seedCands[si];
     if(candidates.find(function(x){return x.name===sc.name;})){
-      statusEl.textContent='('+(si+1)+'/6) '+sc.name+' — already exists, skipping';
+      statusEl.textContent='('+(si+1)+'/6) '+sc.name+', already exists, skipping';
       skipped++;
       continue;
     }
@@ -13685,7 +13685,7 @@ async function seedDatabase(){
       return;
     }
   }
-  statusEl.textContent='Done — '+added+' added, '+skipped+' skipped. Reloading...';
+  statusEl.textContent='Done: '+added+' added, '+skipped+' skipped. Reloading...';
   setTimeout(function(){window.location.reload();},1500);
 }
 
@@ -13702,7 +13702,7 @@ async function initApp(){
   try{
     var loaded=await Promise.all([loadUsers(),loadFacilities(),loadCandidates(),loadRoles(),loadFacilityChecklists(),loadFollowups(),loadComplianceRequirements(),loadSmsTemplates()]);
     users=loaded[0];facilities=loaded[1];candidates=loaded[2];roles=loaded[3];facilityChecklists=loaded[4];followups=loaded[5];complianceRequirements=loaded[6];
-    // Resolve submission facility names (no 'facility' text col in DB — derive from facilityId)
+    // Resolve submission facility names (no 'facility' text col in DB, derive from facilityId)
     candidates.forEach(function(c){c.submissions.forEach(function(s){if(!s.facility&&s.facilityId){var f=facilities.find(function(fac){return fac.id===s.facilityId;});if(f)s.facility=f.name;}});});
     reconcileCompliance();
     backfillComplianceLabels();

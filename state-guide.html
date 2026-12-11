@@ -493,6 +493,8 @@ a.em .nb{white-space:nowrap}
 .skip:focus{top:0}
 .tab.on .n{background:var(--orange);color:var(--ink)}
 .home .ph{background:#A4540A}
+.sglive{font-size:12px;color:var(--ink2,#5b4a6b);margin-left:6px}.sglive b{font-weight:600}.sglive.off{color:#a14a00}
+.sgform{display:flex;flex-direction:column;gap:10px;padding:4px 18px 18px}.sgform label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}.sgform input{font:inherit;padding:9px 11px;border:1.5px solid #ddd3e6;border-radius:10px}.sgform .sgerr{color:#b3261e;font-size:13px;min-height:1em}.sgform .mbtns{display:flex;gap:8px;justify-content:flex-end}
 .oldedits{background:#FFF4E8;border:1.5px solid var(--peach);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .oldedits .mbtns{margin-top:8px}
 .oldedits .btn{font-size:14px;padding:6px 12px}
@@ -743,7 +745,7 @@ details.tmod.done .tnum{background:var(--plum);color:#fff}
     <button class="btn quiet editonly" id="resetBtn" type="button">Undo my changes</button>
   </div>
 </header>
-<div class="editbar"><div><b>You're editing.</b> Changes save in this browser as you type. For big changes, export the spreadsheet, edit it in Excel and load it back in. When you're done, download the updated page and replace the old file in the hub so everyone sees it.</div></div>
+<div class="editbar"><div><b>You're editing.</b> Changes save in this browser as you type and go live for everyone when you press Done editing. For big changes, export the spreadsheet, edit it in Excel and load it back in. If the live copy can't be reached, download the updated page instead.</div></div>
 <nav class="tabbar home" id="tabbar" aria-label="Sections"><div class="tbin"><span class="tbname tbpick" id="tbname">Pick a state to start</span><div class="tabs" id="tbtabs" role="tablist"></div><div class="tbtools"><div class="topsearch" id="tbsearch"><input class="search" id="topQ" type="search" placeholder="Town, facility or question" autocomplete="off" aria-label="Search a town, facility, region info, paperwork or FAQ"><div id="topOut" class="topout"></div></div><button class="tbbtn" id="srchBtn" type="button" aria-label="Search"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5l4 4"/></svg></button><button class="tbbtn" id="srchX" type="button" aria-label="Close search">&times;</button><button class="tbbtn" id="codesBtn" type="button" aria-haspopup="dialog">Codes</button></div><button class="tbx" id="tbx" type="button" aria-label="Back to all states" hidden>&times;</button></div></nav>
 
 <main class="wrap">
@@ -770,7 +772,8 @@ details.tmod.done .tnum{background:var(--plum);color:#fff}
 
   <aside class="panel" id="panel" aria-live="polite" tabindex="-1"></aside>
 </main>
-<footer class="foot"><button class="lnkbtn" type="button" data-train="1">New starter training</button> <button class="lnkbtn" id="tourBtn" type="button">Take the tour</button> <button class="lnkbtn" id="practiceBtn" type="button">Practice</button> <button class="lnkbtn" id="editBtn" type="button">Admin edit</button></footer>
+<footer class="foot"><button class="lnkbtn" type="button" data-train="1">New starter training</button> <button class="lnkbtn" id="tourBtn" type="button">Take the tour</button> <button class="lnkbtn" id="practiceBtn" type="button">Practice</button> <button class="lnkbtn" id="editBtn" type="button">Admin edit</button> <span class="sglive" id="sgLive">Loading the live copy...</span></footer>
+<div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authH" hidden><div class="sheetin"><div class="sheethd"><h2 id="authH">Sign in to edit</h2><button class="tbx" id="authX" type="button" aria-label="Close">&times;</button></div><form class="sgform" id="authForm"><p style="margin:0;font-size:14px">Use your Captain Contract sign-in. Anyone can read the guide, only signed-in people can change it.</p><label>Email<input type="email" id="authEmail" autocomplete="username" required></label><label>Password<input type="password" id="authPw" autocomplete="current-password" required></label><div class="sgerr" id="authErr"></div><div class="mbtns"><button class="btn quiet" type="button" id="authCancel">Cancel</button><button class="btn go" type="submit" id="authGo">Sign in</button></div></form></div></div>
 <div class="sheet" id="codesSheet" role="dialog" aria-modal="true" aria-labelledby="codesH" hidden><div class="sheetin"><div class="sheethd"><h2 id="codesH">What the codes mean</h2><button class="tbx" id="codesX" type="button" aria-label="Close">&times;</button></div><div class="sheetbody codes"><input class="search" id="codesQ" type="search" autocomplete="off" placeholder="Type a code or a word, like OVA or police" aria-label="Find a code"><div id="codesOut"></div></div></div></div>
 <div id="tour" hidden><div class="tblk"></div><div class="thole"></div><div class="tbub" role="dialog" aria-live="polite"><h4></h4><p></p><div class="tbf"><span class="tn"></span><span class="mbtns"></span></div></div></div>
 <div class="sheet" id="promoSheet" role="dialog" aria-modal="true" aria-labelledby="promoH" hidden><div class="sheetin wide"><div class="sheethd"><h2 id="promoH">Job promo draft</h2><button class="tbx" id="promoX" type="button" aria-label="Close">&times;</button></div><div class="sheetbody" id="promoBody"></div></div></div>
@@ -15727,7 +15730,7 @@ function load(){
 var saveT;
 function save(){
   clearTimeout(saveT);
-  saveT = setTimeout(function(){ try{ localStorage.setItem(STORE, JSON.stringify({base:BAKED.savedAt, data:data})); }catch(e){} }, 300);
+  saveT = setTimeout(function(){ try{ localStorage.setItem(STORE, JSON.stringify({base:sgBase(), data:data})); }catch(e){} }, 300);
 }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 // download version of a fact sheet link: SharePoint needs download=1, local and same-site files use the download attribute
@@ -17329,9 +17332,10 @@ function wireFacEdits(st){
 /* ---------- edit, download, reset ---------- */
 var editBtn = document.getElementById('editBtn');
 editBtn.onclick = function(){
+  if(!editing && LIVE.state === 'live' && !sgSession()){ sgAuthOpen(function(){ editBtn.click(); }); return; }
   editing = !editing; document.body.classList.toggle('editing', editing);
   editBtn.textContent = editing ? 'Done editing' : 'Admin edit';
-  if(!editing){ counts(); toast('Saved in this browser'); }
+  if(!editing){ counts(); clearTimeout(saveT); try{ localStorage.setItem(STORE, JSON.stringify({base:sgBase(), data:data})); }catch(e){} sgPublish(); }
   renderPanel();
 };
 document.getElementById('dlBtn').onclick = function(){
@@ -17344,9 +17348,9 @@ document.getElementById('dlBtn').onclick = function(){
   toast('Downloaded. Swap it into the hub.');
 };
 document.getElementById('resetBtn').onclick = function(){
-  if(!confirm('Undo every change made in this browser since the page was last downloaded?')) return;
+  if(!confirm(LIVE.state === 'live' ? 'Undo every change made in this browser since the live copy was last saved?' : 'Undo every change made in this browser since the page was last downloaded?')) return;
   try{ localStorage.removeItem(STORE); }catch(e){}
-  data = norm(JSON.parse(JSON.stringify(BAKED))); abBuild(); applyClean(); counts(); renderPanel(); toast('Changes undone');
+  data = norm(JSON.parse(JSON.stringify(LIVE.data || BAKED))); abBuild(); applyClean(); counts(); renderPanel(); toast('Changes undone');
 };
 
 
@@ -18299,8 +18303,130 @@ panel.addEventListener('input', function(e){
   }
   if(t.dataset && t.dataset.asat != null && t.value){ ORDER.forEach(function(c){ data.states[c].placements.updated = t.value; }); save(); }
 });
+
+/* ---------- live copy (Supabase) ----------
+   The guide's content lives in sg_guide (one row, id 'main'). The page shows
+   the baked copy straight away, swaps in the live copy when it arrives, and
+   keeps the baked copy if the live one can't be reached. Reading needs no
+   sign-in. Saving needs a Captain Contract sign-in; the database keeps every
+   replaced version in sg_guide_history. */
+var SG_URL = 'https://skxiumrqinvpauwkljwn.supabase.co', SG_KEY = 'sb_publishable_B7jaibnoJh3MlSqPhCMqFQ_tNYnUj_r';
+var SG_CRM_AUTH = 'sb-skxiumrqinvpauwkljwn-auth-token', SG_AUTH = 'sg-auth';
+var LIVE = {state:'loading', version:null, savedAt:null, savedBy:null, data:null};
+function sgBase(){ return LIVE.version ? 'live:' + LIVE.version : BAKED.savedAt; }
+function sgFmtWhen(iso){ try{ var d = new Date(iso); return d.toLocaleDateString('en-AU', {day:'numeric', month:'short', year:'numeric'}) + ' ' + d.toLocaleTimeString('en-AU', {hour:'numeric', minute:'2-digit'}); }catch(e){ return ''; } }
+function sgStatus(){
+  var el = document.getElementById('sgLive'); if(!el) return;
+  el.classList.toggle('off', LIVE.state === 'offline');
+  if(LIVE.state === 'loading') el.textContent = 'Loading the live copy...';
+  else if(LIVE.state === 'live') el.innerHTML = '<b>Live copy</b>, saved ' + esc(sgFmtWhen(LIVE.savedAt)) + (LIVE.savedBy ? ' by ' + esc(LIVE.savedBy) : '');
+  else if(LIVE.state === 'empty') el.innerHTML = '<b>Not live yet.</b> Sign in and save once to put this copy online.';
+  else el.innerHTML = '<b>Offline copy.</b> The live copy can\'t be reached, showing the copy built into this page.';
+}
+function sgHeaders(token, extra){
+  var h = {'apikey':SG_KEY, 'Authorization':'Bearer ' + (token || SG_KEY), 'Content-Type':'application/json'};
+  for(var k in (extra || {})) h[k] = extra[k];
+  return h;
+}
+function sgFetch(path, opt, ms){
+  var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var t = ctl ? setTimeout(function(){ ctl.abort(); }, ms || 8000) : null;
+  opt = opt || {}; if(ctl) opt.signal = ctl.signal;
+  return fetch(SG_URL + path, opt).finally(function(){ if(t) clearTimeout(t); });
+}
+// Session: reuse a Captain Contract sign-in on this site, else the guide's own.
+function sgReadSession(key){ try{ var s = JSON.parse(localStorage.getItem(key) || 'null'); if(s && s.currentSession) s = s.currentSession; return s && s.access_token ? s : null; }catch(e){ return null; } }
+function sgSession(){
+  var s = sgReadSession(SG_AUTH) || sgReadSession(SG_CRM_AUTH);
+  if(!s) return null;
+  if(s.expires_at && s.expires_at * 1000 < Date.now() + 30000 && !s.refresh_token) return null;
+  return s;
+}
+function sgToken(){
+  var s = sgSession(); if(!s) return Promise.resolve(null);
+  if(!s.expires_at || s.expires_at * 1000 > Date.now() + 30000) return Promise.resolve(s.access_token);
+  return sgFetch('/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:sgHeaders(null), body:JSON.stringify({refresh_token:s.refresh_token})})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ if(!j || !j.access_token){ try{ localStorage.removeItem(SG_AUTH); }catch(e){} return null; } try{ localStorage.setItem(SG_AUTH, JSON.stringify(j)); }catch(e){} return j.access_token; })
+    .catch(function(){ return null; });
+}
+var authSheet = document.getElementById('authSheet'), sgAuthNext = null;
+function sgAuthOpen(next){ sgAuthNext = next || null; document.getElementById('authErr').textContent = ''; authSheet.hidden = false; setTimeout(function(){ document.getElementById('authEmail').focus(); }, 30); }
+function sgAuthClose(){ authSheet.hidden = true; sgAuthNext = null; }
+document.getElementById('authX').onclick = sgAuthClose;
+document.getElementById('authCancel').onclick = sgAuthClose;
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !authSheet.hidden) sgAuthClose(); });
+document.getElementById('authForm').onsubmit = function(e){
+  e.preventDefault();
+  var em = document.getElementById('authEmail').value.trim(), pw = document.getElementById('authPw').value, err = document.getElementById('authErr'), go = document.getElementById('authGo');
+  if(!em || !pw){ err.textContent = 'Enter your email and password.'; return; }
+  go.disabled = true; err.textContent = '';
+  sgFetch('/auth/v1/token?grant_type=password', {method:'POST', headers:sgHeaders(null), body:JSON.stringify({email:em, password:pw})})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+    .then(function(x){
+      go.disabled = false;
+      if(!x.ok || !x.j.access_token){ err.textContent = 'That email and password didn\'t work.'; return; }
+      try{ localStorage.setItem(SG_AUTH, JSON.stringify(x.j)); }catch(e2){}
+      document.getElementById('authPw').value = '';
+      var nx = sgAuthNext; sgAuthClose(); toast('Signed in'); if(nx) nx();
+    })
+    .catch(function(){ go.disabled = false; err.textContent = 'Couldn\'t reach the sign-in service. Try again in a moment.'; });
+};
+function sgApply(d){ data = norm(JSON.parse(JSON.stringify(d))); abBuild(); applyClean(); counts(); renderPanel(); }
+function sgTakeRow(row){ LIVE.state = 'live'; LIVE.version = row.version; LIVE.savedAt = row.saved_at; LIVE.savedBy = row.saved_by; LIVE.data = row.data; }
+// Load the live copy. Edits made in this browser on the same live version
+// are kept; edits made on any other base go to "older edits" as before.
+function sgLoad(){
+  return sgFetch('/rest/v1/sg_guide?id=eq.main&select=data,version,saved_at,saved_by', {headers:sgHeaders(null)})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(rows){
+      if(!rows.length){ LIVE.state = 'empty'; sgStatus(); return; }
+      sgTakeRow(rows[0]);
+      var d = rows[0].data, draft = null;
+      try{ var raw = localStorage.getItem(STORE); if(raw){ var st = JSON.parse(raw);
+        if(st && st.base === sgBase() && st.data) draft = st.data;
+        else if(st && st.data && st.base !== BAKED.savedAt){ OLD_EDITS = st.data; localStorage.setItem(STORE + '-older', raw); localStorage.removeItem(STORE); }
+        else if(st && st.base === BAKED.savedAt) localStorage.removeItem(STORE);
+      } }catch(e){}
+      if(!editing) sgApply(draft || d);
+      sgStatus();
+    })
+    .catch(function(e){ LIVE.state = 'offline'; sgStatus(); if(window.console) console.warn('[State Guide] live copy unavailable, using the built-in copy', e); });
+}
+// Save the current content as the new live copy. Uses the version we loaded,
+// so if someone else saved in between nothing is overwritten.
+var sgSaving = false;
+function sgPublish(){
+  if(sgSaving) return Promise.resolve(false);
+  if(LIVE.state === 'offline' || LIVE.state === 'loading'){ toast('Saved in this browser. The live copy can\'t be reached right now.'); return Promise.resolve(false); }
+  sgSaving = true;
+  var body = JSON.parse(JSON.stringify(data)); body.savedAt = new Date().toISOString();
+  return sgToken().then(function(tok){
+    if(!tok){ sgSaving = false; sgAuthOpen(function(){ sgPublish(); }); toast('Sign in to save to the live copy'); return false; }
+    var req = LIVE.state === 'empty'
+      ? sgFetch('/rest/v1/sg_guide?select=data,version,saved_at,saved_by', {method:'POST', headers:sgHeaders(tok, {'Prefer':'return=representation'}), body:JSON.stringify({id:'main', data:body})}, 20000)
+      : sgFetch('/rest/v1/sg_guide?id=eq.main&version=eq.' + LIVE.version + '&select=data,version,saved_at,saved_by', {method:'PATCH', headers:sgHeaders(tok, {'Prefer':'return=representation'}), body:JSON.stringify({data:body})}, 20000);
+    return req.then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); }).then(function(x){
+      sgSaving = false;
+      if(!x.ok){ toast('Not saved to the live copy: ' + ((x.j && (x.j.message || x.j.msg)) || 'error') + '. Your changes are kept in this browser.'); return false; }
+      if(!x.j.length){
+        // Someone else saved first: keep these edits as older edits and load theirs.
+        try{ var raw = JSON.stringify({base:sgBase(), data:data}); localStorage.setItem(STORE + '-older', raw); localStorage.removeItem(STORE); OLD_EDITS = JSON.parse(raw).data; }catch(e){}
+        toast('Someone saved a newer copy first. Theirs is loaded, yours is kept under older edits.');
+        return sgLoad().then(function(){ renderPanel(); return false; });
+      }
+      sgTakeRow(x.j[0]);
+      try{ localStorage.removeItem(STORE); }catch(e){}
+      sgStatus(); toast('Saved. Everyone now sees this version.');
+      return true;
+    });
+  }).catch(function(e){ sgSaving = false; toast('Saved in this browser. The live copy can\'t be reached right now.'); if(window.console) console.warn('[State Guide] save failed', e); return false; });
+}
+window.sgDebug = {live:LIVE, load:sgLoad, publish:sgPublish, session:sgSession, getData:function(){ return data; }, setEditing:function(v){ if(!!v !== editing) editBtn.click(); }};
+sgStatus();
 abBuild(); abWatch();
 applyClean(); counts(); explode(); renderPanel();
 lastAR = mapAR(); setVB(fullBox());
+sgLoad();
 })();
 </script></body></html>

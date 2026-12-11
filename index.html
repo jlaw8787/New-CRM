@@ -5247,6 +5247,8 @@ function saveCpSection(id){
     EC=saved;ECid=saved.id;
     cpEditing=null;cpEditData=null;
     renderCandPage();showToast('Saved');
+    // Pull in anything someone else saved while this section was open
+    if(typeof queueCandRefresh==='function')queueCandRefresh(saved.id);
   }).catch(function(e){
     var i=candidates.indexOf(saved);if(i>=0)candidates[i]=prev;
     if(saved.activity)saved.activity.pop();
@@ -12456,8 +12458,164 @@ function mapDocRow(d){
     description:d.description||'',isCurrent:d.is_current!==false,
     complianceItemId:d.compliance_item_id||null};
 }
-function mapCandidate(row,acts,comps,subs,cons,fls,acs,cars,exps,docs,msgs){
+// ── SAVE ONLY WHAT CHANGED ─────────────────────────
+// Each builder turns a local record into its DB row (without candidate_id).
+// candSnapshot() records what the DB held when we last loaded or saved a
+// candidate, so a save can work out exactly what this user changed.
+function candRowPayload(c){
   return{
+    name:c.name,classification:c.classification,
+    clinical_skills:c.clinicalSkills,primary_skill:c.primarySkill||null,phase:c.phase,priority:c.priority,
+    consultant_id:c.consultantId,admin_id:c.adminId,hot:!!c.hot,
+    phone:c.phone||null,email:c.email||null,state:c.state||null,
+    available_from:c.availableFrom||null,available_to:c.availableTo||null,last_checkin:c.lastCheckin||null,
+    regions:c.regions,states_open:c.statesOpen||[],preferences:c.preferences||null,
+    travel_locations:c.travelLocations,travel_notes:c.travelNotes||null,
+    tags:c.tags,notes:c.notes||null,
+    last_edited_by:c.lastEditedBy||null,last_edited_at:c.lastEditedAt||null,
+    created_by:c.createdBy||null,created_at:c.createdAt||null,
+    nurse_type:c.nurseType||'RN',years_experience:c.yearsExperience||null,
+    ahpra_number:c.ahpraNumber||null,ahpra_expiry:c.ahpraExpiry||null,
+    date_of_birth:c.dateOfBirth||null,address:c.address||null,
+    emergency_contact_name:c.emergencyContactName||null,emergency_contact_phone:c.emergencyContactPhone||null,
+    source:c.source||null,preferred_block_length:c.preferredBlockLength||null,
+    min_rate:c.minRate||null,has_car:!!c.hasCar,
+    accommodation_required:!!c.accommodationRequired,partner_accommodation:!!c.partnerAccommodation,
+    do_not_contact:!!c.doNotContact,do_not_contact_reason:c.doNotContactReason||null,
+    spiel:c.spiel||null,
+    preferred_name:c.preferredName||null,gender:c.gender||null,
+    address_suburb:c.addressSuburb||null,address_postcode:c.addressPostcode||null,
+    nearest_airport:c.nearestAirport||null,
+    emergency_contact_relationship:c.emergencyContactRelationship||null,
+    current_employer:c.currentEmployer||null,home_employment_type:c.homeEmploymentType||null,
+    max_block_length:c.maxBlockLength||null,start_notice_days:c.startNoticeDays||null,
+    excluded_states:c.excludedStates||[],excluded_facilities:c.excludedFacilities||null,
+    preferred_accommodation_type:c.preferredAccommodationType||null,
+    willing_to_drive:!!c.willingToDrive,partner_family_details:c.partnerFamilyDetails||null,
+    certifications:c.certifications||[],emr_systems:c.emrSystems||[],
+    years_travel_nursing:c.yearsTravelNursing||null,previous_agencies:c.previousAgencies||null,
+    highest_qualification:c.highestQualification||null,specialisation_notes:c.specialisationNotes||null,
+    payment_type:c.paymentType||'PAYG',abn_number:c.abnNumber||null,
+    state_increments:c.stateIncrements||{},blacklisted_facilities:c.blacklistedFacilities||null,
+    admin_notes:c.adminNotes||null
+  };
+}
+function compRowPayload(v){
+  var status=v.status||'Not Started';
+  return{item_key:v._key,item_label:v.itemLabel||null,category:v.category||null,
+    status:status,checked:status==='Verified'||status==='Received',expiry:v.expiry||null,
+    doc_name:v.docName||null,doc_url:v.docUrl||null,
+    doc_added_by:v.docAddedBy||null,doc_added_at:v.docAddedAt||null,
+    last_edited_by:v.lastEditedBy||null,last_edited_at:v.lastEditedAt||null,
+    verified_by:v.verifiedBy||null,verified_at:v.verifiedAt||null,
+    is_required:v.isRequired!==false,document_id:v.documentId||null,document_url:v.documentUrl||null};
+}
+function subRowPayload(s){
+  return{facility_id:s.facilityId||null,
+    ward:s.ward,nurse_type:s.nurseType,status:s.status,role_id:s.roleId||null,
+    submitted_date:s.submittedDate||null,rate:s.rate||null,follow_up_done:!!s.followUpDone,
+    follow_up_date:s.followUpDate||null,submitted_by:s.submittedBy||null,
+    start_date:s.startDate||null,end_date:s.endDate||null,
+    status_changed_at:s.statusChangedAt||null,notes:s.notes||null};
+}
+function contRowPayload(k){
+  return{facility_id:k.facilityId||null,facility:k.facility,
+    submission_id:k.submissionId||null,role_id:k.roleId||null,
+    ward:k.ward,status:k.status,start_date:k.startDate||null,end_date:k.endDate||null,
+    rate_type:k.rateType,rate:k.rate||null,hours:k.hours||null,alert_days:k.alertDays||14,
+    health_region:k.healthRegion||null,loading_pct:k.loadingPct||0,per_diem:k.perDiem||0,
+    oncall_rate:k.oncallRate||null,notes:k.notes||null,doc_url:k.docUrl||null,
+    doc_added_by:k.docAddedBy||null,doc_added_at:k.docAddedAt||null,
+    first_shift_time:k.firstShiftTime||null,supervisor:k.supervisor||null,
+    flight_confirmed:!!k.flightConfirmed,accom_confirmed:!!k.accomConfirmed,
+    shift_confirmed:!!k.shiftConfirmed,next_plan:k.nextPlan||'Undecided',
+    last_edited_by:k.lastEditedBy||null,last_edited_at:k.lastEditedAt||null};
+}
+function flightRowPayload(f){
+  return{contract_id:f.contractId||null,
+    airline:f.airline||null,flight_no:f.flightNo||null,
+    from_loc:f.from||null,to_loc:f.to||null,
+    depart_date:f.departDate||null,return_date:f.returnDate||null,
+    booking_ref:f.bookingRef||null,cost:f.cost||null,status:f.status||null,
+    approval_status:f.approvalStatus||'Pending',approved_by:f.approvedBy||null,
+    notes:f.notes||null,doc_url:f.docUrl||null,
+    doc_added_by:f.docAddedBy||null,doc_added_at:f.docAddedAt||null};
+}
+function accomRowPayload(a){
+  return{contract_id:a.contractId||null,
+    name:a.name||null,address:a.address||null,
+    check_in:a.checkIn||null,check_out:a.checkOut||null,
+    booking_ref:a.bookingRef||null,cost:a.cost||null,cost_unit:a.costUnit||'per night',
+    status:a.status||null,subsidy_type:a.subsidyType||null,subsidy_amount:a.subsidyAmount||null,
+    approval_status:a.approvalStatus||'Pending',approved_by:a.approvedBy||null,
+    notes:a.notes||null,doc_url:a.docUrl||null,
+    doc_added_by:a.docAddedBy||null,doc_added_at:a.docAddedAt||null};
+}
+function carRowPayload(ch){
+  return{contract_id:ch.contractId||null,
+    provider:ch.provider||null,vehicle:ch.vehicle||null,
+    pickup_location:ch.pickupLocation||null,pickup_date:ch.pickupDate||null,
+    return_date:ch.returnDate||null,booking_ref:ch.bookingRef||null,
+    cost:ch.cost||null,cost_unit:ch.costUnit||'per day',status:ch.status||null,
+    approval_status:ch.approvalStatus||'Pending',approved_by:ch.approvedBy||null,
+    notes:ch.notes||null,doc_url:ch.docUrl||null,
+    doc_added_by:ch.docAddedBy||null,doc_added_at:ch.docAddedAt||null};
+}
+function expRowPayload(e){
+  return{contract_id:e.contractId||null,
+    type:e.type||null,description:e.description||null,amount:e.amount||null,
+    expense_date:e.date||null,receipt_ref:e.receiptRef||null,
+    approval_status:e.approvalStatus||'Pending',approved_by:e.approvedBy||null,
+    notes:e.notes||null,doc_url:e.docUrl||null,
+    doc_added_by:e.docAddedBy||null,doc_added_at:e.docAddedAt||null};
+}
+function _snapRows(rows,build){
+  var m={};(rows||[]).forEach(function(r){if(r&&r.id)m[r.id]=JSON.stringify(build(r));});return m;
+}
+function candSnapshot(c){
+  var items=(c.compliance&&c.compliance.items)||{};
+  var comp={};
+  Object.keys(items).forEach(function(k){var v=items[k];if(v&&v.id){v._key=k;comp[v.id]=JSON.stringify(compRowPayload(v));delete v._key;}});
+  var t=c.travel||{};
+  return{cand:candRowPayload(c),rows:{
+    compliance_items:comp,
+    submissions:_snapRows(c.submissions,subRowPayload),
+    contracts:_snapRows(c.contracts,contRowPayload),
+    flights:_snapRows(t.flights,flightRowPayload),
+    accommodation:_snapRows(t.accommodation,accomRowPayload),
+    car_hire:_snapRows(t.carHire,carRowPayload),
+    expenses:_snapRows(t.expenses,expRowPayload)}};
+}
+// rows: local records. prev: {id: rowJSON} from the snapshot (undefined for a
+// brand new candidate). Never deletes a row that is not in prev.
+async function syncChildRows(table,cid,rows,build,prev,dbErr){
+  var isNew=!prev;
+  prev=prev||{};
+  rows=rows||[];
+  var localIds={};
+  var upd=[],add=[];
+  rows.forEach(function(r){
+    if(r.id&&!isNew){
+      localIds[r.id]=true;
+      var row=build(r);
+      if(JSON.stringify(row)!==prev[r.id])upd.push({r:r,row:row});
+    } else add.push(r);
+  });
+  var gone=Object.keys(prev).filter(function(id){return !localIds[id];}).map(Number);
+  // ids are GENERATED ALWAYS AS IDENTITY, so updates go per row by id (no upsert).
+  if(upd.length){
+    var ur=await Promise.all(upd.map(function(u){return sb.from(table).update(u.row).eq('id',u.r.id).eq('candidate_id',cid);}));
+    ur.forEach(function(r,i){dbErr(table+' update '+upd[i].r.id,r);});
+  }
+  if(add.length){
+    var ir=await sb.from(table).insert(add.map(function(r){var row=build(r);row.candidate_id=cid;return row;})).select('id');
+    dbErr(table+' insert',ir);
+    if(!ir.error&&ir.data)add.forEach(function(r,i){if(ir.data[i])r.id=ir.data[i].id;});
+  }
+  if(gone.length)dbErr(table+' delete',await sb.from(table).delete().eq('candidate_id',cid).in('id',gone));
+}
+function mapCandidate(row,acts,comps,subs,cons,fls,acs,cars,exps,docs,msgs){
+  var out={
     id:row.id,name:row.name,classification:row.classification||'RN',
     clinicalSkills:row.clinical_skills||[],primarySkill:row.primary_skill||null,phase:row.phase||'New Lead',
     priority:row.priority||'med',consultantId:row.consultant_id,adminId:row.admin_id,
@@ -12561,6 +12719,8 @@ function mapCandidate(row,acts,comps,subs,cons,fls,acs,cars,exps,docs,msgs){
         author:m.author||'',createdAt:m.created_at||'',readAt:m.read_at||'',
         segments:m.segments||null,_synced:true};})
   };
+  out._seen=candSnapshot(out);
+  return out;
 }
 
 // ── LOAD FUNCTIONS ─────────────────────────────────
@@ -12634,60 +12794,34 @@ async function syncCandidateToDb(c){
 async function _syncCandidateToDb(c){
   var dbErrs=[];
   var dbErr=function(label,r){if(r&&r.error){console.error('[DB] '+label,r.error);dbErrs.push(label+': '+(r.error.message||r.error.details||'error'));}};
-  var candPayload={
-    name:c.name,classification:c.classification,
-    clinical_skills:c.clinicalSkills,primary_skill:c.primarySkill||null,phase:c.phase,priority:c.priority,
-    consultant_id:c.consultantId,admin_id:c.adminId,hot:!!c.hot,
-    phone:c.phone||null,email:c.email||null,state:c.state||null,
-    available_from:c.availableFrom||null,available_to:c.availableTo||null,last_checkin:c.lastCheckin||null,
-    regions:c.regions,states_open:c.statesOpen||[],preferences:c.preferences||null,
-    travel_locations:c.travelLocations,travel_notes:c.travelNotes||null,
-    tags:c.tags,notes:c.notes||null,
-    last_edited_by:c.lastEditedBy||null,last_edited_at:c.lastEditedAt||null,
-    created_by:c.createdBy||null,created_at:c.createdAt||null,
-    nurse_type:c.nurseType||'RN',years_experience:c.yearsExperience||null,
-    ahpra_number:c.ahpraNumber||null,ahpra_expiry:c.ahpraExpiry||null,
-    date_of_birth:c.dateOfBirth||null,address:c.address||null,
-    emergency_contact_name:c.emergencyContactName||null,emergency_contact_phone:c.emergencyContactPhone||null,
-    source:c.source||null,preferred_block_length:c.preferredBlockLength||null,
-    min_rate:c.minRate||null,has_car:!!c.hasCar,
-    accommodation_required:!!c.accommodationRequired,partner_accommodation:!!c.partnerAccommodation,
-    do_not_contact:!!c.doNotContact,do_not_contact_reason:c.doNotContactReason||null,
-    spiel:c.spiel||null,
-    preferred_name:c.preferredName||null,gender:c.gender||null,
-    address_suburb:c.addressSuburb||null,address_postcode:c.addressPostcode||null,
-    nearest_airport:c.nearestAirport||null,
-    emergency_contact_relationship:c.emergencyContactRelationship||null,
-    current_employer:c.currentEmployer||null,home_employment_type:c.homeEmploymentType||null,
-    max_block_length:c.maxBlockLength||null,start_notice_days:c.startNoticeDays||null,
-    excluded_states:c.excludedStates||[],excluded_facilities:c.excludedFacilities||null,
-    preferred_accommodation_type:c.preferredAccommodationType||null,
-    willing_to_drive:!!c.willingToDrive,partner_family_details:c.partnerFamilyDetails||null,
-    certifications:c.certifications||[],emr_systems:c.emrSystems||[],
-    years_travel_nursing:c.yearsTravelNursing||null,previous_agencies:c.previousAgencies||null,
-    highest_qualification:c.highestQualification||null,specialisation_notes:c.specialisationNotes||null,
-    payment_type:c.paymentType||'PAYG',abn_number:c.abnNumber||null,
-    state_increments:c.stateIncrements||{},blacklisted_facilities:c.blacklistedFacilities||null,
-    admin_notes:c.adminNotes||null
-  };
+  var candPayload=candRowPayload(c);
+  var seen=c._seen||null;
   if(_dbCandIds.has(c.id)){
-    // Existing — update row, never touch the id column
-    var cu=await sb.from('candidates').update(candPayload).eq('id',c.id);
-    if(cu.error){console.error('[DB] candidate update',cu.error);throw new Error(cu.error.message||'Candidate update failed');}
+    // Existing: only send columns that changed since we last saw this row, so a
+    // field someone else changed at the same moment is not written back over.
+    var changed={};
+    var prevCand=(seen&&seen.cand)||null;
+    Object.keys(candPayload).forEach(function(k){
+      if(!prevCand||JSON.stringify(candPayload[k])!==JSON.stringify(prevCand[k]))changed[k]=candPayload[k];
+    });
+    if(Object.keys(changed).length){
+      var cu=await sb.from('candidates').update(changed).eq('id',c.id);
+      if(cu.error){console.error('[DB] candidate update',cu.error);throw new Error(cu.error.message||'Candidate update failed');}
+    }
   } else {
-    // New — let Postgres generate the id
+    // New: let Postgres generate the id
     var ins=await sb.from('candidates').insert(candPayload).select('id').single();
     if(ins.error){console.error('[DB] candidate insert',ins.error);throw new Error('Insert failed: '+(ins.error.message||ins.error.details||JSON.stringify(ins.error)));}
     var oldId=c.id;
     c.id=ins.data.id;
     _syncingCands[c.id]=(_syncingCands[c.id]||0)+1;
     _dbCandIds.add(c.id);
-    // Keep candidates array and open panel in sync with the real id
     var cidx=candidates.findIndex(function(x){return x===c||x.id===oldId;});
     if(cidx>=0)candidates[cidx]=c;
     if(ECid===oldId)ECid=c.id;
+    seen=null;
   }
-  // Activity: append-only — only insert entries not yet in DB
+  // Activity: append-only, only insert entries not yet in DB
   var newActs=(c.activity||[]).filter(function(a){return !a._synced;});
   if(newActs.length){
     var ar=await sb.from('activity').insert(newActs.map(function(a){
@@ -12696,144 +12830,23 @@ async function _syncCandidateToDb(c){
     dbErr('activity insert',ar);
     if(!ar.error)newActs.forEach(function(a){a._synced=true;});
   }
-  // All other relations: delete-then-reinsert (no id — let DB auto-generate)
-  dbErr('compliance del',await sb.from('compliance_items').delete().eq('candidate_id',c.id));
-  var ci=Object.entries(c.compliance.items);
-  if(ci.length){dbErr('compliance ins',await sb.from('compliance_items').insert(ci.map(function(kv){
-    var k=kv[0],v=kv[1];
-    var status=v.status||'Not Started';
-    return{candidate_id:c.id,item_key:k,item_label:v.itemLabel||null,category:v.category||null,
-      status:status,checked:status==='Verified'||status==='Received',expiry:v.expiry||null,
-      doc_name:v.docName||null,doc_url:v.docUrl||null,
-      doc_added_by:v.docAddedBy||null,doc_added_at:v.docAddedAt||null,
-      last_edited_by:v.lastEditedBy||null,last_edited_at:v.lastEditedAt||null,
-      verified_by:v.verifiedBy||null,verified_at:v.verifiedAt||null,
-      is_required:v.isRequired!==false,document_id:v.documentId||null,document_url:v.documentUrl||null};
-  })));}
-  // Submissions: update-by-id instead of delete-then-reinsert. Follow-ups
-  // (submission_followups) key off submission_id with ON DELETE CASCADE, so
-  // regenerating ids on every unrelated profile save would silently wipe them.
-  // NOTE: submissions.id is GENERATED ALWAYS AS IDENTITY — a batch .upsert()
-  // with an explicit id fails outright (Postgres error 428C9, "cannot insert
-  // a non-DEFAULT value into column id"). Per-row .update().eq('id',...)
-  // sidesteps that entirely since UPDATE never touches the identity column.
-  var subsWithId=c.submissions.filter(function(s){return s.id;});
-  var subsNoId=c.submissions.filter(function(s){return !s.id;});
-  var keepIds=subsWithId.map(function(s){return s.id;});
-  var subDelQ=sb.from('submissions').delete().eq('candidate_id',c.id);
-  if(keepIds.length)subDelQ=subDelQ.not('id','in','('+keepIds.join(',')+')');
-  dbErr('submissions del-stale',await subDelQ);
-  if(subsWithId.length){
-    var subUpdRes=await Promise.all(subsWithId.map(function(s){
-      return sb.from('submissions').update({facility_id:s.facilityId||null,
-        ward:s.ward,nurse_type:s.nurseType,status:s.status,role_id:s.roleId||null,
-        submitted_date:s.submittedDate||null,rate:s.rate||null,follow_up_done:!!s.followUpDone,
-        follow_up_date:s.followUpDate||null,submitted_by:s.submittedBy||null,
-        start_date:s.startDate||null,end_date:s.endDate||null,
-        status_changed_at:s.statusChangedAt||null,notes:s.notes||null}).eq('id',s.id);
-    }));
-    subUpdRes.forEach(function(r,i){if(r.error){console.error('[DB] submission update '+subsWithId[i].id,r.error);}});
-  }
-  if(subsNoId.length){
-    var subInsR=await sb.from('submissions').insert(subsNoId.map(function(s){
-      return{candidate_id:c.id,facility_id:s.facilityId||null,
-        ward:s.ward,nurse_type:s.nurseType,status:s.status,role_id:s.roleId||null,
-        submitted_date:s.submittedDate||null,rate:s.rate||null,follow_up_done:!!s.followUpDone,
-        follow_up_date:s.followUpDate||null,submitted_by:s.submittedBy||null,
-        start_date:s.startDate||null,end_date:s.endDate||null,
-        status_changed_at:s.statusChangedAt||null,notes:s.notes||null};
-    })).select('id');
-    dbErr('submissions ins',subInsR);
-    if(!subInsR.error&&subInsR.data)subsNoId.forEach(function(s,i){if(subInsR.data[i])s.id=subInsR.data[i].id;});
-  }
-  // Contracts: update-by-id instead of delete-then-reinsert — mirrors the
-  // submissions fix above. contracts.submission_id/role_id (populated for
-  // the first time by the Accepted->Contract flow) and documents.contract_id
-  // (ON DELETE SET NULL) both depend on contract ids staying stable across
-  // unrelated candidate saves.
-  // NOTE: contracts.id is also GENERATED ALWAYS AS IDENTITY — same 428C9
-  // failure mode as submissions above, same per-row .update() fix.
-  var contsWithId=c.contracts.filter(function(k){return k.id;});
-  var contsNoId=c.contracts.filter(function(k){return !k.id;});
-  var keepContIds=contsWithId.map(function(k){return k.id;});
-  var contDelQ=sb.from('contracts').delete().eq('candidate_id',c.id);
-  if(keepContIds.length)contDelQ=contDelQ.not('id','in','('+keepContIds.join(',')+')');
-  dbErr('contracts del-stale',await contDelQ);
-  if(contsWithId.length){
-    var contUpdRes=await Promise.all(contsWithId.map(function(k){
-      return sb.from('contracts').update({facility_id:k.facilityId||null,facility:k.facility,
-        submission_id:k.submissionId||null,role_id:k.roleId||null,
-        ward:k.ward,status:k.status,start_date:k.startDate||null,end_date:k.endDate||null,
-        rate_type:k.rateType,rate:k.rate||null,hours:k.hours||null,alert_days:k.alertDays||14,
-        health_region:k.healthRegion||null,loading_pct:k.loadingPct||0,per_diem:k.perDiem||0,
-        oncall_rate:k.oncallRate||null,notes:k.notes||null,doc_url:k.docUrl||null,
-        doc_added_by:k.docAddedBy||null,doc_added_at:k.docAddedAt||null,
-        first_shift_time:k.firstShiftTime||null,supervisor:k.supervisor||null,
-        flight_confirmed:!!k.flightConfirmed,accom_confirmed:!!k.accomConfirmed,
-        shift_confirmed:!!k.shiftConfirmed,
-        last_edited_by:k.lastEditedBy||null,last_edited_at:k.lastEditedAt||null}).eq('id',k.id);
-    }));
-    contUpdRes.forEach(function(r,i){if(r.error){console.error('[DB] contract update '+contsWithId[i].id,r.error);}});
-  }
-  if(contsNoId.length){
-    var contInsR=await sb.from('contracts').insert(contsNoId.map(function(k){
-      return{candidate_id:c.id,facility_id:k.facilityId||null,facility:k.facility,
-        submission_id:k.submissionId||null,role_id:k.roleId||null,
-        ward:k.ward,status:k.status,start_date:k.startDate||null,end_date:k.endDate||null,
-        rate_type:k.rateType,rate:k.rate||null,hours:k.hours||null,alert_days:k.alertDays||14,
-        health_region:k.healthRegion||null,loading_pct:k.loadingPct||0,per_diem:k.perDiem||0,
-        oncall_rate:k.oncallRate||null,notes:k.notes||null,doc_url:k.docUrl||null,
-        doc_added_by:k.docAddedBy||null,doc_added_at:k.docAddedAt||null,
-        first_shift_time:k.firstShiftTime||null,supervisor:k.supervisor||null,
-        flight_confirmed:!!k.flightConfirmed,accom_confirmed:!!k.accomConfirmed,
-        shift_confirmed:!!k.shiftConfirmed,
-        last_edited_by:k.lastEditedBy||null,last_edited_at:k.lastEditedAt||null};
-    })).select('id');
-    dbErr('contracts ins',contInsR);
-    if(!contInsR.error&&contInsR.data)contsNoId.forEach(function(k,i){if(contInsR.data[i])k.id=contInsR.data[i].id;});
-  }
-  dbErr('flights del',await sb.from('flights').delete().eq('candidate_id',c.id));
-  if(c.travel.flights.length){dbErr('flights ins',await sb.from('flights').insert(c.travel.flights.map(function(f){
-    return{candidate_id:c.id,contract_id:f.contractId||null,
-      airline:f.airline||null,flight_no:f.flightNo||null,
-      from_loc:f.from||null,to_loc:f.to||null,
-      depart_date:f.departDate||null,return_date:f.returnDate||null,
-      booking_ref:f.bookingRef||null,cost:f.cost||null,
-      approval_status:f.approvalStatus,approved_by:f.approvedBy||null,
-      notes:f.notes||null,doc_url:f.docUrl||null,
-      doc_added_by:f.docAddedBy||null,doc_added_at:f.docAddedAt||null};
-  })));}
-  dbErr('accom del',await sb.from('accommodation').delete().eq('candidate_id',c.id));
-  if(c.travel.accommodation.length){dbErr('accom ins',await sb.from('accommodation').insert(c.travel.accommodation.map(function(a){
-    return{candidate_id:c.id,contract_id:a.contractId||null,
-      name:a.name||null,address:a.address||null,
-      check_in:a.checkIn||null,check_out:a.checkOut||null,
-      booking_ref:a.bookingRef||null,cost:a.cost||null,cost_unit:a.costUnit||'per night',
-      approval_status:a.approvalStatus,approved_by:a.approvedBy||null,
-      notes:a.notes||null,doc_url:a.docUrl||null,
-      doc_added_by:a.docAddedBy||null,doc_added_at:a.docAddedAt||null};
-  })));}
-  dbErr('car_hire del',await sb.from('car_hire').delete().eq('candidate_id',c.id));
-  if(c.travel.carHire.length){dbErr('car_hire ins',await sb.from('car_hire').insert(c.travel.carHire.map(function(ch){
-    return{candidate_id:c.id,contract_id:ch.contractId||null,
-      provider:ch.provider||null,vehicle:ch.vehicle||null,
-      pickup_location:ch.pickupLocation||null,pickup_date:ch.pickupDate||null,
-      return_date:ch.returnDate||null,booking_ref:ch.bookingRef||null,
-      cost:ch.cost||null,cost_unit:ch.costUnit||'per day',
-      approval_status:ch.approvalStatus,approved_by:ch.approvedBy||null,
-      notes:ch.notes||null,doc_url:ch.docUrl||null,
-      doc_added_by:ch.docAddedBy||null,doc_added_at:ch.docAddedAt||null};
-  })));}
-  dbErr('expenses del',await sb.from('expenses').delete().eq('candidate_id',c.id));
-  if(c.travel.expenses.length){dbErr('expenses ins',await sb.from('expenses').insert(c.travel.expenses.map(function(e){
-    return{candidate_id:c.id,contract_id:e.contractId||null,
-      type:e.type||null,description:e.description||null,amount:e.amount||null,
-      expense_date:e.date||null,receipt_ref:e.receiptRef||null,
-      approval_status:e.approvalStatus,approved_by:e.approvedBy||null,
-      notes:e.notes||null,doc_url:e.docUrl||null,
-      doc_added_by:e.docAddedBy||null,doc_added_at:e.docAddedAt||null};
-  })));}
+  // Child lists: save only what changed. Rows we added get inserted, rows we
+  // edited get updated by id, rows we removed get deleted by id. Rows someone
+  // else added since we loaded are never in our snapshot, so they are left alone.
+  // A brand new candidate has no snapshot, so every child row is an insert
+  // (seed data carries placeholder ids that do not exist in the DB).
+  var sn=(seen&&seen.rows)||{compliance_items:null,submissions:null,contracts:null,flights:null,accommodation:null,car_hire:null,expenses:null};
+  var compRows=Object.keys(c.compliance.items).map(function(k){var v=c.compliance.items[k];v._key=k;return v;});
+  await syncChildRows('compliance_items',c.id,compRows,compRowPayload,sn.compliance_items,dbErr);
+  compRows.forEach(function(v){delete v._key;});
+  await syncChildRows('submissions',c.id,c.submissions,subRowPayload,sn.submissions,dbErr);
+  await syncChildRows('contracts',c.id,c.contracts,contRowPayload,sn.contracts,dbErr);
+  await syncChildRows('flights',c.id,c.travel.flights,flightRowPayload,sn.flights,dbErr);
+  await syncChildRows('accommodation',c.id,c.travel.accommodation,accomRowPayload,sn.accommodation,dbErr);
+  await syncChildRows('car_hire',c.id,c.travel.carHire,carRowPayload,sn.car_hire,dbErr);
+  await syncChildRows('expenses',c.id,c.travel.expenses,expRowPayload,sn.expenses,dbErr);
   if(dbErrs.length)throw new Error(dbErrs[0]+(dbErrs.length>1?' (+'+(dbErrs.length-1)+' more)':''));
+  c._seen=candSnapshot(c);
 }
 
 // ── OVERRIDE SAVE/DELETE FUNCTIONS ────────────────

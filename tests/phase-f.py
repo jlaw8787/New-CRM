@@ -99,6 +99,7 @@ with sync_playwright() as p:
     pg.evaluate("localStorage.setItem('sb-skxiumrqinvpauwkljwn-auth-token',JSON.stringify({access_token:'crm-token',refresh_token:'r',expires_at:4102444800}))")
     pg.click('#editBtn')
     check('Captain Contract sign-in reused (no sign-in box)',pg.evaluate("document.body.classList.contains('editing')&&document.getElementById('authSheet').hidden"))
+    pg.evaluate("sgDebug.getData().glossary.push({term:'ZZTEST crm token',def:'x'})")
     pg.click('#editBtn');waitfor(pg,"sgDebug.live.version===8")
     check('Save uses the Captain Contract token',state.get('auth')=='Bearer crm-token',state.get('auth'))
     errs=[l for l in logs+logs2 if 'PAGEERROR' in l]

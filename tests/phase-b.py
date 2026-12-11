@@ -45,6 +45,8 @@ with sync_playwright() as p:
     if has: check('Typing not wiped by live update',B.evaluate("document.activeElement&&document.activeElement.value==='typing...'"))
     check('Data still updated behind the scenes',B.evaluate("(candidates.find(c=>c.id===%d)||{}).notes==='while typing'"%cid))
     # deletes
+    # a candidate with a live contract cannot be deleted (action map row 4), so finish the test contract first
+    A.evaluate("(async()=>{await sb.from('contracts').update({status:'Cancelled'}).eq('candidate_id',%d);(candidates.find(c=>c.id===%d).contracts||[]).forEach(k=>k.status='Cancelled');})()"%(cid,cid)); A.wait_for_timeout(1500)
     A.evaluate("EC=JSON.parse(JSON.stringify(candidates.find(c=>c.id===%d)));ECid=EC.id;openCandModal();delCand();confirmYes();"%cid)
     check('Candidate delete live for B',waitfor(B,"!candidates.some(c=>c.id===%d)"%cid))
     A.evaluate("openUserModal(%d);delUser();confirmYes();"%tuid)

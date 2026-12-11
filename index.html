@@ -1762,6 +1762,8 @@ function uById(id){return users.find(function(u){return u.id===id;});}
 // left alone until someone attaches a new copy or changes it themselves.
 function compIsExpired(it){if(!it||!it.expiry||it.status==='Waived')return false;var d=ddiff(it.expiry);return d!==null&&d<0;}
 function compDisplayStatus(it){return compIsExpired(it)?'Expired':((it&&it.status)||'Not Started');}
+// A contract that is running: Active, or Active and marked Expiring near its end.
+function kOn(k){return !!k&&(k.status==='Active'||k.status==='Expiring');}
 function compItemDone(it){return !!(it&&(it.status==='Verified'||it.status==='Received')&&!compIsExpired(it));}
 function compLabel(key,itemLabel){
   if(itemLabel&&itemLabel!==key)return itemLabel;
@@ -1837,7 +1839,7 @@ function scColor(s){return s===100?"var(--ok)":s>=60?"#d4900a":"var(--danger)";}
 function rdScore(c){
   var s=0;
   s+=Math.round(cmpScore(c)*0.4);
-  if(c.contracts.some(function(k){return ["Signed","Active"].indexOf(k.status)>=0;}))s+=20;
+  if(c.contracts.some(function(k){return ["Signed","Active","Expiring"].indexOf(k.status)>=0;}))s+=20;
   var t=c.travel.flights.concat(c.travel.accommodation);
   if(t.length&&t.every(function(x){return x.approvalStatus==="Approved";}))s+=20;
   else if(t.length)s+=10;
@@ -2066,18 +2068,18 @@ function getAutos(cands){
     }
     c.contracts.forEach(function(k){
       var d=ddiff(k.endDate);
-      if(d!==null&&d>=0&&d<=(k.alertDays||14)&&k.status==="Active")alerts.push({id:'contract:'+k.id,fp:k.endDate||'',level:d<=7?"red":"amber",type:"contract",title:"Contract expires "+d+"d: "+c.name,desc:k.facility+", "+k.ward+", ends "+fmt(k.endDate),cid:c.id,tab:"Contracts",sortVal:d});
-      if(d!==null&&d>(k.alertDays||14)&&d<=21&&k.status==="Active")alerts.push({id:'extend:'+k.id,fp:k.endDate||'',level:"blue",type:"extend",title:"Discuss extension: "+c.name,desc:"Contract at "+k.facility+" ends in "+d+" days.",cid:c.id,tab:"Contracts",sortVal:d});
-      var inReadinessWindow=d!==null&&d>=0&&d<=(k.alertDays||14)&&k.status==="Active";
-      if(["Signed","Active"].indexOf(k.status)>=0&&!inReadinessWindow){var lnk=c.travel.flights.concat(c.travel.accommodation).filter(function(t){return t.contractId===k.id;});if(!lnk.length){var dSt2=ddiff(k.startDate);alerts.push({id:'travel:'+k.id,level:"amber",type:"travel",title:"No travel arranged: "+c.name,desc:"Active contract at "+k.facility+". Start: "+fmt(k.startDate),cid:c.id,tab:"Travel & Expenses",sortVal:dSt2===null?0:dSt2});}}
-      if(d!==null&&d>=22&&d<=45&&k.status==="Active")alerts.push({id:'redeploy:'+k.id,fp:k.endDate||'',level:"blue",type:"redeploy",title:"Redeployment window: "+c.name,desc:"Contract ends "+fmt(k.endDate)+" ("+d+"d). Source next placement.",cid:c.id,tab:"Contracts",sortVal:d});
+      if(d!==null&&d>=0&&d<=(k.alertDays||14)&&kOn(k))alerts.push({id:'contract:'+k.id,fp:k.endDate||'',level:d<=7?"red":"amber",type:"contract",title:"Contract expires "+d+"d: "+c.name,desc:k.facility+", "+k.ward+", ends "+fmt(k.endDate),cid:c.id,tab:"Contracts",sortVal:d});
+      if(d!==null&&d>(k.alertDays||14)&&d<=21&&kOn(k))alerts.push({id:'extend:'+k.id,fp:k.endDate||'',level:"blue",type:"extend",title:"Discuss extension: "+c.name,desc:"Contract at "+k.facility+" ends in "+d+" days.",cid:c.id,tab:"Contracts",sortVal:d});
+      var inReadinessWindow=d!==null&&d>=0&&d<=(k.alertDays||14)&&kOn(k);
+      if(["Signed","Active","Expiring"].indexOf(k.status)>=0&&!inReadinessWindow){var lnk=c.travel.flights.concat(c.travel.accommodation).filter(function(t){return t.contractId===k.id;});if(!lnk.length){var dSt2=ddiff(k.startDate);alerts.push({id:'travel:'+k.id,level:"amber",type:"travel",title:"No travel arranged: "+c.name,desc:"Active contract at "+k.facility+". Start: "+fmt(k.startDate),cid:c.id,tab:"Travel & Expenses",sortVal:dSt2===null?0:dSt2});}}
+      if(d!==null&&d>=22&&d<=45&&kOn(k))alerts.push({id:'redeploy:'+k.id,fp:k.endDate||'',level:"blue",type:"redeploy",title:"Redeployment window: "+c.name,desc:"Contract ends "+fmt(k.endDate)+" ("+d+"d). Source next placement.",cid:c.id,tab:"Contracts",sortVal:d});
       if(inReadinessWindow){
         var kFlights=c.travel.flights.filter(function(f){return f.contractId===k.id;});
         var kAccom=c.travel.accommodation.filter(function(a){return a.contractId===k.id;});
         var kCars=c.travel.carHire.filter(function(ca){return ca.contractId===k.id;});
         var travelReady=travelLegReady(kFlights)&&travelLegReady(kAccom)&&travelLegReady(kCars);
         var compReady=complianceRiskDuringContract(c,k).length===0;
-        var planReady=k.nextPlan==='Extending'||k.nextPlan==='Exiting';
+        var planReady=k.nextPlan==='Extending'||k.nextPlan==='Exiting'||k.nextPlan==='Redeploying';
         if(!travelReady||!compReady||!planReady){
           var missing=[];
           if(!travelReady)missing.push('travel not booked');
@@ -2114,11 +2116,11 @@ function getAutos(cands){
     // flag too early (an item expiring after the contract already ends). Isolated
     // per-contract loop so it can't perturb the existing contract/comp alerts above.
     c.contracts.forEach(function(k){
-      if(["Signed","Active"].indexOf(k.status)<0)return;
+      if(["Signed","Active","Expiring"].indexOf(k.status)<0)return;
       complianceRiskDuringContract(c,k).forEach(function(risk){
         var dRisk=ddiff(risk.expiry);
         alerts.push({id:'contract_comp:'+c.id+':'+k.id+':'+risk.item.key,fp:String(risk.expiry||''),
-          level:k.status==='Active'?'red':'amber',type:'contract_comp',
+          level:kOn(k)?'red':'amber',type:'contract_comp',
           title:risk.item.label+' expires during placement at '+(k.facility||'facility TBC'),
           desc:c.name+', expires '+fmt(risk.expiry)+', day '+risk.dayOfPlacement+' of '+risk.totalDays+(k.ward?', '+k.ward:''),
           cid:c.id,key:risk.item.key,itemName:risk.item.label,contractId:k.id,tab:'Compliance',sortVal:dRisk===null?0:dRisk});
@@ -2458,7 +2460,7 @@ function completeLogin(user){
   var av=document.getElementById("sb-av");av.textContent=CU.initials;av.style.background=CU.color;
   document.getElementById("sb-name").textContent=CU.name;document.getElementById("sb-role").textContent=ROLES[CU.role];
   document.getElementById("sb-mgmt").style.display=CU.role==="consultant"?"none":"";
-  updateBadges();updateMuteBtn();subscribeRolesFeed();subscribeSubmissionsFeed();subscribeRippleFeed();loadMyNotifications();requestDesktopNotifyPermission();
+  updateBadges();updateMuteBtn();subscribeRolesFeed();subscribeSubmissionsFeed();subscribeRippleFeed();loadMyNotifications();requestDesktopNotifyPermission();setTimeout(amContractSweep,5000);
   var _h=(location.hash||'').replace(/^#/,'');
   if(_h&&_h!=='home'){routeFromHash();}else{nav('home');}
 }
@@ -2862,7 +2864,7 @@ function renderHome(){
   // has something in it.
   var placed=cands.filter(function(c){return c.phase==="On Assignment"||c.phase==="Extension/Exit";}).length;
   var totalSubs=cands.reduce(function(a,c){return a+c.submissions.length;},0);
-  var activeContracts=cands.reduce(function(a,c){return a+c.contracts.filter(function(k){return k.status==="Active";}).length;},0);
+  var activeContracts=cands.reduce(function(a,c){return a+c.contracts.filter(function(k){return kOn(k);}).length;},0);
   var compAlerts=autos.filter(function(a){return a.level==="red";}).length;
   var heroHtml='<div class="dcv2-greet">'
     +'<div class="dcv2-greet-name">Welcome, '+esc(firstName)+'</div>'
@@ -2923,7 +2925,7 @@ function renderHome(){
   var wins=[];
   vc().forEach(function(c){
     c.submissions.forEach(function(s){if(s.status==="Accepted")wins.push({name:c.name,detail:'Accepted at '+esc(s.facility||''),ts:s.offerDate||s.submittedDate,cid:c.id,icon:I.chk,hue:'green'});});
-    c.contracts.forEach(function(k){if(k.status==="Active"||k.status==="Signed")wins.push({name:c.name,detail:'Contracted, '+esc(k.facility||''),ts:k.startDate,cid:c.id,icon:I.doc,hue:'purple'});});
+    c.contracts.forEach(function(k){if(kOn(k)||k.status==="Signed")wins.push({name:c.name,detail:'Contracted, '+esc(k.facility||''),ts:k.startDate,cid:c.id,icon:I.doc,hue:'purple'});});
   });
   wins.sort(function(a,b){return(b.ts||'').localeCompare(a.ts||'');});
   var winsCard='<div class="dcv2-card" style="flex:1;margin-bottom:0">'
@@ -3272,7 +3274,7 @@ function renderCandidates(){
     var pIdx=PHASES.indexOf(c.phase);
     var u=uById(c.consultantId);
     var hasAlert=getAutos([c]).some(function(a){return a.level==="red";});
-    var redeploy=c.contracts.some(function(k){var d=ddiff(k.endDate);return k.status==="Active"&&d!==null&&d>=0&&d<=45;});
+    var redeploy=c.contracts.some(function(k){var d=ddiff(k.endDate);return kOn(k)&&d!==null&&d>=0&&d<=45;});
     return'<tr onclick="openCandPage('+c.id+')" style="cursor:pointer"'+(ci.stale?' class="r-alert"':"")+'>'
       +'<td><div style="display:flex;align-items:center;gap:8px">'
       +(hasAlert?'<span class="dot d-rd" title="Urgent alert" style="flex-shrink:0"></span>':"")
@@ -3476,12 +3478,14 @@ function alertMarkVerified(cid,key,id){
   var ci=c&&c.compliance&&c.compliance.items&&c.compliance.items[key];
   if(!ci){showToast('Compliance item not found','err');return;}
   var prev={status:ci.status,checked:ci.checked,verifiedBy:ci.verifiedBy,verifiedAt:ci.verifiedAt};
+  var prevScore=cmpScore(c);
   ci.status='Verified';ci.checked=true;ci.verifiedBy=CU.name;ci.verifiedAt=new Date().toISOString();
   showToast('Marked verified');
   alertDismiss(id);
   updateBadges();refreshAlertsHeader();
   sb.from('compliance_items').update({status:'Verified',checked:true,verified_by:CU.name,verified_at:ci.verifiedAt}).eq('id',ci.id).then(function(r){
-    if(r.error){Object.assign(ci,prev);showToast('Failed to verify item, reverted','err');console.error(r.error);renderPage();updateBadges();refreshAlertsHeader();}
+    if(r.error){Object.assign(ci,prev);showToast('Failed to verify item, reverted','err');console.error(r.error);renderPage();updateBadges();refreshAlertsHeader();return;}
+    rippleCompVerified(c,prevScore);
   });
 }
 function alertMarkFU(cid,si,id){
@@ -3596,7 +3600,7 @@ function alertsViewTabsHtml(){
     +'<button type="button" class="al-vtab'+(alertsView==='queue'?' on':'')+'" data-view="queue" onclick="alertsSetView(\'queue\')">Compliance expiry queue<span>'+n+'</span></button>'
     +'</div>';
 }
-function cqOnAssignment(c){return (c.contracts||[]).some(function(k){return k.status==='Active';});}
+function cqOnAssignment(c){return (c.contracts||[]).some(function(k){return kOn(k);});}
 // One row per document with an expiry date that has passed or falls inside
 // the window. Status is read from the date, not the stored status, so a
 // document still marked Verified after it lapsed shows as expired here.
@@ -3816,6 +3820,7 @@ function setSubStatus(cid,subId,newStatus,e){
       return;
     }
     sb.from('activity').insert({candidate_id:cid,entity_type:'candidate',entity_id:cid,author_id:CU.id,type:'System',content:msg,author:CU.name,ts:now}).then(function(r2){if(r2.error)console.error('[DB] sub status activity',r2.error);});
+    rippleSubStatus(c,sub,prevStatus,newStatus);
   });
 }
 
@@ -4173,7 +4178,7 @@ function contractsFilterList(list){
     var expOk=true;
     if(ctFilt.expiringOnly){
       var d=ddiff(k.endDate);
-      expOk=k.status==='Active'&&d!==null&&d>=0&&d<=21;
+      expOk=kOn(k)&&d!==null&&d>=0&&d<=21;
     }
     return statusOk&&facOk&&wardOk&&consOk&&stateOk&&expOk;
   });
@@ -4199,7 +4204,7 @@ function contractsChipsHtml(){
 function renderContracts(){
   var all=vc().reduce(function(a,c){return a.concat(c.contracts.map(function(k){return Object.assign({},k,{cid:c.id,cn:c.name,cc:c.classification,cConsId:c.consultantId});}));}, []);
   document.getElementById("tb-h").textContent="Contracts";
-  document.getElementById("tb-s").textContent=all.length+" contracts, "+all.filter(function(k){return k.status==="Active";}).length+" active";
+  document.getElementById("tb-s").textContent=all.length+" contracts, "+all.filter(function(k){return kOn(k);}).length+" active";
   document.getElementById("tb-r").innerHTML='<button class="btn btn-p" onclick="qMod(&apos;Contracts&apos;)">Add contract</button> <button class="btn btn-g btn-sm" onclick="expAll(&apos;contracts&apos;)">'+I.dl+' Export</button> <button class="btn btn-g btn-sm" onclick="openWeekendHandover()">Weekend Handover</button>';
 
   // HERO (summary strip), Direction C tiles, real aggregates from `all`,
@@ -4208,7 +4213,7 @@ function renderContracts(){
   // are always computed from the FULL unfiltered `all` list, not the
   // filtered view, a tile's own number should never shrink just because
   // its own filter is applied.
-  var activeContracts=all.filter(function(k){return k.status==="Active";});
+  var activeContracts=all.filter(function(k){return kOn(k);});
   var expiringSoonCount=activeContracts.filter(function(k){var d=ddiff(k.endDate);return d!==null&&d>=0&&d<=21;}).length;
   var pipelineVal=activeContracts.reduce(function(sum,k){var r=parseFloat(k.rate)||0,h=parseFloat(k.hours)||0,d=ddiff(k.endDate);return d&&d>0?sum+r*h*(d/7):sum;},0);
   var fmtMon=function(n){return n>=1e6?"$"+(n/1e6).toFixed(1)+"M":n>=1e3?"$"+(n/1e3).toFixed(0)+"K":"$"+Math.round(n);};
@@ -4250,10 +4255,10 @@ function renderContracts(){
     var d=ddiff(k.endDate);
     var isDanger=d!==null&&d<=14&&d>=0;
     var isWarn=d!==null&&d<=21&&d>14;
-    var col=k.status==="Active"?(isDanger?"var(--danger)":isWarn?"var(--warn)":"var(--ok)"):"var(--t3)";
+    var col=kOn(k)?(isDanger?"var(--danger)":isWarn?"var(--warn)":"var(--ok)"):"var(--t3)";
     var rateClean=cleanRate(k.rate);
     var totalW=k.startDate&&k.endDate?Math.max(1,Math.round((new Date(k.endDate)-new Date(k.startDate))/(7*86400000))):0;
-    var elapsed=k.status==="Active"&&k.startDate&&totalW?Math.min(100,Math.max(0,Math.round((Date.now()-new Date(k.startDate).getTime())/(7*86400000*totalW)*100))):0;
+    var elapsed=kOn(k)&&k.startDate&&totalW?Math.min(100,Math.max(0,Math.round((Date.now()-new Date(k.startDate).getTime())/(7*86400000*totalW)*100))):0;
     // Click-to-filter ring state for this row's badges/consultant -- same
     // "on" idiom as the candidate grid's pills, scoped to this row only.
     var facOn=k.facilityId&&ctFilt.facilities.indexOf(k.facilityId)>=0;
@@ -4279,11 +4284,11 @@ function renderContracts(){
       +(rateClean!==""?'<span class="badge b-gr">$'+rateClean+'/hr &middot; '+(k.hours||"?")+'h/wk</span>':"")
       +(k.healthRegion?'<span class="badge b-gr">'+esc(k.healthRegion)+'</span>':"")
       +'</div>'
-      +(k.status==="Active"&&totalW?'<div style="margin-bottom:8px"><div class="prog-t" style="width:100%;height:4px"><div class="prog-f" style="width:'+elapsed+'%;background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,0) 70%),'+col+'"></div></div></div>':"")
+      +(kOn(k)&&totalW?'<div style="margin-bottom:8px"><div class="prog-t" style="width:100%;height:4px"><div class="prog-f" style="width:'+elapsed+'%;background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,0) 70%),'+col+'"></div></div></div>':"")
       +'<div style="display:flex;gap:14px;padding-top:8px;border-top:1px solid var(--border);flex-wrap:wrap">'
       +'<div><div style="font-size:8px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--t3)">Start</div><div style="font-size:11px;font-weight:500">'+fmt(k.startDate)+'</div></div>'
       +'<div><div style="font-size:8px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--t3)">End</div><div style="font-size:11px;font-weight:500;color:'+col+'">'+fmt(k.endDate)+'</div></div>'
-      +(d!==null&&k.status==="Active"?'<div><div style="font-size:8px;font-weight:500;text-transform:uppercase;color:var(--t3)">Remaining</div><div style="font-size:11px;font-weight:500;color:'+col+'">'+(d===0?"Today":d<0?"Expired "+Math.abs(d)+"d ago":d+"d")+'</div></div>':"")
+      +(d!==null&&kOn(k)?'<div><div style="font-size:8px;font-weight:500;text-transform:uppercase;color:var(--t3)">Remaining</div><div style="font-size:11px;font-weight:500;color:'+col+'">'+(d===0?"Today":d<0?"Expired "+Math.abs(d)+"d ago":d+"d")+'</div></div>':"")
       +(k.notes?'<div style="flex:1"><div style="font-size:8px;font-weight:500;text-transform:uppercase;color:var(--t3)">Notes</div><div style="font-size:10px;color:var(--t2)">'+esc(k.notes.slice(0,80))+(k.notes.length>80?"...":"")+'</div></div>':"")
       +'</div></div>';
   }).join("");
@@ -4310,7 +4315,7 @@ function facPrimaryContact(facId){
 }
 function renderFacilities(){
   facilities.forEach(function(f){
-    f.activeContracts=candidates.reduce(function(a,c){return a+c.contracts.filter(function(k){return k.facilityId===f.id&&k.status==="Active";}).length;},0);
+    f.activeContracts=candidates.reduce(function(a,c){return a+c.contracts.filter(function(k){return k.facilityId===f.id&&kOn(k);}).length;},0);
     var allSubs=candidates.reduce(function(a,c){return a.concat(c.submissions.filter(function(s){return s.facilityId===f.id;}));}, []);
     f.totalSubs=allSubs.length;
     f.contractedSubs=allSubs.filter(function(s){return s.status==="Accepted";}).length;
@@ -4405,7 +4410,7 @@ function renderTeam(){
   var consIdSet=new Set(cons.map(function(u){return u.id;}));
   var teamCands=candidates.filter(function(c){return consIdSet.has(c.consultantId);});
   var teamPlaced=teamCands.filter(function(c){return c.phase==="On Assignment"||c.phase==="Extension/Exit";}).length;
-  var teamActive=teamCands.reduce(function(a,c){return a+c.contracts.filter(function(k){return k.status==="Active";}).length;},0);
+  var teamActive=teamCands.reduce(function(a,c){return a+c.contracts.filter(function(k){return kOn(k);}).length;},0);
   var heroHtml='<div class="dcv2-tiles">'
     +dcv2Tile({icon:I.person,label:'Consultants',val:cons.length,hue:'purple'})
     +dcv2Tile({icon:I.case,label:'Candidates managed',val:teamCands.length,hue:'blue'})
@@ -4417,7 +4422,7 @@ function renderTeam(){
     var mc=candidates.filter(function(c){return c.consultantId===u.id;});
     var placed=mc.filter(function(c){return c.phase==="On Assignment"||c.phase==="Extension/Exit";}).length;
     var sbs=mc.reduce(function(a,c){return a+c.submissions.length;},0);
-    var aK=mc.reduce(function(a,c){return a.concat(c.contracts.filter(function(k){return k.status==="Active";}));}, []);
+    var aK=mc.reduce(function(a,c){return a.concat(c.contracts.filter(function(k){return kOn(k);}));}, []);
     var rev=aK.reduce(function(a,k){return a+parseFloat(k.rate||0)*parseFloat(k.hours||0)*4;},0);
     var hrs=aK.reduce(function(a,k){return a+parseFloat(k.hours||0)*4;},0);
     var t=u.targets||{};
@@ -4624,6 +4629,8 @@ var HELP=[
  {id:'alerts',cat:'Alerts',title:'Work through Alerts',kw:'alerts flagged critical urgent red done',
   sum:'Flagged for you comes first: jobs matching your candidates and anything assigned to you. Press View to act, Done to clear it. Below that, alerts are grouped by how urgent they are. On compliance alerts, Chase opens their messages and Upload new opens the item. The red badge at the top of every page shows how many are urgent.',
   steps:[{t:'Open Alerts.',go:"nav('alerts')",sel:".sbi[onclick*=\"nav('alerts')\"]"},{t:'View takes you to it. Done clears it for you.',sel:'text:View@#page|#page'}]},
+ {id:'automatic',cat:'Getting started',title:'What happens by itself',kw:'automatic ripple flag notify phase redeployment expiring contract job filled',
+  sum:'When you change one thing, the follow-on work is done for you and the right people are flagged. Examples: a nurse with no live submissions or contract left goes to Redeployment and is matched again. A contract fills its job, signed contracts flag admin to book travel, and contracts go Active, Expiring and Completed by date. Expired documents block a submission. Do Not Contact closes chases. A job or candidate with history on it cannot be deleted.',steps:[]},
  {id:'alerttiers',cat:'Alerts',title:'Act today, This week, Heads up',kw:'alerts tier urgent filter dismiss hide restore severity',
   sum:'Alerts are sorted into three tiers. Act today is red and needs doing now. This week is amber. Heads up is blue, worth knowing. Tap a tier at the top to see only those. This week and Heads up alerts have Dismiss, which hides them until they get worse or something changes, like a new expiry date. Act today alerts can only be cleared by fixing them. Show dismissed at the bottom brings any back.',
   steps:[{t:'Open Alerts.',go:"nav('alerts')",sel:".sbi[onclick*=\"nav('alerts')\"]"},{t:'Pick a tier to filter the list.',go:"alertsSetView('alerts')",sel:'.al-tiers'}]},
@@ -5392,7 +5399,7 @@ function aiHowsTeamDoing(){
   var accepted=allS.filter(function(s){return s.status==='Accepted';});
   var acceptRate=withOut.length?Math.round(accepted.length/withOut.length*100):0;
   var placed=allC.filter(function(c){return c.phase==='On Assignment'||c.phase==='Extension/Exit';}).length;
-  var pipelineVal=allC.reduce(function(sum,c){return sum+(c.contracts||[]).reduce(function(t,k){if(k.status!=='Active')return t;var r=parseFloat(k.rate)||0,h=parseFloat(k.hours)||0,d=ddiff(k.endDate);return d&&d>0?t+r*h*(d/7):t;},0);},0);
+  var pipelineVal=allC.reduce(function(sum,c){return sum+(c.contracts||[]).reduce(function(t,k){if(!kOn(k))return t;var r=parseFloat(k.rate)||0,h=parseFloat(k.hours)||0,d=ddiff(k.endDate);return d&&d>0?t+r*h*(d/7):t;},0);},0);
   var cons=(users||[]).filter(function(u){return u.role==='consultant';});
   var byCons=cons.map(function(u){return{u:u,placed:allC.filter(function(c){return c.consultantId===u.id&&(c.phase==='On Assignment'||c.phase==='Extension/Exit');}).length};});
   byCons.sort(function(a,b){return b.placed-a.placed;});
@@ -5424,7 +5431,7 @@ function aiWhereAreRisks(){
 }
 function aiPipelineForecast(){
   var allC=candidates||[];
-  var active=[];allC.forEach(function(c){(c.contracts||[]).forEach(function(k){if(k.status==='Active')active.push(k);});});
+  var active=[];allC.forEach(function(c){(c.contracts||[]).forEach(function(k){if(kOn(k))active.push(k);});});
   var fmtMon=function(n){return n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+(n/1e3).toFixed(0)+'K':'$'+Math.round(n);};
   var totalVal=active.reduce(function(sum,k){var r=parseFloat(k.rate)||0,h=parseFloat(k.hours)||0,d=ddiff(k.endDate);return sum+(d&&d>0?r*h*(d/7):0);},0);
   var inSub=allC.reduce(function(a,c){return a+(c.submissions||[]).filter(function(s){return s.status==='Submitted'||s.status==='Promoting';}).length;},0);
@@ -5582,13 +5589,13 @@ function buildChaseList(){
     });
     c.contracts.forEach(function(k){
       var d=ddiff(k.endDate);
-      if(d!==null&&d>=0&&d<=14&&k.status==="Active")
+      if(d!==null&&d>=0&&d<=14&&kOn(k))
         actions.push({priority:d<=7?1:2,color:d<=7?"var(--danger)":"#d4900a",icon:I.doc,
           label:"Extension talk: "+esc(c.name),
           detail:"Contract at "+k.facility+" ends in "+d+"d, have the conversation now",
           cid:c.id,tab:"Contracts",action:null,actionLabel:null});
       var ds=ddiff(k.startDate);
-      if(ds!==null&&ds>=0&&ds<=5&&["Signed","Active"].indexOf(k.status)>=0
+      if(ds!==null&&ds>=0&&ds<=5&&["Signed","Active","Expiring"].indexOf(k.status)>=0
           &&(!k.shiftConfirmed||!k.flightConfirmed||!k.accomConfirmed))
         actions.push({priority:1,color:"var(--danger)",icon:I.plane,
           label:"Confirm start: "+esc(c.name),
@@ -5622,10 +5629,10 @@ function renderMgmtDash(){
   var accepted=allS.filter(function(s){return s.status==="Accepted";});
   var convRate=withOut.length>0?Math.round(accepted.length/withOut.length*100):0;
   var placed=allC.filter(function(c){return c.phase==="On Assignment"||c.phase==="Extension/Exit";});
-  var activeCon=allC.reduce(function(a,c){return a+c.contracts.filter(function(k){return k.status==="Active";}).length;},0);
+  var activeCon=allC.reduce(function(a,c){return a+c.contracts.filter(function(k){return kOn(k);}).length;},0);
   var inPipe=allS.filter(function(s){return s.status==="Submitted"||s.status==="Promoting";});
   var pipelineVal=allC.reduce(function(sum,c){return sum+c.contracts.reduce(function(t,k){
-    if(k.status!=="Active")return t;
+    if(!kOn(k))return t;
     var r=parseFloat(k.rate)||0,h=parseFloat(k.hours)||0,d=ddiff(k.endDate);
     return d&&d>0?t+r*h*(d/7):t;
   },0);},0);
@@ -5653,7 +5660,7 @@ function renderMgmtDash(){
     var mpl=mc.filter(function(c){return c.phase==="On Assignment"||c.phase==="Extension/Exit";});
     var mac=ms.filter(function(s){return s.status==="Accepted";});
     var convRate=ms.length>0?Math.round(mac.length/ms.length*100):0;
-    var mActC=mc.reduce(function(t,c){return t+(c.contracts||[]).filter(function(k){return k.status==="Active";}).length;},0);
+    var mActC=mc.reduce(function(t,c){return t+(c.contracts||[]).filter(function(k){return kOn(k);}).length;},0);
     var allAct=mc.reduce(function(a,c){return a.concat((c.activity||[]).map(function(e){return e.ts||"";}));},[]);
     allAct.sort(function(a,b){return a<b?1:-1;});
     var lastAct=allAct[0]?fmtTS(allAct[0]):"-";
@@ -5723,7 +5730,7 @@ function renderMgmtDash(){
   var expContracts=[];
   allC.forEach(function(c){
     (c.contracts||[]).forEach(function(k){
-      if(k.status!=='Active')return;
+      if(!kOn(k))return;
       var d=ddiff(k.endDate);
       if(d===null||d<0||d>30)return;
       expContracts.push({c:c,k:k,d:d});
@@ -5868,6 +5875,7 @@ function saveCpSection(id){
     EC=saved;ECid=saved.id;
     cpEditing=null;cpEditData=null;
     renderCandPage();showToast('Saved');
+    rippleAfterCandEdit(prev,saved);
     // Pull in anything someone else saved while this section was open
     if(typeof queueCandRefresh==='function')queueCandRefresh(saved.id);
   }).catch(function(e){
@@ -6022,11 +6030,13 @@ function cpUpdateComplianceStatus(cid,key,status){
   if(item.status===status)return;
   var checked=status==='Verified'||status==='Received';
   var prevStatus=item.status,prevChecked=item.checked;
+  var prevScore=cmpScore(c);
   item.status=status;item.checked=checked;
   renderCandPage();
   if(item.id){
     sb.from('compliance_items').update({status:status,checked:checked,last_edited_by:CU.name,last_edited_at:new Date().toISOString()}).eq('id',item.id).then(function(res){
-      if(res.error){item.status=prevStatus;item.checked=prevChecked;showToast('Update failed, reverted','err');renderCandPage();}
+      if(res.error){item.status=prevStatus;item.checked=prevChecked;showToast('Update failed, reverted','err');renderCandPage();return;}
+      if(status==='Verified')rippleCompVerified(c,prevScore);
     });
     var msg=compLabel(key,item.itemLabel)+' marked '+status+' by '+CU.name;
     var ts=new Date().toISOString();
@@ -6082,6 +6092,7 @@ async function cpSaveCompDoc(cid,key){
   if(!c.documents)c.documents=[];
   c.documents.unshift({id:ins.data.id,fileName:fileName,filePath:path||null,fileUrl:fileUrl,uploadedBy:CU.name,uploadedAt:new Date().toISOString(),category:'Compliance',complianceItemId:it.id});
   showToast('Document attached');
+  if(!upd.error)rippleCompDocUploaded(c,key);
   renderCandPage();setTimeout(function(){cpScrollTo('compliance');setTimeout(function(){flashElement('cpcomp-'+key);},80);},150);
 }
 
@@ -6117,7 +6128,7 @@ function renderCpCompliance(c){
     +'<span style="font-size:10px;color:var(--t3)">'+reqDone+'/'+reqItems.length+' required</span>'
     +'</div>'
     +(optItems.length?'<div style="font-size:10px;color:var(--t3);margin-bottom:12px">+'+optItems.length+' optional item'+(optItems.length!==1?'s':'')+' on file ('+optDone+' verified)</div>':'<div style="margin-bottom:12px"></div>');
-  var stCfg={'Not Started':'b-gy','Requested':'b-am','Received':'b-bl','Expired':'b-rd','Verified':'b-ok','Waived':'b-tl'};
+  var stCfg={'Not Started':'b-gy','Requested':'b-am','Received':'b-bl','Pending review':'b-am','Expired':'b-rd','Verified':'b-ok','Waived':'b-tl'};
   var cats={};
   cmpItems.forEach(function(ci){
     var cat=ci.category||'Other';
@@ -7656,7 +7667,7 @@ function msgPromoSendGroup(roleId){
 var smsTemplates=[];
 function tplActiveFacility(c){
   var ks=(c.contracts||[]);
-  var active=ks.filter(function(k){return k.status==='Active'||k.status==='Confirmed';});
+  var active=ks.filter(function(k){return kOn(k)||k.status==='Confirmed';});
   var k=active[0]||ks[0];
   return (k&&k.facility)?k.facility:'the facility';
 }
@@ -7850,6 +7861,7 @@ function cpUpdateContractStatus(cid,kid,status){
     sb.from('contract_audit').insert({contract_id:kid,field_name:'status',
       old_value:auditVal(prev),new_value:auditVal(status),
       changed_by:CU.name,changed_at:ts}).then(function(r3){if(r3.error)console.error('[DB] contract status audit',r3.error);});
+    rippleContractStatus(c,k,prev,status);
   });
 }
 function renderCpContracts(c){
@@ -7858,7 +7870,7 @@ function renderCpContracts(c){
   var h='';
   conts.slice().reverse().forEach(function(k){
     var d=k.endDate?ddiff(k.endDate):null;
-    var active=k.status==='Active';
+    var active=kOn(k);
     var ending=active&&d!==null&&d>=0&&d<=45;
     var col=active?'var(--ok)':k.status==='Completed'?'var(--t3)':k.status==='Cancelled'?'var(--danger)':'var(--warn)';
     var totalW=k.startDate&&k.endDate?Math.max(1,Math.round((new Date(k.endDate)-new Date(k.startDate))/(7*86400000))):0;
@@ -8053,6 +8065,7 @@ function cpSaveConsultant(cid,newId){
     sb.from('activity').insert({candidate_id:cid,entity_type:'candidate',entity_id:cid,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:now}).then(function(r2){
       if(r2.error)console.error('[DB] consultant change activity',r2.error);
     });
+    rippleConsultantChanged(c,oldId,newId);
   });
 }
 function renderCpActivity(c){
@@ -8673,7 +8686,7 @@ function renderCandPage(){
   // Current placement card, same contract-selection logic as before, shrunk
   // into a glance-row card (facility, ward, rate, end date, progress bar).
   var contsAll=c.contracts||[];
-  var curK=contsAll.find(function(k){return k.status==='Active'||k.status==='Expiring';})
+  var curK=contsAll.find(function(k){return kOn(k);})
     ||contsAll.filter(function(k){return k.status==='Signed';}).sort(function(a,b){return(a.startDate||'').localeCompare(b.startDate||'');})[0]
     ||null;
   var placementCardHtml;
@@ -9115,7 +9128,7 @@ function renderFacOverview(f,d,isAdminOps){
   var isEd=facEditing==='overview';
   var allSubs=candidates.reduce(function(a,c){return a.concat(c.submissions.filter(function(s){return s.facilityId===f.id;}));}, []);
   var allCons=candidates.reduce(function(a,c){return a.concat(c.contracts.filter(function(k){return k.facilityId===f.id;}));}, []);
-  var placed=allCons.length;var active=allCons.filter(function(k){return k.status==='Active';}).length;
+  var placed=allCons.length;var active=allCons.filter(function(k){return kOn(k);}).length;
   var convRate=allSubs.length>0?Math.round(allCons.length/allSubs.length*100):null;
   var statsRow='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">'
     +'<div style="background:var(--ok-l);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:500;color:var(--ok)">'+active+'</div><div style="font-size:10px;color:var(--t3);margin-top:4px">Active</div></div>'
@@ -9192,7 +9205,7 @@ function renderFacContracts(f){
   if(!all.length)return '<div class="empty-st">'+I.doc+'<b>No contracts yet</b><p>Contracts appear here once a submission to this facility is accepted.</p></div>';
   return '<table class="btbl" style="width:100%"><thead><tr><th>Candidate</th><th>Ward</th><th>Start</th><th>End</th><th>Rate</th><th>Status</th></tr></thead><tbody>'
     +all.map(function(k){
-      var d=ddiff(k.endDate);var col=k.status==='Active'?(d!==null&&d<=14?'var(--danger)':d!==null&&d<=21?'var(--warn)':'var(--ok)'):'var(--t3)';
+      var d=ddiff(k.endDate);var col=kOn(k)?(d!==null&&d<=14?'var(--danger)':d!==null&&d<=21?'var(--warn)':'var(--ok)'):'var(--t3)';
       var rateClean=cleanRate(k.rate);
       return '<tr onclick="openCandPage('+k.cid+')" style="cursor:pointer">'
         +'<td><div class="cp">'+esc(k.cn)+'</div><div class="cs">'+esc(k.cc)+'</div></td>'
@@ -9322,7 +9335,7 @@ function renderFacWards(f,isAdminOps){
   var allCons=candidates.reduce(function(a,c){
     return a.concat(c.contracts.filter(function(k){return k.facilityId===f.id;}).map(function(k){return Object.assign({},k,{cn:c.name,cid:c.id});}));
   },[]);
-  var activeCons=allCons.filter(function(k){return k.status==='Active';});
+  var activeCons=allCons.filter(function(k){return kOn(k);});
   var resolved=resolveFacilityRequirements(f);
   var wardNames={};
   wards.forEach(function(w){wardNames[w.name]=true;});
@@ -9437,12 +9450,14 @@ function saveReqModal(){
     sb.from('compliance_requirements').update(payload).eq('id',RQ.id).then(function(r){
       if(r.error){showToast('Save failed: '+r.error.message,'err');console.error('[DB] req update',r.error);return;}
       showToast('Requirement updated');closeModal();reloadComplianceRequirements();
+      if(payload.required)rippleRequirementChanged({facilityId:facilityId,healthAuthority:level==='state'?null:f.healthAuthority,state:f.state,ward:ward},payload.item_key,payload.item_label);
     });
   } else {
     payload.delivery='individual';payload.confirmed=false;payload.created_by=CU.name;
     sb.from('compliance_requirements').insert([payload]).then(function(r){
       if(r.error){showToast('Save failed: '+r.error.message,'err');console.error('[DB] req insert',r.error);return;}
       showToast('Requirement added');closeModal();reloadComplianceRequirements();
+      if(payload.required)rippleRequirementChanged({facilityId:facilityId,healthAuthority:level==='state'?null:f.healthAuthority,state:f.state,ward:ward},payload.item_key,payload.item_label);
     });
   }
 }
@@ -9522,7 +9537,7 @@ function renderFacPage(){
   var d=facEditing?facEditData:f;
   var allSubs=candidates.reduce(function(a,c){return a.concat(c.submissions.filter(function(s){return s.facilityId===f.id;}));}, []);
   var allCons=candidates.reduce(function(a,c){return a.concat(c.contracts.filter(function(k){return k.facilityId===f.id;}));}, []);
-  var activeContracts=allCons.filter(function(k){return k.status==='Active';}).length;
+  var activeContracts=allCons.filter(function(k){return kOn(k);}).length;
   var convRate=allSubs.length>0?Math.round(allCons.length/allSubs.length*100):null;
   var healthColor=convRate===null?'var(--dc-grey)':convRate>=50?'var(--dc-green)':convRate>=25?'var(--dc-amber)':'var(--dc-red)';
   var fContacts=facilityContacts.filter(function(c){return c.facilityId===f.id;});
@@ -10313,12 +10328,21 @@ function saveRole(){
   if(!ER.id){ER.createdBy=CU.name;ER.createdAt=new Date().toISOString();}
   var mine=ER;
   var isNewJob=!(mine.id&&_dbRoleIds.has(mine.id));
+  var prevRole=isNewJob?null:JSON.parse(JSON.stringify(roles.find(function(r){return r.id===mine.id;})||null));
   modalBusy(true);
   syncRoleToDb(mine).then(function(){
     var idx=roles.findIndex(function(r){return r===mine||r.id===mine.id;});
     if(idx>=0)roles[idx]=mine;else roles.push(mine);
     modalBusy(false);closeModal();renderPage();updateBadges();
-    if(!isNewJob){showToast('Job saved');return;}
+    if(!isNewJob){
+      var closedNow=prevRole&&['Filled','Closed'].indexOf(mine.status)>=0&&['Filled','Closed'].indexOf(prevRole.status)<0;
+      if(closedNow){
+        rippleJobClosed(mine).then(function(n){showToast('Job '+mine.status.toLowerCase()+(n?', '+n+' open submission'+(n===1?'':'s')+' declined and consultants told':''));renderPage();});
+        return;
+      }
+      rippleJobEdited(prevRole,mine).then(function(r){showToast('Job saved'+(r.matches?', '+r.matches+' new match'+(r.matches===1?'':'es')+' flagged':''));});
+      return;
+    }
     rippleNewJob(mine).then(function(r){
       showToast('Job saved, '+r.matches+' candidate'+(r.matches===1?'':'s')+' matched'+(r.consultants?', '+r.consultants+' consultant'+(r.consultants===1?'':'s')+' flagged':''));
     });
@@ -10329,6 +10353,11 @@ function delRole(){
   var fac=facilities.find(function(f){return f.id===ER.facilityId;});
   var label=(ER.ward||'Role')+(fac?' at '+fac.name:'');
   var rid=ER.id;
+  var use=rid?amRoleInUse(rid):{subs:0,contracts:0};
+  if(use.subs||use.contracts){
+    showConfirm({title:'Cannot delete '+label,message:'It has '+use.subs+' submission'+(use.subs===1?'':'s')+(use.contracts?' and '+use.contracts+' contract'+(use.contracts===1?'':'s'):'')+' on it. Set the status to Closed instead, which keeps the history.',confirmLabel:'OK',danger:false},function(){});
+    return;
+  }
   showConfirm({title:'Delete '+label+'?',message:'This cannot be undone.',confirmLabel:'Delete'},function(){
     function drop(){roles=roles.filter(function(r){return r.id!==rid;});if(selectedRoleId===rid)selectedRoleId=null;showToast('Job deleted');closeModal();renderPage();updateBadges();}
     if(!rid||!_dbRoleIds.has(rid)){drop();return;}
@@ -10424,6 +10453,7 @@ function saveContract(){
     sb.from('activity').insert({candidate_id:cand.id,entity_type:'candidate',entity_id:cand.id,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:nowIso}).then(function(r3){if(r3.error)console.error('[DB] contract activity',r3.error);});
     showToast('Contract created');
     closeModal();renderPage();
+    rippleContractCreated(cand,newContract);
   });
 }
 
@@ -10746,6 +10776,7 @@ function mpSaveFlight(){
     if(!cand.travel.flights)cand.travel.flights=[];
     cand.travel.flights.push(newRec);
     showToast('Flight saved');
+    rippleTravelCheck(MPContractId);
     mpRenderBody();
   });
 }
@@ -10793,6 +10824,7 @@ function mpUpdateFlight(){
     }
     MPFlightEditId=null;
     showToast('Flight updated');
+    rippleTravelCheck(MPContractId);
     mpRenderBody();
   });
 }
@@ -10896,6 +10928,7 @@ function mpSaveAccom(){
     if(!cand.travel.accommodation)cand.travel.accommodation=[];
     cand.travel.accommodation.push(newRec);
     showToast('Accommodation saved');
+    rippleTravelCheck(MPContractId);
     mpRenderBody();
   });
 }
@@ -10947,6 +10980,7 @@ function mpUpdateAccom(){
     }
     MPAccomEditId=null;
     showToast('Accommodation updated');
+    rippleTravelCheck(MPContractId);
     mpRenderBody();
   });
 }
@@ -11682,7 +11716,7 @@ function downloadWeekendHandoverPdf(){
 // Next plan, contract-ending readiness build step 1, data field only, the
 // alert itself is a later step. Undecided is the default for every existing
 // contract too, set at the database column level, not just in this object.
-var NEXT_PLAN_OPTS=['Undecided','Extending','Exiting'];
+var NEXT_PLAN_OPTS=['Undecided','Extending','Redeploying','Exiting'];
 function mpSetNextPlan(v){
   var hit=findContractById(MPContractId),k=hit.contract;
   if(!k)return;
@@ -11694,7 +11728,9 @@ function mpSetNextPlan(v){
       k.nextPlan=old;mpRenderBody();
       showToast('Save error: '+r.error.message,'err');
       console.error('[DB] contract next_plan update',r.error);
+      return;
     }
+    if(old!==v)rippleNextPlan(hit.cand,k,v);
   });
 }
 function openManagePlacement(contractId){
@@ -11904,6 +11940,10 @@ function _renderChecklistModal(){
 }
 
 function saveChecklist(){
+  var before=facilityChecklists.filter(function(ci){return ci.facility_id===editCLFacId&&ci.required;}).map(function(ci){return ci.item_key;});
+  var added=editCLItems.filter(function(ci){return ci.required&&ci.item_key&&before.indexOf(ci.item_key)<0;});
+  var clFac=editCLFacId;
+  added.forEach(function(ci){rippleRequirementChanged({facilityId:clFac},ci.item_key,ci.item_label||ci.item_key);});
   facilityChecklists=facilityChecklists.filter(function(ci){return ci.facility_id!==editCLFacId;});
   editCLItems.forEach(function(ci,i){ci.sort_order=i;});
   facilityChecklists=facilityChecklists.concat(editCLItems);
@@ -11952,6 +11992,13 @@ function sfSaveState(){
 
 function sfNext(){
   sfSaveState();
+  if(sfStep===1){
+    var bc=candidates.find(function(x){return x.id===sfCandId;});
+    var br=sfRoleId?roles.find(function(r){return r.id===sfRoleId;}):null;
+    var bf=br?facilities.find(function(f){return f.id===br.facilityId;}):null;
+    var bl=amExpiredBlockers(bc,bf);
+    if(bl.length){showToast('Expired: '+bl.map(function(i){return i.label;}).join(', ')+'. Upload a current copy first.','err');return;}
+  }
   if(sfStep===3)sfBuildCheckSnap();
   sfStep++;sfRender();
   var inner=document.getElementById('sf-inner');if(inner)inner.scrollTop=0;
@@ -12004,7 +12051,7 @@ function sfBuildCheckSnap(){
   items.forEach(function(ci){
     var key=ci.item_key||ci.item_label||'';
     var matched=compItems[key];
-    var verified=matched&&matched.status==='Verified';
+    var verified=matched&&matched.status==='Verified'&&!compIsExpired(matched);
     var hasDoc=!!(matched&&matched.docUrl);
     sfCheckSnap[key]={status:(verified&&hasDoc)?'ok':matched?'warn':'miss',label:ci.item_label||key,required:!!ci.required};
   });
@@ -12043,7 +12090,7 @@ function sfBuildEmailBody(c,role,fac){
     lines.push('');
   }
   var compItems=(c.compliance&&c.compliance.items)||{};
-  var verifiedKeys=Object.keys(compItems).filter(function(k){return compItems[k].status==='Verified';});
+  var verifiedKeys=Object.keys(compItems).filter(function(k){return compItems[k].status==='Verified'&&!compIsExpired(compItems[k]);});
   if(verifiedKeys.length){
     lines.push(sep,'COMPLIANCE DOCUMENTS');
     verifiedKeys.forEach(function(k){var it=compItems[k];lines.push('  • '+k.replace(/_/g,' ')+(it.docUrl?', '+it.docUrl:'  ✓'));});
@@ -12598,7 +12645,7 @@ function sfRender(){
     }).join('')
     +'</div>';
   var bodyHtml;
-  if(sfStep===1)bodyHtml=sfStep1Html(c,role,fac);
+  if(sfStep===1)bodyHtml=amBlockersHtml(amExpiredBlockers(c,fac))+sfStep1Html(c,role,fac);
   else if(sfStep===2)bodyHtml=sfStep2Html(c,fac);
   else if(sfStep===3)bodyHtml=sfStep3Html(c,role,fac);
   else if(sfStep===4)bodyHtml=sfStep4Html(c,role,fac);
@@ -12622,6 +12669,8 @@ async function sfConfirm(){
   var role=sfRoleId?roles.find(function(r){return r.id===sfRoleId;}):null;
   var fac=role?facilities.find(function(f){return f.id===role.facilityId;}):null;
   if(!c){showToast('Candidate not found','err');return;}
+  var blk=amExpiredBlockers(c,fac);
+  if(blk.length){showToast('Not submitted. Expired: '+blk.map(function(i){return i.label;}).join(', '),'err');return;}
   var today=new Date().toISOString().slice(0,10);
   var followUp=sfAddBizDays(new Date(),5);
   sfBuildCheckSnap();
@@ -12776,7 +12825,7 @@ function notifRow(userId,type,title,body,extra){
 // consultant once, note it on every matched candidate and on the facility.
 async function rippleNewJob(role){
   var label=roleLabel(role);
-  var matches=candidates.filter(rippleEligible).map(function(c){return{c:c,mo:rippleIsMatch(c,role)};})
+  var matches=candidates.filter(function(c){return amEligibleFor(c,role);}).map(function(c){return{c:c,mo:rippleIsMatch(c,role)};})
     .filter(function(x){return x.mo;}).sort(function(a,b){return b.mo.score-a.mo.score;});
   var ts=new Date().toISOString();
   var acts=matches.slice(0,200).map(function(x){
@@ -12822,6 +12871,460 @@ function rippleAssigned(c,byName){
   return sb.from('notifications').insert(notifRow(c.consultantId,'assigned','New candidate assigned: '+c.name,
     'Added by '+byName+'. '+(c.nurseType||'')+(c.state?', '+c.state:''),{candidate_id:c.id}))
     .then(function(r){if(r.error)console.error('[Ripple] assign note',r.error);});
+}
+
+// ── ACTION MAP RIPPLES (11 Dec 2026) ──────────────
+// The follow-on work from the action map: what else happens when a
+// candidate, compliance item, submission, job or contract changes. Each
+// ripple only runs after the main change is confirmed saved, logs what it
+// did on the record, and flags the people who need to act. A person is not
+// flagged about their own change; they get a toast instead.
+function amNotify(userId,type,title,body,extra){
+  if(userId==null||(CU&&userId===CU.id))return Promise.resolve({});
+  return sb.from('notifications').insert(notifRow(userId,type,title,body,extra)).then(function(r){
+    if(r&&r.error)console.error('[Ripple] notify '+type,r.error);return r;
+  });
+}
+function amAdmins(){return users.filter(function(u){return u.role==='admin';});}
+function amNotifyAdmins(type,title,body,extra){
+  return Promise.all(amAdmins().map(function(u){return amNotify(u.id,type,title,body,extra);}));
+}
+function amLog(c,msg){
+  if(!c)return Promise.resolve({});
+  var ts=new Date().toISOString();
+  (c.activity||(c.activity=[])).push({type:'System',content:msg,author:CU.name,ts:ts,_synced:true});
+  return sb.from('activity').insert({candidate_id:c.id,entity_type:'candidate',entity_id:c.id,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:ts})
+    .then(function(r){if(r&&r.error)console.error('[Ripple] log',r.error);return r;});
+}
+function amLogFacility(facId,msg){
+  if(facId==null)return Promise.resolve({});
+  return sb.from('activity').insert({entity_type:'facility',entity_id:facId,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:new Date().toISOString()})
+    .then(function(r){if(r&&r.error)console.error('[Ripple] facility log',r.error);return r;});
+}
+// Close every pending chase for a candidate (or one submission) in one write.
+function amCloseChases(cid,note,subId){
+  var pending=followups.filter(function(f){return f.candidateId===cid&&f.status==='Pending'&&(subId==null||f.submissionId===subId);});
+  if(!pending.length)return Promise.resolve(0);
+  var now=new Date().toISOString();
+  pending.forEach(function(f){f.status='Completed';f.completedAt=now;f.completedBy=CU.name;f.notes=note||'';});
+  return sb.from('submission_followups').update({status:'Completed',completed_at:now,completed_by:CU.name,notes:note||''})
+    .in('id',pending.map(function(f){return f.id;})).then(function(r){
+      if(r&&r.error)console.error('[Ripple] close chases',r.error);return pending.length;
+    });
+}
+// Move a candidate to a phase, saved first, put back if the save fails.
+function amSetPhase(c,phase,why){
+  if(!c||c.phase===phase)return Promise.resolve(false);
+  var prev=c.phase;c.phase=phase;
+  return sb.from('candidates').update({phase:phase}).eq('id',c.id).then(function(r){
+    if(r&&r.error){c.phase=prev;console.error('[Ripple] phase',r.error);return false;}
+    amLog(c,'Phase moved from '+prev+' to '+phase+(why?', '+why:''));
+    return true;
+  });
+}
+var AM_LIVE_SUB=['Promoting','Submitted','Accepted'];
+var AM_LIVE_K=['Draft','Sent','Signed','Active','Expiring'];
+function amLiveSubs(c,exceptId){return (c.submissions||[]).filter(function(s){return AM_LIVE_SUB.indexOf(s.status)>=0&&s.id!==exceptId;});}
+function amLiveContracts(c){return (c.contracts||[]).filter(function(k){return AM_LIVE_K.indexOf(k.status)>=0;});}
+function amSubLabel(s){return (s.facility||'facility')+(s.ward?', '+s.ward:'');}
+
+// Row 2. Owning consultant changed: the new consultant is flagged with what
+// they now hold (open chases and the next action follow the candidate), and
+// the old consultant is told it has moved.
+function rippleConsultantChanged(c,oldId,newId){
+  var chases=followups.filter(function(f){return f.candidateId===c.id&&f.status==='Pending';}).length;
+  var live=amLiveSubs(c);
+  var bits=[];
+  if(chases)bits.push(chases+' open chase'+(chases===1?'':'s'));
+  if(live.length)bits.push(live.length+' live submission'+(live.length===1?'':'s'));
+  if(c.nextAction)bits.push('next action: '+c.nextAction+(c.nextActionDue?' (due '+fmt(c.nextActionDue)+')':''));
+  var newU=uById(newId);
+  return Promise.all([
+    amNotify(newId,'assigned','Candidate moved to you: '+c.name,'Reassigned by '+CU.name+'. '+(bits.length?'Now yours: '+bits.join(', ')+'.':'Nothing open on them right now.'),{candidate_id:c.id}),
+    amNotify(oldId,'reassigned',c.name+' moved to '+(newU?newU.name:'another consultant'),'Reassigned by '+CU.name+'. Their chases and next action go with them.',{candidate_id:c.id})
+  ]);
+}
+// Row 3. Set to Do Not Contact: chases closed, next action cleared, and any
+// live submissions flagged to withdraw (not withdrawn automatically, that is
+// a call to the facility).
+function rippleDoNotContact(c){
+  var live=amLiveSubs(c);
+  var hadNA=!!c.nextAction;
+  var jobs=[amCloseChases(c.id,'Closed, candidate set to Do Not Contact')];
+  if(hadNA){
+    c.nextAction='';c.nextActionDue='';
+    jobs.push(sb.from('candidates').update({next_action:null,next_action_due:null}).eq('id',c.id).then(function(r){if(r&&r.error)console.error('[Ripple] DNC next action',r.error);}));
+  }
+  return Promise.all(jobs).then(function(res){
+    var closed=res[0]||0;
+    var parts=[];
+    if(closed)parts.push(closed+' chase'+(closed===1?'':'s')+' closed');
+    if(hadNA)parts.push('next action cleared');
+    if(live.length)parts.push(live.length+' live submission'+(live.length===1?'':'s')+' to withdraw: '+live.map(amSubLabel).join('; '));
+    amLog(c,'Set to Do Not Contact'+(parts.length?'. '+parts.join(', ')+'.':'.'));
+    if(live.length){
+      amNotify(c.consultantId,'dnc_withdraw',c.name+' is now Do Not Contact','Withdraw '+live.length+' live submission'+(live.length===1?'':'s')+': '+live.map(amSubLabel).join('; '),{candidate_id:c.id});
+      showToast('Do Not Contact set. '+live.length+' live submission'+(live.length===1?'':'s')+' to withdraw.','warn');
+    }
+    if(typeof renderPage==='function'&&CU)renderPage();
+    updateBadges();
+  });
+}
+// Row 6. Expired documents block a new submission to a facility that needs
+// them: the facility's own checklist where it has one, otherwise the
+// standard required items.
+function amExpiredBlockers(c,fac){
+  var items=(c&&c.compliance&&c.compliance.items)||{};
+  var keys=[];
+  if(fac){keys=facilityChecklists.filter(function(ci){return ci.facility_id===fac.id&&ci.required!==false&&ci.item_key;}).map(function(ci){return ci.item_key;});}
+  if(!keys.length)keys=getCmpItems(c).filter(function(i){return i.req;}).map(function(i){return i.key;});
+  return getCmpItems(c).filter(function(i){return keys.indexOf(i.key)>=0&&compIsExpired(items[i.key]);});
+}
+function amBlockersHtml(list){
+  if(!list.length)return '';
+  return '<div class="sf-block" style="background:var(--danger-l);color:var(--danger);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:12px;line-height:1.5">'
+    +'<b>Cannot submit yet.</b> Expired: '+list.map(function(i){return esc(i.label);}).join(', ')+'. Upload a current copy on their Compliance tab first.</div>';
+}
+// Row 7. Marking an item Verified rechecks the candidate. If it takes them
+// to fully compliant, they are matched against open jobs and their
+// consultant is told. Expiry alerts stay until a new expiry date is in, on
+// purpose, since a Verified document can still be about to lapse.
+function rippleCompVerified(c,prevScore){
+  if(!c)return Promise.resolve();
+  var now=cmpScore(c);
+  if(now<100||prevScore>=100||!rippleEligible(c))return Promise.resolve();
+  var hits=openJobs().map(function(r){return{r:r,mo:rippleIsMatch(c,r)};}).filter(function(x){return x.mo;});
+  amLog(c,'Now fully compliant'+(hits.length?', matches '+hits.length+' open job'+(hits.length===1?'':'s'):''));
+  if(hits.length){
+    showToast(c.name+' is fully compliant and matches '+hits.length+' open job'+(hits.length===1?'':'s'));
+    return amNotify(c.consultantId,'candidate_ready',c.name+' is fully compliant',
+      'Matches '+hits.length+' open job'+(hits.length===1?'':'s')+': '+hits.slice(0,3).map(function(x){return roleLabel(x.r);}).join('; '),
+      {candidate_id:c.id,role_id:hits[0].r.id});
+  }
+  return Promise.resolve();
+}
+// Row 8. A document attached to an item that is not already Verified and in
+// date goes to Pending review, and admins are flagged to check it.
+function rippleCompDocUploaded(c,key){
+  var it=c&&c.compliance&&c.compliance.items[key];if(!it||!it.id)return Promise.resolve();
+  if(it.status==='Verified'&&!compIsExpired(it))return Promise.resolve();
+  var prev=it.status;it.status='Pending review';it.checked=false;
+  var label=compLabel(key,it.itemLabel);
+  return sb.from('compliance_items').update({status:'Pending review',checked:false,last_edited_by:CU.name,last_edited_at:new Date().toISOString()}).eq('id',it.id).then(function(r){
+    if(r&&r.error){it.status=prev;console.error('[Ripple] pending review',r.error);return;}
+    amLog(c,label+' uploaded, set to Pending review');
+    amNotifyAdmins('comp_review','Check '+label+' for '+c.name,'New document uploaded by '+CU.name+'. Verify it on their Compliance tab.',{candidate_id:c.id});
+    if(curPage==='candidateprofile')renderCandPage();
+  });
+}
+// Row 9. A requirement added or changed: everyone with a live submission or
+// contract at the facilities it covers is checked, and their consultant is
+// flagged with what is missing.
+function amFacilitiesFor(scope){
+  if(scope.facilityId!=null)return facilities.filter(function(f){return f.id===scope.facilityId;});
+  if(scope.healthAuthority)return facilities.filter(function(f){return f.healthAuthority===scope.healthAuthority&&(!scope.state||f.state===scope.state);});
+  if(scope.state)return facilities.filter(function(f){return f.state===scope.state;});
+  return [];
+}
+function rippleRequirementChanged(scope,itemKey,itemLabel){
+  var facIds=amFacilitiesFor(scope).map(function(f){return f.id;});
+  if(!facIds.length||!itemKey)return Promise.resolve(0);
+  var wardOk=function(w){return !scope.ward||String(w||'').toLowerCase()===String(scope.ward).toLowerCase();};
+  var hit=[];
+  candidates.forEach(function(c){
+    var there=amLiveSubs(c).some(function(s){return facIds.indexOf(s.facilityId)>=0&&wardOk(s.ward);})
+      ||amLiveContracts(c).some(function(k){return facIds.indexOf(k.facilityId)>=0&&wardOk(k.ward);});
+    if(!there)return;
+    var it=c.compliance&&c.compliance.items&&c.compliance.items[itemKey];
+    if(!compItemDone(it))hit.push(c);
+  });
+  var byCons={};
+  hit.forEach(function(c){amLog(c,'New requirement '+itemLabel+' for a facility they are placed or submitted at, not yet met');(byCons[c.consultantId]=byCons[c.consultantId]||[]).push(c);});
+  Object.keys(byCons).forEach(function(k){
+    var list=byCons[k];
+    amNotify(Number(k),'requirement_gap',list.length+' of your candidates need '+itemLabel,
+      'Requirement changed by '+CU.name+'. Missing for: '+list.map(function(c){return c.name;}).join(', '),{candidate_ids:list.map(function(c){return c.id;})});
+  });
+  if(hit.length)showToast(hit.length+' candidate'+(hit.length===1?'':'s')+' at this facility now need '+itemLabel+'. Consultants flagged.','warn');
+  return Promise.resolve(hit.length);
+}
+// Rows 11 and 12. After a submission's status is saved.
+function amSetRoleStatus(role,status,why){
+  if(!role||role.status===status)return Promise.resolve(false);
+  var prev=role.status;role.status=status;
+  return sb.from('roles').update({status:status,last_edited_by:CU.name,last_edited_at:new Date().toISOString()}).eq('id',role.id).then(function(r){
+    if(r&&r.error){role.status=prev;console.error('[Ripple] job status',r.error);return false;}
+    amLogFacility(role.facilityId,'Job '+roleLabel(role)+' set to '+status+(why?', '+why:''));
+    return true;
+  });
+}
+function rippleSubStatus(c,sub,prevStatus,newStatus){
+  if(!c||!sub||prevStatus===newStatus)return Promise.resolve();
+  if(newStatus==='Accepted'){
+    var role=sub.roleId?roles.find(function(r){return r.id===sub.roleId;}):null;
+    var jobs=[];
+    if(role&&role.status==='Open')jobs.push(amSetRoleStatus(role,'Likely','candidate accepted'));
+    var others=amLiveSubs(c,sub.id).filter(function(s){return s.status!=='Accepted';});
+    if(others.length){
+      amLog(c,'Accepted at '+amSubLabel(sub)+'. '+others.length+' other open submission'+(others.length===1?'':'s')+' to withdraw: '+others.map(amSubLabel).join('; '));
+      jobs.push(amNotify(c.consultantId,'withdraw_others',c.name+' accepted at '+(sub.facility||'a facility'),'Withdraw their other submission'+(others.length===1?'':'s')+': '+others.map(amSubLabel).join('; '),{candidate_id:c.id}));
+      showToast(others.length+' other submission'+(others.length===1?'':'s')+' for '+c.name+' to withdraw','warn');
+    }
+    return Promise.all(jobs);
+  }
+  if((newStatus==='Declined'||newStatus==='Withdrawn')&&AM_LIVE_SUB.indexOf(prevStatus)>=0){
+    if(amLiveSubs(c).length||amLiveContracts(c).length)return Promise.resolve();
+    if(['Submission','Offer'].indexOf(c.phase)<0)return Promise.resolve();
+    return amSetPhase(c,'Redeployment','no live submissions left').then(function(ok){
+      if(!ok)return;
+      var hits=openJobs().map(function(r){return{r:r,mo:rippleIsMatch(c,r)};}).filter(function(x){return x.mo;});
+      showToast(c.name+' back to Redeployment'+(hits.length?', matches '+hits.length+' open job'+(hits.length===1?'':'s'):''));
+      if(curPage==='candidateprofile'||curPage==='submissions')renderPage();
+      return amNotify(c.consultantId,'available_again',c.name+' is available again',
+        'Last live submission '+newStatus.toLowerCase()+'. '+(hits.length?'Matches '+hits.length+' open job'+(hits.length===1?'':'s')+': '+hits.slice(0,3).map(function(x){return roleLabel(x.r);}).join('; '):'No open job matches right now.'),
+        {candidate_id:c.id});
+    });
+  }
+  return Promise.resolve();
+}
+// Row 14. A job edited: rerun matching and flag only the new matches.
+function rippleJobEdited(prev,role){
+  if(!prev||!role||['Open','Likely'].indexOf(role.status)<0)return Promise.resolve({matches:0});
+  var changed=prev.nurseType!==role.nurseType||prev.facilityId!==role.facilityId||prev.startDate!==role.startDate||prev.endDate!==role.endDate||prev.ward!==role.ward;
+  var reopened=['Open','Likely'].indexOf(prev.status)<0;
+  if(!changed&&!reopened)return Promise.resolve({matches:0});
+  var fresh=candidates.filter(function(c){return amEligibleFor(c,role);}).filter(function(c){return rippleIsMatch(c,role)&&(reopened||!rippleIsMatch(c,prev));});
+  if(!fresh.length)return Promise.resolve({matches:0});
+  var label=roleLabel(role);
+  var byCons={};
+  fresh.forEach(function(c){amLog(c,'Now matches edited job: '+label);if(c.consultantId!=null)(byCons[c.consultantId]=byCons[c.consultantId]||[]).push(c);});
+  return Promise.all(Object.keys(byCons).map(function(k){
+    var list=byCons[k];
+    return amNotify(Number(k),'job_match',list.length+' of your candidate'+(list.length===1?'':'s')+' now match an edited job',label+': '+list.map(function(c){return c.name;}).join(', '),{role_id:role.id,candidate_ids:list.map(function(c){return c.id;})});
+  })).then(function(){return{matches:fresh.length};});
+}
+// Row 15. Job set to Filled or Closed: open submissions on it are declined
+// with the reason, their chases closed, and their consultants told.
+function rippleJobClosed(role){
+  var hits=[];
+  candidates.forEach(function(c){(c.submissions||[]).forEach(function(s){if(s.roleId===role.id&&(s.status==='Promoting'||s.status==='Submitted'))hits.push({c:c,s:s});});});
+  if(!hits.length)return Promise.resolve(0);
+  var reason='Job '+role.status.toLowerCase();
+  var now=new Date().toISOString();
+  return sb.from('submissions').update({status:'Declined',status_changed_at:now}).in('id',hits.map(function(h){return h.s.id;})).then(function(r){
+    if(r&&r.error){console.error('[Ripple] job closed subs',r.error);showToast('Job saved, but its open submissions could not be declined','err');return 0;}
+    var byCons={};
+    hits.forEach(function(h){
+      h.s.status='Declined';h.s.statusChangedAt=now;
+      amCloseChases(h.c.id,reason,h.s.id);
+      amLog(h.c,'Submission to '+amSubLabel(h.s)+' declined: '+reason);
+      if(h.c.consultantId!=null)(byCons[h.c.consultantId]=byCons[h.c.consultantId]||[]).push(h.c);
+      rippleSubStatus(h.c,h.s,'Submitted','Declined');
+    });
+    Object.keys(byCons).forEach(function(k){
+      var list=byCons[k];
+      amNotify(Number(k),'job_closed',roleLabel(role)+' is '+role.status.toLowerCase(),'Submission'+(list.length===1?'':'s')+' declined for: '+list.map(function(c){return c.name;}).join(', '),{role_id:role.id,candidate_ids:list.map(function(c){return c.id;})});
+    });
+    return hits.length;
+  });
+}
+// Row 16. A job with submissions or a contract on it cannot be deleted.
+function amRoleInUse(roleId){
+  var subs=0,ks=0;
+  candidates.forEach(function(c){
+    var mine=(c.submissions||[]).filter(function(s){return s.roleId===roleId;});
+    subs+=mine.length;
+    ks+=(c.contracts||[]).filter(function(k){return k.roleId===roleId||mine.some(function(s){return s.id===k.submissionId;});}).length;
+  });
+  return{subs:subs,contracts:ks};
+}
+// Matching for jobs: anyone free, plus someone whose running contract is
+// marked Expiring and ends before the job starts (row 21).
+function amEligibleFor(c,role){
+  if(rippleEligible(c))return true;
+  if(c.doNotContact||!role||!role.startDate)return false;
+  var on=(c.contracts||[]).filter(kOn);
+  if(!on.length||!on.some(function(k){return k.status==='Expiring';}))return false;
+  return on.every(function(k){return k.endDate&&k.endDate<role.startDate;});
+}
+function amContractUpdate(k,fields,onlyIfStatus){
+  var q=sb.from('contracts').update(Object.assign({last_edited_by:CU.name,last_edited_at:new Date().toISOString()},fields)).eq('id',k.id);
+  if(onlyIfStatus)q=q.eq('status',onlyIfStatus);
+  return q.select('id').then(function(r){
+    if(r&&r.error){console.error('[Ripple] contract update',r.error);return false;}
+    return !!(r&&r.data&&r.data.length);
+  });
+}
+// The candidate's free again: Redeployment, rechecked against open jobs.
+function amBackToAvailable(c,why){
+  if(amLiveContracts(c).filter(function(k){return k.status!=='Draft';}).length)return Promise.resolve(false);
+  return amSetPhase(c,'Redeployment',why).then(function(ok){
+    if(!ok)return false;
+    var hits=openJobs().map(function(r){return{r:r,mo:rippleIsMatch(c,r)};}).filter(function(x){return x.mo;});
+    amNotify(c.consultantId,'available_again',c.name+' is available again',why+'. '+(hits.length?'Matches '+hits.length+' open job'+(hits.length===1?'':'s')+': '+hits.slice(0,3).map(function(x){return roleLabel(x.r);}).join('; '):'No open job matches right now.'),{candidate_id:c.id});
+    return true;
+  });
+}
+// Row 17. Contract created: the job is Filled once every position has a
+// contract, Manage Placement opens, and admins are flagged for paperwork.
+function rippleContractCreated(c,k){
+  var role=k.roleId?roles.find(function(r){return r.id===k.roleId;}):null;
+  var jobs=[amNotifyAdmins('paperwork','Start paperwork: '+c.name,'Contract created at '+(k.facility||'facility')+(k.ward?', '+k.ward:'')+', '+fmt(k.startDate)+' to '+fmt(k.endDate)+'.',{candidate_id:c.id})];
+  if(role&&['Filled','Closed'].indexOf(role.status)<0){
+    var taken=0;candidates.forEach(function(x){taken+=(x.contracts||[]).filter(function(y){return y.roleId===role.id&&y.status!=='Cancelled';}).length;});
+    if(taken>=(role.positionsAvailable||1)){
+      jobs.push(amSetRoleStatus(role,'Filled','contract created for '+c.name).then(function(ok){if(ok)return rippleJobClosed(role);}));
+    }
+  }
+  setTimeout(function(){if(typeof openManagePlacement==='function')openManagePlacement(k.id);},250);
+  return Promise.all(jobs);
+}
+// Rows 18, 20, 23, 24 when someone changes the status by hand.
+function rippleContractStatus(c,k,prev,status){
+  if(status==='Signed'){
+    if(['Offer','Contract'].indexOf(c.phase)>=0)amSetPhase(c,'Travel & Onboarding','contract signed');
+    return amNotifyAdmins('book_travel','Book travel: '+c.name,'Contract signed at '+(k.facility||'facility')+', starts '+fmt(k.startDate)+'.',{candidate_id:c.id});
+  }
+  if(status==='Active'){
+    if(['Offer','Contract','Travel & Onboarding'].indexOf(c.phase)>=0)return amSetPhase(c,'On Assignment','contract active');
+    return Promise.resolve();
+  }
+  if(status==='Completed')return amAfterContractEnd(c,k);
+  if(status==='Cancelled'){
+    var role=k.roleId?roles.find(function(r){return r.id===k.roleId;}):null;
+    var linked=(c.travel?c.travel.flights.concat(c.travel.accommodation,c.travel.carHire):[]).filter(function(t){return t.contractId===k.id&&t.status==='Booked';});
+    var jobs=[];
+    if(BUSY_PHASES.concat(['Offer']).indexOf(c.phase)>=0)jobs.push(amBackToAvailable(c,'Contract at '+(k.facility||'facility')+' cancelled'));
+    if(role&&role.status==='Filled')jobs.push(amSetRoleStatus(role,'Open','contract for '+c.name+' cancelled'));
+    if(linked.length)jobs.push(amNotifyAdmins('cancel_travel','Cancel travel: '+c.name,'Contract cancelled at '+(k.facility||'facility')+'. '+linked.length+' booking'+(linked.length===1?'':'s')+' to cancel.',{candidate_id:c.id}));
+    return Promise.all(jobs);
+  }
+  return Promise.resolve();
+}
+// Row 19. Flights and accommodation for a contract both booked (or not
+// needed): tick them on the contract, move the candidate on.
+function rippleTravelCheck(contractId){
+  var hit=findContractById(contractId),k=hit.contract,c=hit.cand;
+  if(!k||!c||!c.travel)return Promise.resolve();
+  var fl=c.travel.flights.filter(function(f){return f.contractId===k.id;});
+  var ac=c.travel.accommodation.filter(function(a){return a.contractId===k.id;});
+  if(!travelLegReady(fl)||!travelLegReady(ac))return Promise.resolve();
+  var jobs=[];
+  if(!k.flightConfirmed||!k.accomConfirmed){
+    var pf=k.flightConfirmed,pa=k.accomConfirmed;k.flightConfirmed=true;k.accomConfirmed=true;
+    jobs.push(amContractUpdate(k,{flight_confirmed:true,accom_confirmed:true}).then(function(ok){
+      if(!ok){k.flightConfirmed=pf;k.accomConfirmed=pa;return;}
+      amLog(c,'Flights and accommodation confirmed for '+(k.facility||'contract'));
+      showToast('Flights and accommodation ticked on the contract');
+    }));
+  }
+  if(['Offer','Contract'].indexOf(c.phase)>=0)jobs.push(amSetPhase(c,'Travel & Onboarding','travel booked'));
+  return Promise.all(jobs).then(function(){if(typeof mpRenderBody==='function'&&document.getElementById('mo')&&document.getElementById('mo').style.display==='flex'){try{mpRenderBody();}catch(e){}}});
+}
+// Row 22. Next plan chosen in Manage Placement.
+function rippleNextPlan(c,k,plan){
+  if(!c||!k)return Promise.resolve();
+  if(plan==='Redeploying'){
+    return amSetPhase(c,'Redeployment','next plan Redeploy, back in job matching').then(function(){showToast(c.name+' is back in job matching');});
+  }
+  if(plan==='Exiting'){
+    var due=k.endDate||'';
+    c.nextAction='Exit follow-up: '+(k.facility||'placement');c.nextActionDue=due;
+    sb.from('candidates').update({next_action:c.nextAction,next_action_due:due||null}).eq('id',c.id).then(function(r){if(r&&r.error)console.error('[Ripple] exit next action',r.error);});
+    return amSetPhase(c,'Extension/Exit','next plan Exit').then(function(){showToast('Exit follow-up set for '+(due?fmt(due):'the end date'));});
+  }
+  if(plan==='Extending'){
+    var exists=(c.contracts||[]).some(function(x){return x.id!==k.id&&x.facilityId===k.facilityId&&x.status!=='Cancelled'&&x.startDate&&k.endDate&&x.startDate>k.endDate;});
+    if(exists){showToast('An extension contract is already there');return Promise.resolve();}
+    if(!k.startDate||!k.endDate){showToast('Set the contract dates first to draft an extension','warn');return Promise.resolve();}
+    var len=Math.round((new Date(k.endDate)-new Date(k.startDate))/86400000);
+    var st=new Date(k.endDate);st.setDate(st.getDate()+1);
+    var en=new Date(st);en.setDate(en.getDate()+len);
+    var iso=function(d){return d.toISOString().slice(0,10);};
+    var nowIso=new Date().toISOString();
+    var payload={candidate_id:c.id,facility_id:k.facilityId||null,facility:k.facility||'',role_id:k.roleId||null,
+      ward:k.ward||'',status:'Draft',start_date:iso(st),end_date:iso(en),rate_type:k.rateType||'Casual',rate:k.rate?String(k.rate):null,hours:k.hours?String(k.hours):null,
+      health_region:k.healthRegion||null,loading_pct:k.loadingPct||0,per_diem:k.perDiem||0,notes:'Draft extension of the contract ending '+fmt(k.endDate),
+      last_edited_by:CU.name,last_edited_at:nowIso,created_by:CU.name,created_at:nowIso};
+    return sb.from('contracts').insert(payload).select().single().then(function(r){
+      if(r.error){showToast('Could not draft the extension: '+r.error.message,'err');return;}
+      c.contracts.push({id:r.data.id,facilityId:payload.facility_id,facility:payload.facility,roleId:payload.role_id,ward:payload.ward,status:'Draft',
+        startDate:payload.start_date,endDate:payload.end_date,rateType:payload.rate_type,rate:payload.rate||'',hours:payload.hours||'',alertDays:14,
+        healthRegion:k.healthRegion||'',loadingPct:k.loadingPct||0,perDiem:k.perDiem||0,oncallRate:'',notes:payload.notes,
+        flightConfirmed:false,accomConfirmed:false,shiftConfirmed:false,nextPlan:'Undecided',lastEditedBy:CU.name,lastEditedAt:nowIso});
+      amLog(c,'Draft extension contract created, '+fmt(payload.start_date)+' to '+fmt(payload.end_date));
+      showToast('Draft extension contract created, '+fmt(payload.start_date)+' to '+fmt(payload.end_date));
+      if(curPage==='candidateprofile')renderCandPage();
+    });
+  }
+  return Promise.resolve();
+}
+// Row 23 after a contract finishes.
+function amAfterContractEnd(c,k){
+  if(amLiveContracts(c).some(function(x){return x.id!==k.id&&x.status!=='Draft';}))return Promise.resolve();
+  if(k.nextPlan==='Exiting')return amSetPhase(c,'Extension/Exit','contract at '+(k.facility||'facility')+' finished');
+  if(k.nextPlan==='Extending'&&amLiveContracts(c).some(function(x){return x.id!==k.id;}))return Promise.resolve();
+  return amBackToAvailable(c,'Contract at '+(k.facility||'facility')+' finished');
+}
+// Rows 20, 21 and 23 by date. Runs a few seconds after sign in. Each move is
+// written only if the contract is still in the status it was read in, so two
+// people signing in at once cannot log the same move twice.
+var amSweepRan=false;
+// What the sweep would change today, without writing anything.
+function amSweepPreview(){
+  var today=new Date().toISOString().slice(0,10),out={active:[],expiring:[],completed:[]};
+  vc().forEach(function(c){(c.contracts||[]).forEach(function(k){
+    if(!k.startDate||!k.endDate)return;var d=ddiff(k.endDate);
+    if(k.status==='Signed'&&k.startDate<=today&&k.endDate>=today)out.active.push(c.name);
+    else if(k.status==='Active'&&d!==null&&d>=0&&d<=(k.alertDays||14))out.expiring.push(c.name);
+    else if(kOn(k)&&k.endDate<today)out.completed.push(c.name);
+  });});
+  return out;
+}
+function amContractSweep(){
+  if(amSweepRan||!CU||!sb||window.CC_NO_SWEEP)return Promise.resolve({});
+  amSweepRan=true;
+  var today=new Date().toISOString().slice(0,10);
+  var done={active:0,expiring:0,completed:0};
+  var jobs=[];
+  vc().forEach(function(c){
+    (c.contracts||[]).forEach(function(k){
+      if(!k.startDate||!k.endDate)return;
+      var d=ddiff(k.endDate);
+      if(k.status==='Signed'&&k.startDate<=today&&k.endDate>=today){
+        jobs.push(amContractUpdate(k,{status:'Active'},'Signed').then(function(ok){
+          if(!ok)return;k.status='Active';done.active++;
+          amLog(c,'Contract at '+(k.facility||'facility')+' started, now Active');
+          if(['Offer','Contract','Travel & Onboarding'].indexOf(c.phase)>=0)return amSetPhase(c,'On Assignment','contract started');
+        }));
+      } else if(k.status==='Active'&&d!==null&&d>=0&&d<=(k.alertDays||14)){
+        jobs.push(amContractUpdate(k,{status:'Expiring'},'Active').then(function(ok){
+          if(!ok)return;k.status='Expiring';done.expiring++;
+          amLog(c,'Contract at '+(k.facility||'facility')+' set to Expiring, ends '+fmt(k.endDate));
+        }));
+      } else if(kOn(k)&&k.endDate<today){
+        var from=k.status;
+        jobs.push(amContractUpdate(k,{status:'Completed'},from).then(function(ok){
+          if(!ok)return;k.status='Completed';done.completed++;
+          amLog(c,'Contract at '+(k.facility||'facility')+' finished, now Completed');
+          return amAfterContractEnd(c,k);
+        }));
+      }
+    });
+  });
+  return Promise.all(jobs).then(function(){
+    var n=done.active+done.expiring+done.completed;
+    if(n){
+      var bits=[];if(done.active)bits.push(done.active+' started');if(done.expiring)bits.push(done.expiring+' now Expiring');if(done.completed)bits.push(done.completed+' finished');
+      showToast('Contracts updated by date: '+bits.join(', '));
+      renderPage();updateBadges();
+    }
+    return done;
+  });
+}
+function rippleAfterCandEdit(prev,next){
+  if(!prev||!next)return;
+  if(!prev.doNotContact&&next.doNotContact)rippleDoNotContact(next);
 }
 
 // ── My notifications (flags for the logged-in user) ──
@@ -13785,7 +14288,7 @@ function saveCand(){
     syncCandidateToDb(mine)
       .then(function(){
         modalBusy(false);closeModal();renderPage();updateBadges();
-        if(!isNewCand){showToast(mine.name+" saved");return;}
+        if(!isNewCand){showToast(mine.name+" saved");rippleAfterCandEdit(prev,mine);return;}
         Promise.all([rippleNewCandidate(mine),rippleAssigned(mine,CU.name)]).then(function(r){
           var n=r[0].matches;
           showToast(mine.name+' saved'+(addedChecklist?', checklist ready':'')+(n?', matches '+n+' open job'+(n===1?'':'s'):''));
@@ -13805,16 +14308,36 @@ function saveCand(){
     proceedSaveCand();
   }
 }
+// Row 4. A candidate with a live contract (Draft, Signed, Active or
+// Expiring) cannot be deleted. Otherwise their open submissions are
+// withdrawn and noted on each facility before the delete goes through.
 function delCand(){
-  showConfirm({title:'Delete '+EC.name+'?',message:'This cannot be undone.',confirmLabel:'Delete'},function(){
-    var id=EC.id,name=EC.name;
+  var live=amLiveContracts(EC);
+  if(live.length){
+    showConfirm({title:'Cannot delete '+EC.name,message:EC.name+' has a live contract at '+live.map(function(k){return k.facility||'a facility';}).join(', ')+'. Cancel or complete the contract first.',confirmLabel:'OK',danger:false},function(){});
+    return;
+  }
+  var openSubs=amLiveSubs(EC);
+  showConfirm({title:'Delete '+EC.name+'?',message:'This cannot be undone.'+(openSubs.length?' Their '+openSubs.length+' open submission'+(openSubs.length===1?'':'s')+' will be withdrawn and noted on the facilit'+(openSubs.length===1?'y':'ies')+'.':''),confirmLabel:'Delete'},function(){
+    var id=EC.id,name=EC.name,cand=EC;
     modalBusy(true,'Deleting...');
-    sb.from('candidates').delete().eq('id',id).select('id').then(function(r){
+    var prep=openSubs.length
+      ?Promise.all([
+          sb.from('submissions').update({status:'Withdrawn',status_changed_at:new Date().toISOString()}).in('id',openSubs.map(function(s){return s.id;})),
+          amCloseChases(id,'Closed, candidate deleted')
+        ].concat(openSubs.map(function(s){return amLogFacility(s.facilityId,'Submission withdrawn: '+name+' ('+(s.ward||'ward')+') was deleted by '+CU.name+'.');})))
+      :Promise.resolve([]);
+    prep.then(function(res){
+      if(res[0]&&res[0].error){modalBusy(false);failToast('Withdrawing their submissions',res[0].error);return;}
+      openSubs.forEach(function(s){s.status='Withdrawn';});
+      return sb.from('candidates').delete().eq('id',id).select('id');
+    }).then(function(r){
+      if(!r)return;
       modalBusy(false);
       if(r.error){failToast('Delete',r.error);return;}
       if(!r.data||!r.data.length){failToast('Delete',{message:'the database did not remove the record'});return;}
       candidates=candidates.filter(function(c){return c.id!==id;});
-      showToast(name+" deleted");closeModal();renderPage();updateBadges();
+      showToast(name+" deleted"+(openSubs.length?', '+openSubs.length+' submission'+(openSubs.length===1?'':'s')+' withdrawn':''));closeModal();renderPage();updateBadges();
       EC=null;ECid=null;
     });
   });

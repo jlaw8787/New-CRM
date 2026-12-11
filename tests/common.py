@@ -6,6 +6,8 @@ def launch(p):
         proxy={'server':os.environ.get('HTTPS_PROXY','http://127.0.0.1:34321'),'bypass':'127.0.0.1,localhost'},
         args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':1400,'height':900})
+    # Tests read live data. Never let the date sweep write to it.
+    pg.add_init_script("window.CC_NO_SWEEP=true;")
     logs=[]
     pg.on('console',lambda m: logs.append(m.type+': '+m.text))
     pg.on('pageerror',lambda e: logs.append('PAGEERROR: '+str(e)))

@@ -7360,14 +7360,14 @@ function renderCpActivity(c){
 }
 
 // ── GENERAL FILES COMPONENT (candidate + facility) ────────────────────────────
-var FILE_CATS=['CV','Contract','Rates/Competitor','Reference','Photo','Fact Sheet','Other'];
+var FILE_CATS=['CV','Contract','Itinerary','Placement Requirements','Roster','Orientation','Rates/Competitor','Reference','Photo','Fact Sheet','Other'];
 var filesUI={};
 function filesUIState(key){if(!filesUI[key])filesUI[key]={filter:'All',sortCol:'date',sortDir:'desc',pending:[],showSuperseded:false,editingId:null,dragOver:false};return filesUI[key];}
 function filesEntity(type,id){return type==='candidate'?candidates.find(function(x){return x.id===id;}):facilities.find(function(x){return x.id===id;});}
 function filesRerenderPage(type){if(type==='candidate')renderCandPage();else renderFacPage();}
 function filesBucketPrefix(type){return type==='candidate'?'candidates':'facilities';}
 function filesDbCol(type){return type==='candidate'?'candidate_id':'facility_id';}
-function fileCatClass(cat){return {CV:'b-bl',Contract:'b-pu','Rates/Competitor':'b-am',Reference:'b-tl',Photo:'b-gn','Fact Sheet':'b-or',Other:'b-gr'}[cat]||'b-gr';}
+function fileCatClass(cat){return {CV:'b-bl',Contract:'b-pu',Itinerary:'b-or','Placement Requirements':'b-am',Roster:'b-tl',Orientation:'b-gn','Rates/Competitor':'b-am',Reference:'b-tl',Photo:'b-gn','Fact Sheet':'b-or',Other:'b-gr'}[cat]||'b-gr';}
 function guessFileCategory(name){
   var n=(name||'').toLowerCase();
   if(/\.(jpe?g|png|gif|heic|webp)$/.test(n))return 'Photo';
@@ -11033,8 +11033,97 @@ function mpRenderBody(){
     +mpAccomSectionHtml(acs)
     +mpCarSectionHtml(cars)
     +mpExpensesSectionHtml(exps)
+    +mpFilesSectionHtml(cand,k)
     +'</div>';
   document.getElementById('m-foot').innerHTML='<span></span><div style="display:flex;gap:7px"><button class="btn btn-g btn-sm" onclick="closeModal()">Close</button></div>';
+}
+
+// ── PLACEMENT FILES (Manage Placement) ─────────────
+// Any number of files tied to one placement: itinerary, placement-specific
+// requirements, roster, orientation pack. Stored in documents with both
+// candidate_id and contract_id, so they also show on the candidate's Files.
+var MP_FILE_CATS=['Itinerary','Placement Requirements','Roster','Orientation','Other'];
+var MPFileCat='Itinerary',MPFileBusy=false;
+function mpPlacementDocs(cand,k){
+  return (cand.documents||[]).filter(function(d){return d.contractId===k.id;})
+    .sort(function(a,b){return (a.uploadedAt||'')<(b.uploadedAt||'')?1:-1;});
+}
+function mpFilesSectionHtml(cand,k){
+  var docs=mpPlacementDocs(cand,k);
+  var h='<div style="margin-bottom:16px" id="mp-files">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
+    +'<div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--t2)">Placement files'+(docs.length?' ('+docs.length+')':'')+'</div>'
+    +'</div>'
+    +'<div style="background:var(--bg);border-radius:12px;padding:12px 14px">'
+    +'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:'+(docs.length?'10px':'4px')+'">'
+    +'<select id="mp-file-cat" style="font-size:11px;padding:5px 8px;border:1px solid var(--border);border-radius:6px" onchange="MPFileCat=this.value">'
+    +MP_FILE_CATS.map(function(c){return '<option'+(c===MPFileCat?' selected':'')+'>'+c+'</option>';}).join('')
+    +'</select>'
+    +'<label class="btn btn-p btn-xs" style="cursor:pointer'+(MPFileBusy?';opacity:.6;pointer-events:none':'')+'">'+(MPFileBusy?'Uploading...':'+ Attach files')
+    +'<input type="file" id="mp-file-input" multiple style="display:none" onchange="mpUploadPlacementFiles(this)"></label>'
+    +'<span style="font-size:10px;color:var(--t3)">Itinerary, site requirements, roster, orientation pack</span>'
+    +'</div>';
+  if(!docs.length)h+='<div style="color:var(--t3);font-size:12px;padding:4px 0">No files attached to this placement yet.</div>';
+  else docs.forEach(function(d){
+    var when=d.uploadedAt?fmt(String(d.uploadedAt).slice(0,10)):'';
+    h+='<div class="mp-file-row" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border)">'
+      +'<span class="badge '+fileCatClass(d.category)+'" style="flex-shrink:0">'+esc(d.category||'Other')+'</span>'
+      +'<a href="'+esc(d.fileUrl)+'" target="_blank" rel="noopener" style="flex:1;min-width:0;font-size:12px;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(d.fileName)+'</a>'
+      +'<span style="font-size:10px;color:var(--t3);flex-shrink:0">'+esc(d.uploadedBy||'')+(when?', '+when:'')+'</span>'
+      +'<button class="btn btn-g btn-xs" onclick="mpDeletePlacementFile('+d.id+')">Remove</button>'
+      +'</div>';
+  });
+  h+='</div></div>';
+  return h;
+}
+async function mpUploadPlacementFiles(inputEl){
+  var files=Array.from((inputEl&&inputEl.files)||[]);
+  if(inputEl)inputEl.value='';
+  if(!files.length||MPFileBusy)return;
+  var hit=findContractById(MPContractId),k=hit.contract,cand=hit.cand;
+  if(!k||!cand){showToast('Placement not found','err');return;}
+  var cat=MPFileCat||'Other';
+  MPFileBusy=true;mpRenderBody();
+  var ok=0,failed=0;
+  for(var i=0;i<files.length;i++){
+    var file=files[i];
+    try{
+      var up=await uploadGeneralFile('candidate',cand.id,file);
+      var row={candidate_id:cand.id,contract_id:k.id,file_name:file.name,file_path:up.path,file_url:up.url,
+        file_size:file.size,file_type:file.type||'',category:cat,uploaded_by:CU.name,is_current:true};
+      var ins=await sb.from('documents').insert(row).select('*').single();
+      if(ins.error){await sb.storage.from('documents').remove([up.path]);throw ins.error;}
+      var doc=mapDocRow(ins.data);
+      // A live refresh may have swapped the candidate record mid-upload, so add to whichever copy is current
+      var live=findContractById(MPContractId).cand||cand;
+      [cand,live].forEach(function(x){if(!x.documents)x.documents=[];if(!x.documents.some(function(y){return y.id===doc.id;}))x.documents.unshift(doc);});
+      cand=live;
+      logFileActivity('candidate',cand.id,'Placement file added: '+file.name+' ('+cat+') for '+(k.facility||'placement'));
+      ok++;
+    }catch(e){failed++;console.error('[DB] placement file',e);showToast('Upload failed: '+file.name+(e&&e.message?' ('+e.message+')':''),'err');}
+  }
+  MPFileBusy=false;
+  if(document.getElementById('mp-files'))mpRenderBody();
+  if(ok)showToast(ok===1?'File attached':ok+' files attached');
+}
+function mpDeletePlacementFile(docId){
+  var hit=findContractById(MPContractId),cand=hit.cand,k=hit.contract;if(!cand)return;
+  var d=(cand.documents||[]).find(function(x){return x.id===docId;});if(!d)return;
+  showConfirm({title:'Remove "'+d.fileName+'"?',message:'The file is deleted from this placement and the candidate\'s files.',confirmLabel:'Remove'},function(){
+    (async function(){
+      try{
+        var r=await sb.from('documents').delete().eq('id',docId).select('id');
+        if(r.error)throw r.error;
+        if(!r.data||!r.data.length)throw new Error('File was not removed');
+        if(d.filePath)sb.storage.from('documents').remove([d.filePath]).then(function(x){if(x.error)console.error('[DB] placement file storage',x.error);});
+        var live=findContractById(MPContractId).cand;
+        [cand,live].forEach(function(x){if(x)x.documents=(x.documents||[]).filter(function(y){return y.id!==docId;});});
+        logFileActivity('candidate',cand.id,'Placement file removed: '+d.fileName+(k&&k.facility?' ('+k.facility+')':''));
+        showToast('File removed');
+        if(document.getElementById('mp-files'))mpRenderBody();
+      }catch(e){failToast('Removing file',e);}
+    })();
+  });
 }
 
 function openChecklistModal(facilityId){
@@ -12193,6 +12282,11 @@ function rippleRender(){
     return;
   }
   renderPage();updateBadges();
+  // Keep an open Manage Placement window in step with live changes
+  var mo=document.getElementById('mo');
+  if(mo&&mo.style.display==='flex'&&document.getElementById('mp-files')&&typeof MPContractId!=='undefined'&&MPContractId&&!MPFileBusy
+    &&!(a&&a.closest&&a.closest('#mo')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))
+    &&findContractById(MPContractId).contract)mpRenderBody();
 }
 
 // ── REALTIME JOB NOTIFICATIONS ─────────────────────────────────────────────────
@@ -12474,7 +12568,7 @@ function mapDocRow(d){
     fileSize:d.file_size,fileType:d.file_type||'',uploadedBy:d.uploaded_by,
     uploadedAt:d.uploaded_at,category:d.category||'Other',
     description:d.description||'',isCurrent:d.is_current!==false,
-    complianceItemId:d.compliance_item_id||null};
+    complianceItemId:d.compliance_item_id||null,contractId:d.contract_id||null};
 }
 // ── SAVE ONLY WHAT CHANGED ─────────────────────────
 // Each builder turns a local record into its DB row (without candidate_id).

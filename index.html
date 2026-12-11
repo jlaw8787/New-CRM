@@ -105,6 +105,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .tb-l .sub{font-size:11px;color:var(--t3);margin-top:1px}
 .tb-r{display:flex;align-items:center;gap:8px}
 .tb-recent{margin-left:auto}
+.tb-l{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:12px}
+.tb-l h1{grid-column:1;grid-row:1}.tb-l .sub{grid-column:1;grid-row:2}
+.tb-urgent{grid-column:2;grid-row:1 / span 2;border:0;background:#FDECEC;color:#B42318;font-size:12px;font-weight:600;border-radius:20px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.tb-urgent:hover{background:#FAD4D4}
 .tb-search{display:flex;align-items:center;gap:9px;color:var(--t3);background:var(--surface);border:none;box-shadow:var(--dc-shadow-field);border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer;transition:box-shadow .12s ease,color .12s ease;position:absolute;left:50%;transform:translateX(-50%);width:420px;max-width:44vw;flex-shrink:0}
 .tb-search:hover{box-shadow:0 0 0 1px var(--border-s);color:var(--t2)}
 .tb-search svg{width:16px;height:16px;stroke:currentColor;fill:none;flex-shrink:0}
@@ -1067,6 +1071,52 @@ textarea.fnote-inp{resize:vertical;min-height:76px;line-height:1.5}
 
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)!important}.g2,.g3{grid-template-columns:1fr}.f2,.f3,.f4{grid-template-columns:1fr}.rate-grid{grid-template-columns:repeat(2,1fr)}#panel{width:100%}}
 
+
+/* Slim tiles: icon left, number and label right */
+.dcv2-tiles{gap:12px;margin-bottom:16px}
+.dcv2-tile{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 16px}
+.dcv2-tile-ico{grid-row:1 / span 3;margin-bottom:0}
+.dcv2-tile-num{grid-column:2;grid-row:1;font-size:22px}
+.dcv2-tile-label{grid-column:2;grid-row:2;margin:2px 0 0;font-size:11.5px}
+.dcv2-tile-sub{grid-column:2;grid-row:3;margin-top:1px}
+.dcv2-tile:not(.dcv2-static):hover{box-shadow:0 0 0 1.5px var(--dc-purple),0 4px 16px rgba(0,0,0,.08)}
+.dcv2-tile.dcv2-static{cursor:default}
+.dcv2-tile.dcv2-static:hover{box-shadow:var(--dc-shadow-card)}
+.flt{display:inline-flex;align-items:center;gap:6px}
+.flt-lbl{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.na-add{opacity:0;transition:opacity .12s}
+tr:hover .na-add,.na-add:focus{opacity:1}
+@media (hover:none){.na-add{opacity:1}}
+
+/* Job Board compact rows */
+.role-card.jb-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px}
+.jb-score{flex-shrink:0;width:32px;display:flex;justify-content:center}
+.jb-noscore{font-size:11px;color:var(--t3)}
+.jb-main{flex:1;min-width:0}
+.jb-l1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.jb-fac{font-size:13px;font-weight:600;color:var(--t1);cursor:pointer}
+.jb-fac:hover{color:var(--accent);text-decoration:underline}
+.jb-st{font-size:11px;color:var(--t3);font-weight:600}
+.jb-l2{font-size:11.5px;color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb-l2 b{color:var(--t1);font-weight:600}
+.jb-acts{display:flex;gap:6px;flex-shrink:0}
+.jb-split .role-card.jb-row{flex-wrap:wrap}
+.jb-split .jb-acts{width:100%;justify-content:flex-end}
+
+/* Candidate profile slim strip */
+.glance-strip{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;background:var(--surface);border-radius:14px;box-shadow:var(--shadow-card);margin-bottom:16px;overflow:hidden}
+.gs-cell{display:flex;align-items:center;gap:12px;padding:12px 16px;min-width:0}
+.gs-cell+.gs-cell{border-left:1px solid var(--border)}
+.gs-click{cursor:pointer}.gs-click:hover{background:var(--brand-pale)}
+.gs-cell>div{flex:1;min-width:0}
+.gs-ring{width:40px;height:40px;border-radius:50%;flex:0 0 40px!important;position:relative}
+.gs-ring span{position:absolute;inset:5px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:600;color:var(--t1)}
+.gs-lbl{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.gs-val{font-size:13px;font-weight:500;color:var(--t1);margin-top:2px}
+.gs-dim{color:var(--t3);font-weight:400}
+.gs-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-note{font-size:11px;color:var(--warn);margin-top:1px}
+@media (max-width:900px){.glance-strip{grid-template-columns:1fr}.gs-cell+.gs-cell{border-left:0;border-top:1px solid var(--border)}}
 /* Help & walkthroughs */
 .hp-wrap{max-width:880px;margin:0 auto}
 .hp-hero{background:linear-gradient(135deg,#211A44,#5B4AD6);border-radius:16px;padding:28px 28px 20px;color:#fff;margin-bottom:22px}
@@ -1195,7 +1245,7 @@ textarea.fnote-inp{resize:vertical;min-height:76px;line-height:1.5}
 </nav>
 <main id="main">
   <div id="abar" class="abar" style="display:none"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg><span id="abar-txt"></span><button class="dis" onclick="this.parentElement.style.display='none'">&#215;</button></div>
-  <div class="topbar"><div class="tb-l"><h1 id="tb-h">Dashboard</h1><div class="sub" id="tb-s"></div></div>
+  <div class="topbar"><div class="tb-l"><h1 id="tb-h">Dashboard</h1><div class="sub" id="tb-s"></div><button class="tb-urgent" id="tb-urgent" style="display:none" onclick="nav('alerts')" title="Open Alerts"></button></div>
     <div class="tb-search" onclick="openSearch('')" title="Search (press /)"><svg viewBox="0 0 24 24"><path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg><span>Search...</span><span class="tb-search-kbd">/</span></div>
     <div class="tb-recent" id="tb-recent" style="position:relative"></div>
     <div class="tb-r" id="tb-r"></div></div>
@@ -2431,9 +2481,9 @@ function updateBadges(){
   if(nbMsg){var unreadMsg=cands.reduce(function(a,c){return a+msgUnreadCount(c);},0);nbMsg.textContent=unreadMsg;nbMsg.style.display=unreadMsg?"":"none";}
   if(reds){
     var topRed=autos.filter(function(a){return a.level==="red";}).reduce(function(best,a){return(best===null||(a.sortVal||0)<(best.sortVal||0))?a:best;},null);
-    document.getElementById("abar-txt").innerHTML="<strong>"+reds+" urgent alert"+(reds>1?"s":"")+"</strong>, "+topRed.title;
-    document.getElementById("abar").style.display="flex";
-  }else document.getElementById("abar").style.display="none";
+    var tu=document.getElementById("tb-urgent");if(tu){tu.textContent=reds+" urgent";tu.title=topRed.title+" (open Alerts)";tu.style.display="";}
+    document.getElementById("abar").style.display="none";
+  }else{var tu2=document.getElementById("tb-urgent");if(tu2)tu2.style.display="none";document.getElementById("abar").style.display="none";}
 }
 function renderPage(){({home:renderHome,dashboard:renderMgmtDash,candidates:renderCandidates,candidateprofile:renderCandPage,hotlist:renderHotlist,alerts:renderAlerts,submissions:renderSubmissions,travel:renderTravel,contracts:renderContracts,facilities:renderFacilities,facilityprofile:renderFacPage,jobboard:renderJobBoard,team:renderTeam,rateref:renderRateRef,stateguide:renderStateGuide,help:renderHelp,settings:renderSettings,messages:renderMessagesHub}[curPage]||renderHome)();}
 
@@ -2734,7 +2784,7 @@ function renderMorningBrief(cands){
 function dcv2Tile(opts){
   var attnClass=opts.attn?' dcv2-attn-'+(opts.attnColor||'amber'):'';
   var activeClass=opts.active?' dcv2-active':'';
-  return '<div class="dcv2-tile dcv2-hue-'+opts.hue+attnClass+activeClass+'" onclick="'+(opts.onclick||'')+'">'
+  return '<div class="dcv2-tile dcv2-hue-'+opts.hue+attnClass+activeClass+(opts.onclick?'':' dcv2-static')+'"'+(opts.onclick?' onclick="'+opts.onclick+'" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()"':'')+'>'
     +'<div class="dcv2-tile-ico">'+ico(opts.icon,16)+'</div>'
     +'<div class="dcv2-tile-label">'+esc(opts.label)+'</div>'
     +'<div class="dcv2-tile-num">'+opts.val+'</div>'
@@ -3193,7 +3243,7 @@ function renderCandidates(){
       +'<div class="pbar" style="width:80px">'+PHASES.map(function(_,j){return'<div class="pseg" style="background:'+(j<=pIdx?PC[c.phase]:"var(--border)")+'"></div>';}).join("")+'</div>'
       +'</div></td>'
       +'<td><div class="prog"><div class="prog-t" style="width:44px"><div class="prog-f" style="width:'+sc+'%;background:'+scColor(sc)+'"></div></div><span class="prog-lbl" style="color:'+scColor(sc)+';font-size:11px;font-weight:700">'+sc+'%</span></div></td>'
-      +'<td style="font-size:11px;font-weight:600;color:'+ci.color+'">'+ci.label+'</td>'
+      +(ci.label==='Never'?'<td style="font-size:11px;color:var(--t3)" title="No check-in logged yet">Not yet</td>':'<td style="font-size:11px;font-weight:600;color:'+ci.color+'">'+ci.label+'</td>')
       +'<td style="font-size:11px;color:var(--t3)">'+(c.availableFrom?fmt(c.availableFrom):"-")+'</td>'
       +'<td onclick="event.stopPropagation()" style="min-width:160px">'
       +(listNAEditId===c.id
@@ -3207,7 +3257,7 @@ function renderCandidates(){
             +'<div style="font-size:11px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px">'+esc(c.nextAction)+'</div>'
             +(c.nextActionDue?'<div style="font-size:10px;color:'+(dateDiffStr(c.nextActionDue)>0?'var(--danger)':dateDiffStr(c.nextActionDue)===0?'var(--warn)':'var(--t3)')+'">'+fmt(c.nextActionDue)+'</div>':'')
             +'</div>'
-          :'<button class="btn-ghost" style="font-size:10px" onclick="listToggleNA('+c.id+',event)">+ Add</button>'))
+          :'<button class="btn-ghost na-add" style="font-size:10px" onclick="listToggleNA('+c.id+',event)" title="Set a next action">+ Add</button>'))
       +'</td>'
       +(CU.role!=="consultant"
         ?'<td><div style="display:flex;align-items:center;gap:8px">'
@@ -3396,7 +3446,10 @@ function alertRowHtml(a){
       :'<button class="ai-act" style="background:var(--ok-l);color:var(--ok)" onclick="event.stopPropagation();alertMarkFU('+a.cid+','+a.si+',\''+aid+'\')">Mark Done</button>'
         +'<button class="ai-act" style="background:#e8f0ff;color:var(--accent);margin-left:4px" onclick="event.stopPropagation();openCandAtSubs('+a.cid+')">Open Sub</button>';
   } else if(a.type==='comp'||a.type==='ahpra'||a.type==='contract_comp'){
-    actions='<button class="ai-act" style="background:var(--ok-l);color:var(--ok)" onclick="event.stopPropagation();alertMarkVerified('+a.cid+',\''+a.key+'\',\''+aid+'\')">Mark Verified</button>';
+    var expired=(a.sortVal!=null&&a.sortVal<0)||/EXPIRED/.test(a.title||'');
+    actions='<button class="ai-act" style="background:#FDEBDD;color:#C2560F" onclick="event.stopPropagation();openCandPage('+a.cid+',\'messages\')">Chase</button>'
+      +'<button class="ai-act" style="background:#e8f0ff;color:var(--accent);margin-left:4px" onclick="event.stopPropagation();openCandAtComp('+a.cid+',\''+a.key+'\')">Upload new</button>'
+      +(expired?'':'<button class="ai-act" style="background:var(--ok-l);color:var(--ok);margin-left:4px" onclick="event.stopPropagation();alertMarkVerified('+a.cid+',\''+a.key+'\',\''+aid+'\')">Mark Verified</button>');
   } else if(a.type==='message'){
     actions='<button class="ai-act" style="background:#e8f0ff;color:var(--accent)" onclick="event.stopPropagation();openCandPage('+a.cid+',\'messages\')">Open Thread</button>';
   } else if(a.type==='readiness'){
@@ -3696,24 +3749,24 @@ function renderSubmissions(){
   var acceptedRate=withOutcome.length>0?Math.round(acceptedCount/withOutcome.length*100):null;
   var overdueCount=all.map(prepSub).filter(function(p){return p.fuOverdue;}).length;
   var heroHtml='<div class="dcv2-tiles">'
-    +dcv2Tile({icon:I.doc,label:'Total submissions',val:all.length,hue:'blue'})
-    +dcv2Tile({icon:I.clock,label:'Awaiting outcome',val:awaitingCount,hue:'amber'})
-    +dcv2Tile({icon:I.chk,label:'Accepted rate',val:acceptedRate!==null?acceptedRate+'%':'N/A',hue:'green'})
-    +dcv2Tile({icon:I.warn,label:'Overdue follow-ups',val:overdueCount,hue:'red',attn:overdueCount>0,attnColor:'red'})
+    +dcv2Tile({icon:I.doc,label:'Promoting',val:all.filter(function(x){return x.status==='Promoting';}).length,hue:'blue',onclick:"subView='list';setSubFilt('st','Promoting')",active:subView==='list'&&subFiltStatus==='Promoting'})
+    +dcv2Tile({icon:I.clock,label:'Submitted, awaiting outcome',val:all.filter(function(x){return x.status==='Submitted';}).length,hue:'amber',onclick:"subView='list';setSubFilt('st','Submitted')",active:subView==='list'&&subFiltStatus==='Submitted'})
+    +dcv2Tile({icon:I.chk,label:'Accepted',val:acceptedCount,sub:acceptedRate!==null?acceptedRate+'% of decided':'',hue:'green',onclick:"subView='list';setSubFilt('st','Accepted')",active:subView==='list'&&subFiltStatus==='Accepted'})
+    +dcv2Tile({icon:I.warn,label:'Overdue follow-ups',val:overdueCount,hue:'red',attn:overdueCount>0,attnColor:'red',onclick:"nav('alerts')"})
     +'</div>';
 
   var filterSel='font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:6px';
   var filterBar='<div style="display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap">'
     +(subView==='list'
-      ?'<select onchange="setSubFilt(\'st\',this.value)" style="'+filterSel+'">'
-        +statuses.map(function(s){return'<option'+(subFiltStatus===s?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select>'
+      ?'<label class="flt"><span class="flt-lbl">Status</span><select onchange="setSubFilt(\'st\',this.value)" style="'+filterSel+'">'
+        +statuses.map(function(s){return'<option value="'+esc(s)+'"'+(subFiltStatus===s?' selected':'')+'>'+esc(s==='All'?'All statuses':s)+'</option>';}).join('')+'</select></label>'
       :'')
-    +'<select onchange="setSubFilt(\'co\',this.value)" style="'+filterSel+'">'
-    +'<option value="All"'+(subFiltConsId==="All"?" selected":"")+'>All Consultants</option>'
+    +'<label class="flt"><span class="flt-lbl">Consultant</span><select onchange="setSubFilt(\'co\',this.value)" style="'+filterSel+'">'
+    +'<option value="All"'+(subFiltConsId==="All"?" selected":"")+'>All consultants</option>'
     +consIds.filter(function(x){return x!=="All";}).map(function(id){var u=uById(Number(id));return'<option value="'+id+'"'+(String(subFiltConsId)===String(id)?" selected":"")+'>'+esc(u?u.name:"ID "+id)+'</option>';}).join('')
-    +'</select>'
-    +'<select onchange="setSubFilt(\'fa\',this.value)" style="'+filterSel+'">'
-    +facNames.map(function(f){return'<option'+(subFiltFacility===f?' selected':'')+'>'+esc(f)+'</option>';}).join('')+'</select>'
+    +'</select></label>'
+    +'<label class="flt"><span class="flt-lbl">Facility</span><select onchange="setSubFilt(\'fa\',this.value)" style="'+filterSel+'">'
+    +facNames.map(function(f){return'<option value="'+esc(f)+'"'+(subFiltFacility===f?' selected':'')+'>'+esc(f==='All'?'All facilities':f)+'</option>';}).join('')+'</select></label>'
     +((subView==='list'&&subFiltStatus!=="All")||subFiltConsId!=="All"||subFiltFacility!=="All"
       ?'<button class="btn btn-g btn-sm" onclick="setSubFilt(\'st\',\'All\');setSubFilt(\'co\',\'All\');setSubFilt(\'fa\',\'All\')">Clear</button>':"")
     +'</div>';
@@ -4116,8 +4169,8 @@ function renderFacilities(){
 
   var filterBar='<div style="display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap">'
     +'<input id="fac-search" value="'+esc(facQ)+'" placeholder="Search facility, region or ward..." oninput="facQ=this.value;renderFacilities()" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'
-    +'<select onchange="facState=this.value;renderFacilities()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'+states.map(function(s){return '<option'+(facState===s?" selected":"")+'>'+s+'</option>';}).join("")+'</select>'
-    +'<select onchange="facType=this.value;renderFacilities()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'+types.map(function(t){return '<option'+(facType===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select>'
+    +'<label class="flt"><span class="flt-lbl">State</span><select onchange="facState=this.value;renderFacilities()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'+states.map(function(s){return '<option value="'+s+'"'+(facState===s?" selected":"")+'>'+(s==='All'?'All states':s)+'</option>';}).join("")+'</select></label>'
+    +'<label class="flt"><span class="flt-lbl">Type</span><select onchange="facType=this.value;renderFacilities()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'+types.map(function(t){return '<option value="'+t+'"'+(facType===t?" selected":"")+'>'+(t==='All'?'All types':t)+'</option>';}).join("")+'</select></label>'
     +'<select onchange="facSort=this.value;renderFacilities()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'
       +'<option value="name"'+(facSort==="name"?" selected":"")+'>Sort: Name A-Z</option>'
       +'<option value="state"'+(facSort==="state"?" selected":"")+'>Sort: State</option>'
@@ -4288,8 +4341,8 @@ var HELP=[
   sum:'Overview shows matched jobs and recent activity. Profile and Work preferences hold their details. Compliance, Pipeline (submissions and contracts), Travel, Files, CV and Messages each have a tab.',
   steps:[{t:'Open a candidate.',go:'hwOpenCand()'},{t:'Call, Email, Promote location and Submit sit at the top, ready to go.',sel:'text:Call@#page'},{t:'Tabs run across the middle. Each one is a different part of their file.',sel:'.cp-tabbar'},{t:'Matched jobs on Overview each have their own Submit button.',sel:'text:Submit@#page'}]},
  {id:'nextaction',cat:'Candidates',title:'Set a next action',kw:'next action reminder todo follow up task',
-  sum:'On the Candidates list press + Add on the row, or on their profile press + Add next action. Type what needs to happen and Save. Mark it done when it\'s done and it logs to their activity.',
-  steps:[{t:'Open Candidates.',go:"VCon=null;nav('candidates')"},{t:'The + Add button on each row sets their next action.',sel:'text:+ Add@#page'}]},
+  sum:'On the Candidates list hover over the row and press + Add, or on their profile press + Add in the Next action box. Type what needs to happen and Save. Mark it done when it\'s done and it logs to their activity.',
+  steps:[{t:'Open Candidates.',go:"VCon=null;nav('candidates')"},{t:'Hover over a row and a + Add button appears in the Next action column.',sel:'text:+ Add@#page'}]},
  {id:'checkin',cat:'Candidates',title:'Log a check-in',kw:'check in checkin call contact overdue touch base',
   sum:'Anyone not contacted in 14 days shows as overdue. On the Dashboard press Log check-in, or on Alerts open the check-in row, type a note and Save. It updates their last check-in date.',
   steps:[{t:'Open the Dashboard.',go:"nav('home');mbExpandBrief()"},{t:'Log check-in takes you to everyone overdue.',sel:'text:Log check-in'}]},
@@ -4308,11 +4361,11 @@ var HELP=[
   sum:'Admin and ops: Job Board, then + Add role (or + Add role on a facility page). Pick facility, ward, nurse type, dates and positions, then Save role. Matching candidates are found and their consultants flagged straight away.',
   steps:[{t:'Open the Job Board.',go:"nav('jobboard')",sel:".sbi[onclick*=\"nav('jobboard')\"]"},{t:'Press + Add role. Only admin and ops see this button.',sel:'text:+ Add role'},{t:'Fill in the job and Save role. The toast tells you how many candidates matched.'}]},
  {id:'matches',cat:'Jobs and submissions',title:'See who matches a job',kw:'match matching score candidates for job',
-  sum:'On the Job Board each job shows how many candidates match and how many are strong. Click the job to see the list, best first. The score is out of 100.',
-  steps:[{t:'Open the Job Board.',go:"nav('jobboard')"},{t:'The number in the circle is the top match score, then the count of matches and strong matches. Click a job to open it.',sel:'.page'}]},
+  sum:'Each job on the Job Board shows its top match score (out of 100), how many candidates match and how many are strong. Press See matches for the full list, best first, or Submit to put your top match straight forward.',
+  steps:[{t:'Open the Job Board.',go:"nav('jobboard')"},{t:'The circle is the top match score. See matches opens the list. Submit puts your top match forward.',sel:'.jb-row'}]},
  {id:'submit',cat:'Jobs and submissions',title:'Submit a candidate to a job',kw:'submit submission put forward send cv',
   sum:'From a candidate profile press Submit (or Submit next to a matched job). Pick the job, set start and end dates, tick the documents to send, then confirm. Their stage moves to Submission and 24h and 48h chases are set up.',
-  steps:[{t:'Open a candidate.',go:'hwOpenCand()'},{t:'Press Submit, or Submit beside one of their matched jobs.',sel:'text:+ Submit@#page'},{t:'Pick the job, dates and documents, then confirm. You can open the submission straight after.'}]},
+  steps:[{t:'Open a candidate.',go:'hwOpenCand()'},{t:'Press Submit, or Submit beside one of their matched jobs.',sel:'text:+ Submit@#page|text:Submit@#page'},{t:'Pick the job, dates and documents, then confirm. You can open the submission straight after.'}]},
  {id:'substatus',cat:'Jobs and submissions',title:'Move a submission along',kw:'status accepted declined withdrawn promoting submitted pipeline kanban',
   sum:'On Submissions, change the status dropdown on the row. Use Pipeline view to see them as columns. Setting Accepted moves the candidate to Offer and opens the contract form.',
   steps:[{t:'Open Submissions.',go:"nav('submissions')",sel:".sbi[onclick*=\"nav('submissions')\"]"},{t:'Change the status on any row. Accepted opens the contract form.',sel:'#page select'},{t:'List and Pipeline switch the view.',sel:'#tb-r'}]},
@@ -4360,7 +4413,7 @@ var HELP=[
   sum:'In a Messages thread you can add an internal note. Only the team sees it, never the candidate.',steps:[]},
 
  {id:'alerts',cat:'Alerts',title:'Work through Alerts',kw:'alerts flagged critical urgent red done',
-  sum:'Flagged for you comes first: jobs matching your candidates and anything assigned to you. Press View to act, Done to clear it. Below that, alerts are grouped by how urgent they are.',
+  sum:'Flagged for you comes first: jobs matching your candidates and anything assigned to you. Press View to act, Done to clear it. Below that, alerts are grouped by how urgent they are. On compliance alerts, Chase opens their messages and Upload new opens the item. The red badge at the top of every page shows how many are urgent.',
   steps:[{t:'Open Alerts.',go:"nav('alerts')",sel:".sbi[onclick*=\"nav('alerts')\"]"},{t:'View takes you to it. Done clears it for you.',sel:'text:View@#page|#page'}]},
 
  {id:'addfac',cat:'Facilities',title:'Add a facility and its wards',kw:'facility hospital ward add new',
@@ -5496,12 +5549,12 @@ function renderMgmtDash(){
     +'<div class="card-hd" style="padding-bottom:12px">'
     +'<div class="card-title">Recent Activity</div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
-    +'<select onchange="dashActType=this.value;renderMgmtDash()" style="padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px">'
-    +actTypes.map(function(t){return'<option'+(dashActType===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select>'
-    +'<select onchange="dashActCons=this.value;renderMgmtDash()" style="padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px">'
-    +'<option value="All"'+(dashActCons==="All"?' selected':'')+'>All Consultants</option>'
+    +'<label class="flt"><span class="flt-lbl">Activity</span><select onchange="dashActType=this.value;renderMgmtDash()" style="padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px">'
+    +actTypes.map(function(t){return'<option'+(dashActType===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'
+    +'<label class="flt"><span class="flt-lbl">Consultant</span><select onchange="dashActCons=this.value;renderMgmtDash()" style="padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px">'
+    +'<option value="All"'+(dashActCons==="All"?' selected':'')+'>All consultants</option>'
     +cons.map(function(u){return'<option value="'+u.id+'"'+(String(dashActCons)===String(u.id)?' selected':'')+'>'+esc(u.name)+'</option>';}).join('')
-    +'</select>'
+    +'</select></label>'
     +(dashActType!=="All"||dashActCons!=="All"?'<button class="btn btn-g btn-sm" onclick="dashActType=\'All\';dashActCons=\'All\';renderMgmtDash()" style="font-size:10px">Clear</button>':"")
     +'</div></div>'
     +(filtActs.length?filtActs.map(function(a){
@@ -8215,7 +8268,7 @@ function renderCandPage(){
   document.getElementById('tb-h').textContent=c.name;
   document.getElementById('tb-s').textContent=c.phase+' · '+c.classification;
   document.getElementById('tb-r').innerHTML='<button class="btn btn-g btn-sm" onclick="nav(\'candidates\')">'+I.back+' Candidates</button>'
-    +'<button class="btn btn-p btn-sm" onclick="openSubFlow('+c.id+',null)" style="margin-left:8px">+ Submit</button>';
+    +'';
 
   // ── IDENTITY HEADER (CANDIDATE-PAGE-OVERHAUL-BRIEF stage 1) ──────────────────
   var heroSubtext=[esc(c.classification)+' · '+esc(c.nurseType||'RN'),
@@ -8337,9 +8390,35 @@ function renderCandPage(){
       +'No active or upcoming contract.</div>';
   }
 
-  var glanceRowHtml='<div style="display:grid;grid-template-columns:'+(showNaTop?'1.2fr 1fr 1fr':'1fr 1fr')+';gap:16px;margin-bottom:20px">'
-    +naGlanceHtml+compCardHtml+placementCardHtml
-    +'</div>';
+  // Slim strip: compliance, placement and next action on one line so the tabs
+  // sit near the top. Editing a next action still uses the full card.
+  var glanceRowHtml;
+  if(cpNAEditing){
+    glanceRowHtml='<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px;margin-bottom:20px">'+naGlanceHtml+compCardHtml+placementCardHtml+'</div>';
+  } else {
+    var miniRing='<div class="gs-ring" style="background:conic-gradient('+ringColor+' '+sc+'%, #E5E4EE 0)"><span>'+sc+'%</span></div>';
+    var gsComp='<div class="gs-cell gs-click" onclick="cpTab=\'compliance\';renderCandPage()" title="Open the Compliance tab">'+miniRing
+      +'<div><div class="gs-lbl">Compliance</div><div class="gs-val" style="color:'+(sc===100?'var(--ok)':'var(--t1)')+'">'+(sc===100?'Cleared to work':sc+'% compliant')+'</div>'
+      +(compExpiring.length?'<div class="gs-note">'+esc(compExpiring[0].label)+(compExpiring[0].d<0?' expired '+Math.abs(compExpiring[0].d)+'d ago':' expires in '+compExpiring[0].d+'d')+'</div>':'')
+      +'</div></div>';
+    var gsPlace;
+    if(curK){
+      var gsActive=curK.status==='Active'||curK.status==='Expiring',gsRate=cleanRate(curK.rate);
+      gsPlace='<div class="gs-cell"><div><div class="gs-lbl">'+(gsActive?'Current placement':'Upcoming placement')+'</div>'
+        +'<div class="gs-val">'+esc(curK.facility)+(curK.ward?' <span class="gs-dim">'+esc(curK.ward)+'</span>':'')+'</div>'
+        +'<div class="gs-note" style="color:var(--t3)">'+(curK.endDate?'Ends '+fmt(curK.endDate):'')+(gsRate!==''?' &middot; $'+gsRate+'/hr':'')+'</div></div>'
+        +'<button class="btn btn-g btn-xs" onclick="openManagePlacement('+curK.id+')">Manage</button></div>';
+    } else {
+      gsPlace='<div class="gs-cell"><div><div class="gs-lbl">Placement</div><div class="gs-val gs-dim">None active or upcoming</div></div></div>';
+    }
+    var gsNa=c.nextAction
+      ?'<div class="gs-cell gs-na"><div style="min-width:0"><div class="gs-lbl">Next action</div><div class="gs-val gs-ell">'+esc(c.nextAction)+'</div>'
+        +(c.nextActionDue?'<div class="gs-note" style="color:'+(dateDiffStr(c.nextActionDue)>0?'var(--danger)':'var(--t3)')+'">Due '+fmt(c.nextActionDue)+(dateDiffStr(c.nextActionDue)>0?' (overdue)':'')+'</div>':'')
+        +'</div><button class="btn btn-p btn-xs" onclick="completeNextAction('+c.id+')">'+I.chk+' Done</button>'
+        +'<button class="icon-btn-danger" style="color:var(--brand)" title="Edit next action" onclick="cpNAEditing=true;renderCandPage()">'+ico(I.pencil,13)+'</button></div>'
+      :'<div class="gs-cell gs-na"><div><div class="gs-lbl">Next action</div><div class="gs-val gs-dim">None set</div></div><button class="btn btn-g btn-xs" onclick="cpNAEditing=true;renderCandPage()">+ Add</button></div>';
+    glanceRowHtml='<div class="glance-strip">'+gsComp+gsPlace+gsNa+'</div>';
+  }
 
   // ── DETAILS MOVED INTO THE OVERVIEW TAB (unchanged content, relocated) ───────
   var keyFactsHtml='<div class="facts-card">'
@@ -8613,7 +8692,7 @@ function renderCandPage(){
       +'</div>';
   } else {
     tabContent=cpSec('overview','Overview',cpEditing==='overview'?ovEdit:ovView)
-      +naOverviewHtml+keyFactsHtml+teamHtml+readinessHtml;
+      +keyFactsHtml+teamHtml+readinessHtml;
   }
 
   document.getElementById('page').innerHTML='<div style="padding:24px">'
@@ -9744,22 +9823,25 @@ function renderJobBoard(){
     var facName=fac?fac.name:'Unknown facility';
     var facState=fac?fac.state:'';
     var isSel=selectedRoleId===role.id;
-    listHtml+='<div class="role-card role-'+(role.status==='Open'?'open':'likely')+(isSel?' role-sel':'')+'" onclick="selectRole('+(isSel?'null':role.id)+')">';
-    listHtml+='<div style="display:flex;align-items:flex-start;gap:9px">';
-    listHtml+='<div style="flex:1;min-width:0">';
-    listHtml+='<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:4px">';
-    listHtml+=fac?('<span style="font-size:12px;font-weight:500;color:var(--accent);cursor:pointer;text-decoration:underline" onclick="event.stopPropagation();openFacPage('+fac.id+')">'+esc(facName)+'</span>'):('<span style="font-size:12px;font-weight:500;color:var(--t1)">'+esc(facName)+'</span>');
-    listHtml+='<span class="badge '+(role.status==='Open'?'b-gn':'b-am')+'" style="font-size:9px">'+role.status+'</span>';
-    if(role.createdAt&&(Date.now()-new Date(role.createdAt).getTime())<86400000)listHtml+='<span class="jb-new-chip">New</span>';
-    listHtml+='</div>';
-    listHtml+=roleMatchPillHtml(myPool,role);
-    listHtml+='<div style="font-size:11px;color:var(--t2)">'+esc(role.ward)+' &middot; '+esc(role.nurseType)+'</div>';
-    listHtml+='<div style="font-size:10px;color:var(--t3);margin-top:4px">'+(facState?esc(facState)+' &middot; ':'')+(role.startDate?'From '+fmt(role.startDate)+'  ':'')+(role.positionsAvailable>1?role.positionsAvailable+' positions':'')+'</div>';
-    listHtml+='</div>';
-    if(canManage)listHtml+='<button class="btn btn-g btn-xs" onclick="event.stopPropagation();openRoleModal('+role.id+')" style="flex-shrink:0">Edit</button>';
-    listHtml+='</div>';
-    if(role.description)listHtml+='<div style="font-size:10px;color:var(--t3);margin-top:4px;line-height:1.4">'+esc(role.description.substring(0,100))+(role.description.length>100?'…':'')+'</div>';
-    listHtml+='</div>';
+    var ml=roleMatchList(myPool,role),top=ml[0],strong=ml.filter(function(x){return x.mo.score>=70;}).length;
+    var isNew=role.createdAt&&(Date.now()-new Date(role.createdAt).getTime())<86400000;
+    var topFirst=top?esc(String(top.c.preferredName||top.c.name||'').split(' ')[0]):'';
+    listHtml+='<div class="role-card jb-row role-'+(role.status==='Open'?'open':'likely')+(isSel?' role-sel':'')+'" onclick="selectRole('+(isSel?'null':role.id)+')" title="'+esc(role.description||'')+'">'
+      +'<div class="jb-score">'+(top?scoreRingHtml(top.mo.score,30):'<span class="jb-noscore">0</span>')+'</div>'
+      +'<div class="jb-main"><div class="jb-l1">'
+        +(fac?'<span class="jb-fac" onclick="event.stopPropagation();openFacPage('+fac.id+')">'+esc(facName)+'</span>':'<span class="jb-fac">'+esc(facName)+'</span>')
+        +(facState?'<span class="jb-st">'+esc(facState)+'</span>':'')
+        +'<span class="badge '+(role.status==='Open'?'b-gn':'b-am')+'" style="font-size:9px">'+esc(role.status)+'</span>'
+        +(isNew?'<span class="jb-new-chip">New</span>':'')
+      +'</div><div class="jb-l2">'+esc(role.ward)+' &middot; '+esc(role.nurseType)
+        +(role.startDate?' &middot; from '+fmt(role.startDate):'')+(role.positionsAvailable>1?' &middot; '+role.positionsAvailable+' positions':'')
+        +' &middot; <b>'+ml.length+'</b> match'+(ml.length!==1?'es':'')+(strong?', <b>'+strong+'</b> strong':'')
+      +'</div></div>'
+      +'<div class="jb-acts">'
+        +'<button class="btn btn-g btn-sm" onclick="event.stopPropagation();selectRole('+(isSel?'null':role.id)+')">'+(isSel?'Hide matches':'See matches')+'</button>'
+        +(top?'<button class="btn btn-p btn-sm" onclick="event.stopPropagation();openSubmitPackage('+top.c.id+','+role.id+')" title="Submit your top match, '+esc(top.c.name)+'">Submit '+topFirst+'</button>':'')
+        +(canManage?'<button class="btn btn-g btn-sm" onclick="event.stopPropagation();openRoleModal('+role.id+')">Edit</button>':'')
+      +'</div></div>';
   });
   listHtml+='</div>';
   if(sel){

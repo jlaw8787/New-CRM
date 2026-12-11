@@ -1721,6 +1721,19 @@ function bClass(s){
 }
 function addSysAct(c,msg){if(!c.activity)c.activity=[];c.activity.push({id:uid(),type:"System",content:msg,author:"System",ts:new Date().toISOString()});}
 function showToast(msg,t){var el=document.getElementById("toast");el.textContent=msg;el.style.background=t==="err"?"var(--danger)":t==="warn"?"var(--warn)":"var(--brand-d)";el.style.display="block";clearTimeout(el._t);el._t=setTimeout(function(){el.style.display="none";},3000);}
+// ── HONEST SAVES ──────────────────────────────────
+// Nothing says "saved" until the database confirms it. On failure the local
+// copy goes back to how it was and the user is told plainly.
+function snap(o){return o==null?o:JSON.parse(JSON.stringify(o));}
+function dbOk(r,label){if(r&&r.error){var e=r.error;e.label=label;console.error('[DB] '+label,e);throw e;}return r;}
+function failToast(what,e){showToast(what+' failed, nothing changed'+(e&&e.message?': '+e.message:''),'err');console.error('[DB] '+what,e);}
+function modalBusy(on,label){
+  var f=document.getElementById('m-foot');if(!f)return;
+  f.querySelectorAll('button').forEach(function(b){
+    b.disabled=!!on;
+    if(b.classList.contains('btn-p')){if(on){b.dataset.lbl=b.textContent;b.textContent=label||'Saving...';}else if(b.dataset.lbl){b.textContent=b.dataset.lbl;}}
+  });
+}
 function qkKey(e,onEnter,onEsc){if(e.key==='Enter'){e.preventDefault();onEnter();}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();onEsc();}}
 
 // ── MODAL FOCUS MANAGEMENT ─────────────────────────────────────────────────
@@ -5216,12 +5229,18 @@ function saveCpSection(id){
   if(idx<0)return;
   cpEditData.lastEditedBy=CU.name;cpEditData.lastEditedAt=new Date().toISOString();
   addSysAct(cpEditData,'Profile updated by '+CU.name);
-  candidates[idx]=cpEditData;
-  EC=cpEditData;ECid=cpEditData.id;
+  var prev=candidates[idx];
   var saved=cpEditData;
-  cpEditing=null;cpEditData=null;
-  renderCandPage();showToast('Saved');
-  syncCandidateToDb(saved).catch(function(e){showToast('DB sync error','err');console.error('[DB] saveCpSection',e);});
+  candidates[idx]=saved;
+  syncCandidateToDb(saved).then(function(){
+    EC=saved;ECid=saved.id;
+    cpEditing=null;cpEditData=null;
+    renderCandPage();showToast('Saved');
+  }).catch(function(e){
+    var i=candidates.indexOf(saved);if(i>=0)candidates[i]=prev;
+    if(saved.activity)saved.activity.pop();
+    failToast('Save',e);renderCandPage();
+  });
 }
 
 // ── SMS consent ──────────────────────────────────────────────────────────
@@ -8294,12 +8313,13 @@ function saveFacSection(id){
   if(!facEditData)return;
   var f=facilities.find(function(x){return x.id===curFacId;});
   if(!f)return;
+  var prevF=snap(f);
   Object.assign(f,facEditData);
   f.lastEditedBy=CU.name;f.lastEditedAt=new Date().toISOString();
   facEditing=null;facEditData=null;
   var upd={last_edited_by:f.lastEditedBy,last_edited_at:f.lastEditedAt};
   if(id==='overview'){upd.notes=f.notes||null;upd.notes_candidate=f.notesCandidate||null;}
-  if(sb){sb.from('facilities').update(upd).eq('id',curFacId).then(function(r){if(r.error){showToast('Save error','err');console.error(r.error);}else showToast('Saved');});}
+  if(sb){sb.from('facilities').update(upd).eq('id',curFacId).then(function(r){if(r.error){Object.keys(f).forEach(function(k){delete f[k];});Object.assign(f,prevF);failToast('Save',r.error);renderFacPage();}else showToast('Saved');});}
   renderFacPage();
 }
 
@@ -9510,20 +9530,29 @@ function saveRole(){
   if(!ER.ward.trim()){showToast('Enter a ward or specialty','err');return;}
   ER.lastEditedBy=CU.name;ER.lastEditedAt=new Date().toISOString();
   if(!ER.id){ER.createdBy=CU.name;ER.createdAt=new Date().toISOString();}
-  var idx=roles.findIndex(function(r){return r.id===ER.id;});
-  if(idx>=0)roles[idx]=ER;else roles.push(ER);
-  closeModal();renderPage();
-  syncRoleToDb(ER).catch(function(e){showToast('DB sync error','err');console.error('[DB] role',e);});
+  var mine=ER;
+  modalBusy(true);
+  syncRoleToDb(mine).then(function(){
+    var idx=roles.findIndex(function(r){return r===mine||r.id===mine.id;});
+    if(idx>=0)roles[idx]=mine;else roles.push(mine);
+    modalBusy(false);showToast('Job saved');closeModal();renderPage();updateBadges();
+  }).catch(function(e){modalBusy(false);failToast('Save',e);});
 }
 
 function delRole(){
   var fac=facilities.find(function(f){return f.id===ER.facilityId;});
   var label=(ER.ward||'Role')+(fac?' at '+fac.name:'');
+  var rid=ER.id;
   showConfirm({title:'Delete '+label+'?',message:'This cannot be undone.',confirmLabel:'Delete'},function(){
-    roles=roles.filter(function(r){return r.id!==ER.id;});
-    if(selectedRoleId===ER.id)selectedRoleId=null;
-    closeModal();renderPage();
-    if(ER.id)sb.from('roles').delete().eq('id',ER.id).then(function(r){if(r.error){showToast('Delete failed: '+r.error.message,'err');console.error('[DB] del role',r.error);}});
+    function drop(){roles=roles.filter(function(r){return r.id!==rid;});if(selectedRoleId===rid)selectedRoleId=null;showToast('Job deleted');closeModal();renderPage();updateBadges();}
+    if(!rid||!_dbRoleIds.has(rid)){drop();return;}
+    modalBusy(true,'Deleting...');
+    sb.from('roles').delete().eq('id',rid).select('id').then(function(r){
+      modalBusy(false);
+      if(r.error){failToast('Delete',r.error);return;}
+      if(!r.data||!r.data.length){failToast('Delete',{message:'the database did not remove the record'});return;}
+      _dbRoleIds.delete(rid);drop();
+    });
   });
 }
 
@@ -11735,7 +11764,7 @@ async function sfConfirm(){
   var newSubId=r1.data&&r1.data[0]&&r1.data[0].id;
   if(!c.submissions)c.submissions=[];
   c.submissions.push({id:newSubId,facilityId:fac?fac.id:null,ward:role?role.ward:'',
-    status:'Submitted',submittedDate:today,outcome:'',submittedBy:CU.name,roleId:sfRoleId||null,
+    status:'Submitted',submittedDate:today,outcome:'',submittedBy:CU.id||null,roleId:sfRoleId||null,
     startDate:sfStartDate||'',endDate:sfEndDate||'',notes:sfNotes||''});
   if(newSubId)createSubmissionFollowups(newSubId,sfCandId);
   if(newSubId&&sfSelectedDocIds.length){
@@ -12273,7 +12302,8 @@ async function loadCandidates(){
 
 // ── SYNC CANDIDATE TO DB ───────────────────────────
 async function syncCandidateToDb(c){
-  var dbErr=function(label,r){if(r&&r.error)console.error('[DB] '+label,r.error);};
+  var dbErrs=[];
+  var dbErr=function(label,r){if(r&&r.error){console.error('[DB] '+label,r.error);dbErrs.push(label+': '+(r.error.message||r.error.details||'error'));}};
   var candPayload={
     name:c.name,classification:c.classification,
     clinical_skills:c.clinicalSkills,primary_skill:c.primarySkill||null,phase:c.phase,priority:c.priority,
@@ -12312,7 +12342,8 @@ async function syncCandidateToDb(c){
   };
   if(_dbCandIds.has(c.id)){
     // Existing — update row, never touch the id column
-    dbErr('candidate update',await sb.from('candidates').update(candPayload).eq('id',c.id));
+    var cu=await sb.from('candidates').update(candPayload).eq('id',c.id);
+    if(cu.error){console.error('[DB] candidate update',cu.error);throw new Error(cu.error.message||'Candidate update failed');}
   } else {
     // New — let Postgres generate the id
     var ins=await sb.from('candidates').insert(candPayload).select('id').single();
@@ -12471,6 +12502,7 @@ async function syncCandidateToDb(c){
       notes:e.notes||null,doc_url:e.docUrl||null,
       doc_added_by:e.docAddedBy||null,doc_added_at:e.docAddedAt||null};
   })));}
+  if(dbErrs.length)throw new Error(dbErrs[0]+(dbErrs.length>1?' (+'+(dbErrs.length-1)+' more)':''));
 }
 
 // ── OVERRIDE SAVE/DELETE FUNCTIONS ────────────────
@@ -12480,7 +12512,7 @@ function toggleHot(id){
   var c=candidates.find(function(x){return x.id===id;});
   if(c){c.hot=!c.hot;addSysAct(c,c.hot?"Added to Hot List":"Removed from Hot List");
     sb.from('candidates').update({hot:c.hot}).eq('id',id)
-      .then(function(r){if(r.error){showToast('Save failed: '+r.error.message,'err');console.error('[DB] hot update',r.error);}});
+      .then(function(r){if(r.error){c.hot=!c.hot;if(c.activity)c.activity.pop();failToast('Hot List change',r.error);updateBadges();renderPage();}});
   }
   updateBadges();renderPage();
 }
@@ -12492,11 +12524,12 @@ function cpSaveNA(id){
 }
 function setNextAction(id,action,due){
   var c=candidates.find(function(x){return x.id===id;});if(!c)return;
+  var pA=c.nextAction,pD=c.nextActionDue;
   c.nextAction=action||'';c.nextActionDue=due||'';
   var msg=action?('Next action set: '+action+(due?' (due '+fmt(due)+')':'')):'Next action cleared';
   var ts=new Date().toISOString();
   sb.from('candidates').update({next_action:c.nextAction||null,next_action_due:c.nextActionDue||null}).eq('id',id)
-    .then(function(r){if(r.error){showToast('Save failed: '+r.error.message,'err');console.error('[DB] next action update',r.error);}else showToast('Saved');});
+    .then(function(r){if(r.error){c.nextAction=pA;c.nextActionDue=pD;failToast('Next action save',r.error);renderPage();}else showToast('Saved');});
   sb.from('activity').insert({candidate_id:id,type:'System',content:msg,author:CU.name,author_id:CU.id||null,ts:ts})
     .then(function(r){if(r.error)console.error('[DB] next action activity',r.error);});
   if(!c.activity)c.activity=[];
@@ -12506,15 +12539,15 @@ function setNextAction(id,action,due){
 function completeNextAction(id){
   var c=candidates.find(function(x){return x.id===id;});if(!c||!c.nextAction)return;
   var msg='Next action completed: '+c.nextAction;
+  var pA=c.nextAction,pD=c.nextActionDue;
   c.nextAction='';c.nextActionDue='';
   var ts=new Date().toISOString();
   sb.from('candidates').update({next_action:null,next_action_due:null}).eq('id',id)
-    .then(function(r){if(r.error){showToast('Save failed: '+r.error.message,'err');console.error('[DB] next action update',r.error);}});
+    .then(function(r){if(r.error){c.nextAction=pA;c.nextActionDue=pD;failToast('Marking done',r.error);renderPage();}else showToast('Marked done');});
   sb.from('activity').insert({candidate_id:id,type:'System',content:msg,author:CU.name,author_id:CU.id||null,ts:ts})
     .then(function(r){if(r.error)console.error('[DB] next action done activity',r.error);});
   if(!c.activity)c.activity=[];
   c.activity.push({type:'System',content:msg,author:CU.name,ts:ts,_synced:true});
-  showToast('Marked done');
   renderPage();
 }
 function markFU(cid,si){
@@ -12522,9 +12555,10 @@ function markFU(cid,si){
   if(c&&c.submissions[si]){
     c.submissions[si].followUpDone=true;
     addSysAct(c,"Follow-up marked complete for "+c.submissions[si].facility);
-    syncCandidateToDb(c).catch(function(e){showToast('Save failed: '+e.message,'err');console.error('[DB] markFU',e);});
+    var sub=c.submissions[si];
+    syncCandidateToDb(c).then(function(){showToast("Marked done");}).catch(function(e){sub.followUpDone=false;if(c.activity)c.activity.pop();failToast('Marking done',e);updateBadges();if(curPage==="alerts")renderPage();});
   }
-  showToast("Marked done");updateBadges();if(curPage==="alerts")renderPage();
+  updateBadges();if(curPage==="alerts")renderPage();
 }
 function saveCand(){
   if(!EC.name){showToast("Name required","err");return;}
@@ -12533,12 +12567,20 @@ function saveCand(){
     EC.lastEditedBy=CU.name;EC.lastEditedAt=new Date().toISOString();
     if(!EC.id||!candidates.find(function(c){return c.id===EC.id;})){EC.createdBy=CU.name;EC.createdAt=new Date().toISOString();}
     var idx=candidates.findIndex(function(c){return c.id===EC.id;});
+    var prev=idx>=0?candidates[idx]:null;
+    var actLen=(EC.activity||[]).length;
     addSysAct(EC,"Profile saved by "+CU.name);
-    if(idx>=0)candidates[idx]=EC;else candidates.push(EC);
-    syncCandidateToDb(EC)
-      .then(function(){showToast(EC.name+" saved");})
-      .catch(function(e){showToast("Save error","err");console.error('[DB] saveCand',e);});
-    closeModal();renderPage();updateBadges();
+    var mine=EC;
+    if(idx>=0)candidates[idx]=mine;else candidates.push(mine);
+    modalBusy(true);
+    syncCandidateToDb(mine)
+      .then(function(){modalBusy(false);showToast(mine.name+" saved");closeModal();renderPage();updateBadges();})
+      .catch(function(e){
+        var i=candidates.indexOf(mine);
+        if(i>=0){if(prev)candidates[i]=prev;else candidates.splice(i,1);}
+        if(mine.activity)mine.activity.length=actLen;
+        modalBusy(false);failToast('Save',e);renderPage();updateBadges();
+      });
   }
   if(dupe){
     showConfirm({title:'Possible duplicate candidate',message:'A candidate named "'+dupe.name+'" with matching contact details already exists. Save anyway and create a duplicate?',confirmLabel:'Save Anyway',danger:false},proceedSaveCand);
@@ -12548,12 +12590,16 @@ function saveCand(){
 }
 function delCand(){
   showConfirm({title:'Delete '+EC.name+'?',message:'This cannot be undone.',confirmLabel:'Delete'},function(){
-    var id=EC.id;
-    candidates=candidates.filter(function(c){return c.id!==id;});
-    sb.from('candidates').delete().eq('id',id)
-      .then(function(r){if(r.error){showToast('Delete failed: '+r.error.message,'err');console.error('[DB] delCand',r.error);}});
-    showToast("Deleted","err");closeModal();renderPage();updateBadges();
-    EC=null;ECid=null;
+    var id=EC.id,name=EC.name;
+    modalBusy(true,'Deleting...');
+    sb.from('candidates').delete().eq('id',id).select('id').then(function(r){
+      modalBusy(false);
+      if(r.error){failToast('Delete',r.error);return;}
+      if(!r.data||!r.data.length){failToast('Delete',{message:'the database did not remove the record'});return;}
+      candidates=candidates.filter(function(c){return c.id!==id;});
+      showToast(name+" deleted");closeModal();renderPage();updateBadges();
+      EC=null;ECid=null;
+    });
   });
 }
 // Ward rename/reassign cascade, Build B part 2. Wards have no stable id, a
@@ -12719,7 +12765,7 @@ function syncFacilityContacts(facId){
   var newRows=rows.filter(function(c){return !c.id;});
   if(newRows.length)jobs.push(sb.from('facility_contacts').insert(newRows.map(body)));
   return Promise.all(jobs).then(function(results){
-    results.forEach(function(r){if(r&&r.error)console.error('[DB] facility contacts sync',r.error);});
+    results.forEach(function(r){if(r&&r.error){console.error('[DB] facility contacts sync',r.error);throw r.error;}});
     // Re-read this facility's contacts so the profile page is in step.
     return sb.from('facility_contacts').select('*').eq('facility_id',facId).then(function(r){
       if(r.error){console.error('[DB] facility contacts reload',r.error);return facId;}
@@ -12740,7 +12786,8 @@ function saveFac(){
     var isNew=!EFid;
     if(isNew){EF.createdBy=CU.name;EF.createdAt=new Date().toISOString();}
     var idx=facilities.findIndex(function(f){return f.id===EF.id;});
-    if(idx>=0)facilities[idx]=EF;else facilities.push(EF);
+    var prevFac=idx>=0?facilities[idx]:null;
+    var tempFacId=EF.id;
     // contact_name, contact_email and contact_phone are deliberately absent.
     // facility_contacts is the source of truth for contacts now, and those
     // three columns are retired. They are left untouched on existing rows
@@ -12791,18 +12838,29 @@ function saveFac(){
       return syncFacilityContacts(facId);
     }).then(function(facId){
       return sb.from('wards').delete().eq('facility_id',facId).then(function(r){
-        if(r.error){console.error('[DB] saveFac wards del',r.error);return;}
+        if(r.error){console.error('[DB] saveFac wards del',r.error);throw r.error;}
         if(!EF.wards||!EF.wards.length)return;
         return sb.from('wards').insert(EF.wards.map(function(w){
           return{facility_id:facId,name:w.name,nurse_types:w.nurseTypes};
         }));
       });
     }).then(function(r){
-      if(r&&r.error)console.error('[DB] saveFac wards ins',r.error);
-      showToast(EF.name+" saved");
+      dbOk(r,'saveFac wards ins');
+      var i=facilities.findIndex(function(f){return f.id===tempFacId||f.id===EF.id;});
+      if(i>=0)facilities[i]=EF;else facilities.push(EF);
+      modalBusy(false);
+      showToast(EF.name+" saved");closeModal();renderPage();
       if(savedFacId!=null)checkWardOrphans(savedFacId);
-    }).catch(function(e){showToast("Save error","err");console.error('[DB] saveFac',e);});
-    closeModal();renderPage();
+    }).catch(function(e){
+      if(isNew&&savedFacId!=null){
+        // main row went in but a follow-up write failed; keep it, tell the user
+        var i=facilities.findIndex(function(f){return f.id===savedFacId;});
+        if(i<0)facilities.push(EF);
+        EFid=savedFacId;
+      } else if(!isNew&&prevFac){EF.id=prevFac.id;}
+      modalBusy(false);failToast('Save',e);renderPage();
+    });
+    modalBusy(true);
   }
   if(dupe){
     showConfirm({title:'Possible duplicate facility',message:'A facility named "'+dupe.name+'" already exists. Save anyway?',confirmLabel:'Save Anyway',danger:false},proceedSaveFac);
@@ -12810,14 +12868,72 @@ function saveFac(){
     proceedSaveFac();
   }
 }
-function delFac(){
-  showConfirm({title:'Delete '+EF.name+'?',message:'This cannot be undone.',confirmLabel:'Delete'},function(){
-    var id=EF.id;
-    facilities=facilities.filter(function(f){return f.id!==id;});
-    sb.from('facilities').delete().eq('id',id)
-      .then(function(r){if(r.error){showToast('Delete failed: '+r.error.message,'err');console.error('[DB] delFac',r.error);}});
-    showToast("Deleted","err");closeModal();renderPage();
+// Removing a facility. Submissions and contracts point at it (the database
+// refuses the delete) and jobs would be left with no facility. Move them to
+// another facility first, then delete for real. Notes, contacts, files and
+// checklists belong to the facility and go with it.
+function facLinks(id){
+  var subs=0,cons=0;
+  candidates.forEach(function(c){
+    (c.submissions||[]).forEach(function(s){if(s.facilityId===id)subs++;});
+    (c.contracts||[]).forEach(function(k){if(k.facilityId===id)cons++;});
   });
+  var jobs=roles.filter(function(r){return r.facilityId===id;}).length;
+  return{subs:subs,cons:cons,jobs:jobs};
+}
+function delFac(){
+  var f=EF,id=EF.id;
+  var L=facLinks(id),total=L.subs+L.cons+L.jobs;
+  var tail=' Its notes, contacts, files and checklists are deleted with it. This cannot be undone.';
+  if(!total){
+    showConfirm({title:'Delete '+f.name+'?',message:'Nothing is linked to it.'+tail,confirmLabel:'Delete'},function(){doDelFac(f,null);});
+    return;
+  }
+  var others=facilities.filter(function(x){return x.id!==id;}).sort(function(a,b){
+    var sa=a.state===f.state?0:1,sb2=b.state===f.state?0:1;return sa-sb2||a.name.localeCompare(b.name);});
+  var opts=others.map(function(x){return'<option value="'+x.id+'">'+esc(x.name)+' ('+esc(x.state||'')+')</option>';}).join('');
+  var lines=[];
+  if(L.jobs)lines.push(L.jobs+' job'+(L.jobs>1?'s':''));
+  if(L.subs)lines.push(L.subs+' submission'+(L.subs>1?'s':''));
+  if(L.cons)lines.push(L.cons+' contract'+(L.cons>1?'s':''));
+  showConfirm({
+    title:'Move records before deleting '+f.name,
+    message:f.name+' still has '+lines.join(', ')+'. Pick where they move to.'+tail,
+    extraHtml:'<label class="fl">Move to</label><select class="fi" id="refac-to">'+opts+'</select>',
+    confirmLabel:'Move and delete'
+  },function(){
+    var v=document.getElementById('refac-to').value;
+    var target=facilities.find(function(x){return String(x.id)===String(v);});
+    if(!target){showToast('Pick a facility to move them to','err');return;}
+    doDelFac(f,target);
+  });
+}
+async function doDelFac(f,target){
+  var id=f.id;
+  modalBusy(true,'Deleting...');
+  try{
+    if(target){
+      dbOk(await sb.from('roles').update({facility_id:target.id}).eq('facility_id',id),'move jobs');
+      dbOk(await sb.from('submissions').update({facility_id:target.id}).eq('facility_id',id),'move submissions');
+      dbOk(await sb.from('contracts').update({facility_id:target.id,facility:target.name}).eq('facility_id',id),'move contracts');
+      roles.forEach(function(r){if(r.facilityId===id)r.facilityId=target.id;});
+      candidates.forEach(function(c){
+        (c.submissions||[]).forEach(function(s){if(s.facilityId===id){s.facilityId=target.id;s.facility=target.name;}});
+        (c.contracts||[]).forEach(function(k){if(k.facilityId===id){k.facilityId=target.id;k.facility=target.name;}});
+      });
+    }
+    var r=dbOk(await sb.from('facilities').delete().eq('id',id).select('id'),'delete facility');
+    if(!r.data||!r.data.length)throw {message:'the database did not remove the record'};
+    facilities=facilities.filter(function(x){return x.id!==id;});
+    if(typeof facilityContacts!=='undefined')facilityContacts=facilityContacts.filter(function(c){return c.facilityId!==id;});
+    modalBusy(false);
+    showToast(f.name+' deleted'+(target?', records moved to '+target.name:''));
+    closeModal();
+    if(curPage==='facilityprofile'&&typeof curFacId!=='undefined'&&curFacId===id){curPage='facilities';}
+    renderPage();updateBadges();
+  }catch(e){
+    modalBusy(false);failToast('Delete',e);renderPage();
+  }
 }
 function saveUser(){
   if(!EU.name){showToast("Name required","err");return;}
@@ -12825,12 +12941,7 @@ function saveUser(){
   if(!EU.initials)EU.initials=EU.name.split(" ").map(function(w){return w[0];}).join("").toUpperCase().slice(0,2);
   if(!EU.targets)EU.targets={p:0,s:0,rev:0,hrs:0};
   var isNew=!EUid;
-  var tempId=EU.id;
-  var idx=users.findIndex(function(u){return u.id===EU.id;});
-  if(idx>=0)users[idx]=EU;else users.push(EU);
-  var sel=document.getElementById("l-sel");
-  while(sel.options.length>1)sel.remove(1);
-  users.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" — "+ROLES[u.role];sel.appendChild(o);});
+  var mine=EU;
   var payload={name:EU.name,initials:EU.initials,role:EU.role,
     color:EU.color,email:EU.email||null,targets:EU.targets,admin_for:EU.adminFor||[],
     edit_level:EU.editLevel||null,last_edited_by:EU.lastEditedBy,last_edited_at:EU.lastEditedAt
@@ -12840,28 +12951,95 @@ function saveUser(){
   // New rows: plain .insert() with no id, then capture the real generated id
   // back and correct the login dropdown option that was optimistically built
   // with the client-side placeholder id.
-  if(isNew){
-    sb.from('users').insert(payload).select('id').then(function(r){
-      if(r.error||!r.data||!r.data[0]){showToast('Save failed: '+(r.error&&r.error.message),'err');console.error('[DB] saveUser insert',r.error);return;}
-      EU.id=r.data[0].id;
-      var opt=Array.from(sel.options).find(function(o){return o.value===String(tempId);});
-      if(opt)opt.value=EU.id;
-    });
-  } else {
-    sb.from('users').update(payload).eq('id',EUid).then(function(r){
-      if(r.error){showToast('Save failed: '+r.error.message,'err');console.error('[DB] saveUser update',r.error);}
-    });
-  }
-  showToast(EU.name+" saved");closeModal();renderPage();
+  var q=isNew?sb.from('users').insert(payload).select('id'):sb.from('users').update(payload).eq('id',EUid).select('id');
+  modalBusy(true);
+  q.then(function(r){
+    modalBusy(false);
+    if(r.error||!r.data||!r.data[0]){failToast('Save',r.error||{message:'the database did not confirm the change'});return;}
+    if(isNew)mine.id=r.data[0].id;
+    var idx=users.findIndex(function(u){return u.id===mine.id;});
+    if(idx>=0)users[idx]=mine;else users.push(mine);
+    rebuildLoginPicker();
+    showToast(mine.name+" saved");closeModal();renderPage();
+  });
+}
+function rebuildLoginPicker(){
+  var sel=document.getElementById("l-sel");if(!sel)return;
+  while(sel.options.length>1)sel.remove(1);
+  users.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" — "+ROLES[u.role];sel.appendChild(o);});
+}
+// Removing a user. Candidates and submissions point at users, so the
+// database refuses the delete while anything is still linked. Instead of a
+// fake local delete, count the links, ask who takes them over, move them,
+// then delete for real.
+function userLinks(id){
+  var asCons=candidates.filter(function(c){return c.consultantId===id;});
+  var asAdmin=candidates.filter(function(c){return c.adminId===id;});
+  var subs=0;candidates.forEach(function(c){(c.submissions||[]).forEach(function(s){if(s.submittedBy===id)subs++;});});
+  return{asCons:asCons,asAdmin:asAdmin,subs:subs};
 }
 function delUser(){
-  showConfirm({title:'Delete '+EU.name+'?',message:'This cannot be undone.',confirmLabel:'Delete'},function(){
-    var id=EU.id;
-    users=users.filter(function(u){return u.id!==id;});
-    sb.from('users').delete().eq('id',id)
-      .then(function(r){if(r.error){showToast('Delete failed: '+r.error.message,'err');console.error('[DB] delUser',r.error);}});
-    showToast("Deleted","err");closeModal();renderPage();
+  var u=EU,id=EU.id;
+  if(CU&&CU.id===id){showToast("You can't delete your own login",'err');return;}
+  var L=userLinks(id);
+  var total=L.asCons.length+L.asAdmin.length+L.subs;
+  if(!total){
+    showConfirm({title:'Delete '+u.name+'?',message:'Nothing is assigned to them. This cannot be undone.',confirmLabel:'Delete'},function(){doDelUser(u,null);});
+    return;
+  }
+  var others=users.filter(function(x){return x.id!==id;});
+  var same=others.filter(function(x){return x.role===u.role;});
+  var list=(same.length?same:others);
+  var opts=list.map(function(x){return'<option value="'+x.id+'">'+esc(x.name)+' ('+esc(ROLES[x.role]||x.role)+')</option>';}).join('');
+  var lines=[];
+  if(L.asCons.length)lines.push(L.asCons.length+' candidate'+(L.asCons.length>1?'s':'')+' as consultant');
+  if(L.asAdmin.length)lines.push(L.asAdmin.length+' candidate'+(L.asAdmin.length>1?'s':'')+' as admin');
+  if(L.subs)lines.push(L.subs+' submission'+(L.subs>1?'s':'')+' they made');
+  showConfirm({
+    title:'Reassign before removing '+u.name,
+    message:u.name+' still has '+lines.join(', ')+'. Pick who takes them over. Everything moves first, then '+u.name+' is removed.',
+    extraHtml:'<label class="fl">Hand over to</label><select class="fi" id="reassign-to">'+opts+'</select>',
+    confirmLabel:'Reassign and delete'
+  },function(){
+    var to=Number(document.getElementById('reassign-to').value)||document.getElementById('reassign-to').value;
+    var target=users.find(function(x){return String(x.id)===String(to);});
+    if(!target){showToast('Pick someone to hand over to','err');return;}
+    doDelUser(u,target);
   });
+}
+async function doDelUser(u,target){
+  var id=u.id;
+  modalBusy(true,'Removing...');
+  try{
+    if(target){
+      dbOk(await sb.from('candidates').update({consultant_id:target.id}).eq('consultant_id',id),'reassign consultant');
+      dbOk(await sb.from('candidates').update({admin_id:target.id}).eq('admin_id',id),'reassign admin');
+      dbOk(await sb.from('submissions').update({submitted_by:target.id}).eq('submitted_by',id),'reassign submissions');
+      var ts=new Date().toISOString();
+      var moved=candidates.filter(function(c){return c.consultantId===id||c.adminId===id;});
+      var msg='Reassigned from '+u.name+' to '+target.name+' ('+u.name+' removed by '+CU.name+')';
+      if(moved.length){
+        var ar=await sb.from('activity').insert(moved.map(function(c){return{candidate_id:c.id,entity_type:'candidate',entity_id:c.id,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:ts};}));
+        if(ar.error)console.error('[DB] reassign activity',ar.error);
+      }
+      candidates.forEach(function(c){
+        var hit=false;
+        if(c.consultantId===id){c.consultantId=target.id;hit=true;}
+        if(c.adminId===id){c.adminId=target.id;hit=true;}
+        (c.submissions||[]).forEach(function(s){if(s.submittedBy===id)s.submittedBy=target.id;});
+        if(hit){if(!c.activity)c.activity=[];c.activity.push({type:'System',content:msg,author:CU.name,ts:ts,_synced:true});}
+      });
+    }
+    var r=dbOk(await sb.from('users').delete().eq('id',id).select('id'),'delete user');
+    if(!r.data||!r.data.length)throw {message:'the database did not remove the record'};
+    users=users.filter(function(x){return x.id!==id;});
+    rebuildLoginPicker();
+    modalBusy(false);
+    showToast(u.name+' removed'+(target?', work moved to '+target.name:''));
+    closeModal();renderPage();updateBadges();
+  }catch(e){
+    modalBusy(false);failToast('Remove',e);renderPage();
+  }
 }
 
 // ── DOCUMENT UPLOADS ──────────────────────────────

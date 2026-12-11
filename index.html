@@ -9241,6 +9241,22 @@ function facWardToggle(fid,idx){
 // ── EXPLAINABLE MATCH SCORE ─────────────────────────────────────────────────
 // Score out of 100, broken into named factors so a consultant can always see
 // why a candidate ranks where they do (never a black-box number).
+// Preferred regions are stored as names ("Pilbara", "Top End"). Work out
+// which state each one sits in so it can match a job's state.
+var REGION_STATE={'central qld':'qld','fnq':'qld','far north qld':'qld','seq':'qld','north west qld':'qld','south west qld':'qld','central west qld':'qld','cape york':'qld','torres strait':'qld',
+  'kimberley':'wa','pilbara':'wa','goldfields':'wa','wheatbelt':'wa','great southern':'wa','mid west':'wa',
+  'nt remote':'nt','top end':'nt','central australia':'nt','barkly':'nt','east arnhem':'nt','big rivers':'nt',
+  'outback sa':'sa','far north sa':'sa','eyre peninsula':'sa','riverland':'sa','limestone coast':'sa','sa remote':'sa',
+  'tas regional':'tas','north west tas':'tas','north tas':'tas','south tas':'tas',
+  'western nsw':'nsw','far west nsw':'nsw','hunter new england':'nsw','northern nsw':'nsw','murrumbidgee':'nsw',
+  'loddon mallee':'vic','gippsland':'vic','grampians':'vic','hume':'vic','barwon south west':'vic'};
+function regionInState(region,stateLc,facRegion){
+  var r=(region||'').toLowerCase().trim();if(!r)return false;
+  if(r===stateLc)return true;
+  if(facRegion&&r===(facRegion||'').toLowerCase().trim())return true;
+  if(REGION_STATE[r])return REGION_STATE[r]===stateLc;
+  return r.split(/[^a-z]+/).indexOf(stateLc)>=0;
+}
 function matchScore(c,role){
   var fac=facilities.find(function(f){return f.id===role.facilityId;})||{};
   var factors=[],score=0;
@@ -9252,11 +9268,13 @@ function matchScore(c,role){
   if(ntMatch)score+=30;
 
   var facState=(fac.state||'').toLowerCase();
-  var homeMatch=!!facState&&(c.state||'').toLowerCase()===facState;
-  var regionMatch=!homeMatch&&!!facState&&(c.regions||[]).some(function(r){return r.toLowerCase()===facState;});
-  var locMatch=homeMatch||regionMatch;
+  var excluded=!!facState&&(c.excludedStates||[]).some(function(x){return (x||'').toLowerCase()===facState;});
+  var homeMatch=!excluded&&!!facState&&(c.state||'').toLowerCase()===facState;
+  var regionHit=(!excluded&&!homeMatch&&!!facState)?(c.regions||[]).find(function(r){return regionInState(r,facState,fac.region);}):null;
+  var openMatch=!excluded&&!homeMatch&&!regionHit&&!!facState&&(c.statesOpen||[]).some(function(x){return (x||'').toLowerCase()===facState;});
+  var locMatch=homeMatch||!!regionHit||openMatch;
   factors.push({label:'Location',points:locMatch?20:0,max:20,met:locMatch,
-    detail:homeMatch?'Home state match ('+fac.state+')':regionMatch?'Preferred region includes '+fac.state:'No home-state or preferred-region match'});
+    detail:excluded?'Has ruled out '+fac.state:homeMatch?'Home state match ('+fac.state+')':regionHit?'Preferred region '+regionHit+' ('+fac.state+')':openMatch?'Open to working in '+fac.state:'No home-state or preferred-region match'});
   if(locMatch)score+=20;
 
   var cs=cmpScore(c);
@@ -11922,7 +11940,7 @@ async function rippleNewJob(role){
   var matches=candidates.filter(rippleEligible).map(function(c){return{c:c,mo:rippleIsMatch(c,role)};})
     .filter(function(x){return x.mo;}).sort(function(a,b){return b.mo.score-a.mo.score;});
   var ts=new Date().toISOString();
-  var acts=matches.slice(0,50).map(function(x){
+  var acts=matches.slice(0,200).map(function(x){
     return{candidate_id:x.c.id,entity_type:'candidate',entity_id:x.c.id,author_id:CU.id||null,type:'System',
       content:'Matched to new job: '+label+' (score '+x.mo.score+')',author:CU.name,ts:ts};
   });

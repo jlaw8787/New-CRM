@@ -4566,8 +4566,8 @@ var HELP=[
  {id:'hot',cat:'Candidates',title:'Hot List',kw:'hot star priority favourite',
   sum:'Click the star on any candidate row to add them to the Hot List. The Hot List page shows only them.',
   steps:[{t:'Open Hot List.',go:"nav('hotlist')",sel:".sbi[onclick*=\"nav('hotlist')\"]"}]},
- {id:'consultant',admin:1,cat:'Candidates',title:'Change a candidate\'s consultant',kw:'owner reassign consultant move candidate',
-  sum:'Admin and ops only. On the candidate\'s profile, find Consultant and press Change. Pick the new consultant. It is logged on their activity.',steps:[]},
+ {id:'consultant',cat:'Candidates',title:'Transfer a candidate to another consultant',kw:'owner reassign consultant move candidate transfer hand over',
+  sum:'Consultants: open one of your own candidates, find Consultant in the Team card and press Transfer. Pick who they go to and add a reason if you like. Admin and ops can change any candidate the same way (the link says Change). Live submissions, open chases and the next action go with the candidate. The new consultant and the admins are flagged, and it is logged on their activity.',steps:[]},
  {id:'consent',cat:'Candidates',title:'Record SMS consent or Do Not Contact',kw:'consent sms opt out do not contact dnc',
   sum:'SMS only goes to candidates with consent recorded. On their Profile tab, record consent. Marking someone Do Not Contact blocks SMS, promos, group sends and job matching.',steps:[]},
 
@@ -8015,57 +8015,81 @@ function cpAddActivity(cid){
   });
   renderCandPage();showToast('Logged');
 }
-// Owning consultant reassignment, one candidate at a time. Admin/ops only,
-// hard gated here as well as in the button that opens this, not just a UI
-// check. Only candidates.consultant_id changes. Submissions, contracts,
-// follow-ups and travel records carry no consultant field of their own,
-// they all hang off the candidate, so nothing else needs to move. Submitted
-// by on a submission is a separate, historical field set once at submit
-// time, this never touches it.
+// Owning consultant reassignment, one candidate at a time. Admin and ops can
+// move any candidate. A consultant can transfer a candidate they own to
+// another consultant (Dec 2026). Gated here as well as in the button that
+// opens this, not just a UI check. Only candidates.consultant_id changes.
+// Submissions, contracts, follow-ups and travel records carry no consultant
+// field of their own, they all hang off the candidate, so nothing else needs
+// to move. Submitted by on a submission is a separate, historical field set
+// once at submit time, this never touches it.
+function cpIsAdminOps(){return !!(CU&&(CU.role==='admin'||CU.role==='ops'));}
+function cpCanTransfer(c){
+  if(!CU||!c)return false;
+  if(cpIsAdminOps())return true;
+  return CU.role==='consultant'&&c.consultantId===CU.id;
+}
 function cpChangeConsultant(cid){
-  if(!CU||(CU.role!=='admin'&&CU.role!=='ops'))return;
   var c=candidates.find(function(x){return x.id===cid;});if(!c)return;
-  var cons=users.filter(function(u){return u.role==='consultant';});
-  var options=cons.map(function(u){return '<option value="'+u.id+'"'+(u.id===c.consultantId?' selected':'')+'>'+esc(u.name)+'</option>';}).join('');
+  if(!cpCanTransfer(c))return;
+  var self=!cpIsAdminOps();
+  var cons=users.filter(function(u){return u.role==='consultant'&&!(self&&u.id===CU.id);});
+  if(!cons.length){showToast('No other consultants to transfer to','err');return;}
+  var options=(self?'<option value="">Pick a consultant</option>':'')
+    +cons.map(function(u){return '<option value="'+u.id+'"'+(!self&&u.id===c.consultantId?' selected':'')+'>'+esc(u.name)+'</option>';}).join('');
+  var live=amLiveSubs(c).length;
+  var chases=followups.filter(function(f){return f.candidateId===c.id&&f.status==='Pending';}).length;
+  var carry=[];
+  if(live)carry.push(live+' live submission'+(live===1?'':'s'));
+  if(chases)carry.push(chases+' open chase'+(chases===1?'':'s'));
+  if(c.nextAction)carry.push('the next action');
   showConfirm({
-    title:'Change owning consultant',
-    message:'Reassigns '+c.name+' to a different consultant. Submissions already made keep their original submitted by record.',
-    extraHtml:'<div class="fg" style="margin-bottom:0"><label>Consultant</label><select id="cp-cons-select" style="border:none;box-shadow:var(--sh-b)">'+options+'</select></div>',
-    confirmLabel:'Change',
+    title:self?'Transfer '+c.name:'Change owning consultant',
+    message:(self?'Hands '+c.name+' over to another consultant. They become theirs straight away. ':'Reassigns '+c.name+' to a different consultant. ')
+      +(carry.length?'Going with them: '+carry.join(', ')+'. ':'')
+      +'Submissions already made keep their original submitted by record.',
+    extraHtml:'<div class="fg"><label>'+(self?'Transfer to':'Consultant')+'</label><select id="cp-cons-select" style="border:none;box-shadow:var(--sh-b)">'+options+'</select></div>'
+      +'<div class="fg" style="margin-bottom:0"><label>Reason (optional, shown to the new consultant)</label><input id="cp-cons-reason" maxlength="200" placeholder="e.g. Going on leave, better fit for WA roles" style="border:none;box-shadow:var(--sh-b)"></div>',
+    confirmLabel:self?'Transfer':'Change',
     danger:false
   },function(){
     var sel=document.getElementById('cp-cons-select');
-    var newId=sel?parseInt(sel.value):null;
-    if(!newId||newId===c.consultantId)return;
-    cpSaveConsultant(cid,newId);
+    var rs=document.getElementById('cp-cons-reason');
+    var newId=sel&&sel.value?parseInt(sel.value):null;
+    var reason=rs?rs.value.trim():'';
+    if(!newId){showToast('Pick a consultant to transfer to','err');return;}
+    if(newId===c.consultantId)return;
+    cpSaveConsultant(cid,newId,reason);
   });
 }
-function cpSaveConsultant(cid,newId){
-  if(!CU||(CU.role!=='admin'&&CU.role!=='ops'))return;
+function cpSaveConsultant(cid,newId,reason){
   var c=candidates.find(function(x){return x.id===cid;});if(!c)return;
+  if(!cpCanTransfer(c))return;
   if(c.consultantId===newId)return;
+  var self=!cpIsAdminOps();
   var oldId=c.consultantId;
   var oldU=uById(oldId),newU=uById(newId);
-  if(!newU)return;
+  if(!newU||newU.role!=='consultant')return;
   c.consultantId=newId;
   var now=new Date().toISOString();
-  var msg='Owning consultant changed from '+(oldU?oldU.name:'unassigned')+' to '+newU.name+'.';
+  var msg=(self?'Transferred by consultant from ':'Owning consultant changed from ')+(oldU?oldU.name:'unassigned')+' to '+newU.name+'.'+(reason?' Reason: '+reason:'');
   if(!c.activity)c.activity=[];
   c.activity.push({type:'System',content:msg,author:CU.name,ts:now,_synced:false});
-  showToast('Consultant changed');
+  showToast(self?'Transferred to '+newU.name:'Consultant changed');
   renderCandPage();updateBadges();
   sb.from('candidates').update({consultant_id:newId}).eq('id',cid).then(function(r){
     if(r.error){
       c.consultantId=oldId;
       c.activity=(c.activity||[]).filter(function(a){return a.ts!==now;});
-      showToast('Failed to change consultant, reverted','err');console.error(r.error);
+      showToast((self?'Transfer failed':'Failed to change consultant')+', reverted','err');console.error(r.error);
       renderCandPage();updateBadges();
       return;
     }
     sb.from('activity').insert({candidate_id:cid,entity_type:'candidate',entity_id:cid,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:now}).then(function(r2){
       if(r2.error)console.error('[DB] consultant change activity',r2.error);
     });
-    rippleConsultantChanged(c,oldId,newId);
+    rippleConsultantChanged(c,oldId,newId,reason);
+    if(self)amNotifyAdmins('reassigned',c.name+' transferred to '+newU.name,CU.name+' transferred '+c.name+' to '+newU.name+'.'+(reason?' Reason: '+reason:''),{candidate_id:c.id});
   });
 }
 function renderCpActivity(c){
@@ -8765,7 +8789,7 @@ function renderCandPage(){
     +'</div></div>';
   var teamHtml=(u||ad)?'<div class="facts-card">'
       +'<div class="card-section-title">Team</div>'
-      +(u?'<div class="team-row" style="justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><div class="team-avatar" style="background:'+(u.color||'var(--brand)')+'">'+esc(u.initials||'?')+'</div><div><div class="team-name">'+esc(u.name)+'</div><div class="team-role">Consultant</div></div></div>'+(isAdminOps?'<span class="dim-hover" style="font-size:11px;color:var(--brand);cursor:pointer;flex-shrink:0" onclick="cpChangeConsultant('+c.id+')">Change</span>':'')+'</div>':'')
+      +(u?'<div class="team-row" style="justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><div class="team-avatar" style="background:'+(u.color||'var(--brand)')+'">'+esc(u.initials||'?')+'</div><div><div class="team-name">'+esc(u.name)+'</div><div class="team-role">Consultant</div></div></div>'+(cpCanTransfer(c)?'<span class="dim-hover" style="font-size:11px;color:var(--brand);cursor:pointer;flex-shrink:0" onclick="cpChangeConsultant('+c.id+')">'+(isAdminOps?'Change':'Transfer')+'</span>':'')+'</div>':'')
       +(ad?'<div class="team-row"><div class="team-avatar" style="background:'+(ad.color||'#8B5CF6')+'">'+esc(ad.initials||'?')+'</div><div><div class="team-name">'+esc(ad.name)+'</div><div class="team-role">Admin</div></div></div>':'')
       +'</div>':'';
   var readinessHtml='<div class="facts-card">'
@@ -12931,7 +12955,7 @@ function amSubLabel(s){return (s.facility||'facility')+(s.ward?', '+s.ward:'');}
 // Row 2. Owning consultant changed: the new consultant is flagged with what
 // they now hold (open chases and the next action follow the candidate), and
 // the old consultant is told it has moved.
-function rippleConsultantChanged(c,oldId,newId){
+function rippleConsultantChanged(c,oldId,newId,reason){
   var chases=followups.filter(function(f){return f.candidateId===c.id&&f.status==='Pending';}).length;
   var live=amLiveSubs(c);
   var bits=[];
@@ -12940,7 +12964,7 @@ function rippleConsultantChanged(c,oldId,newId){
   if(c.nextAction)bits.push('next action: '+c.nextAction+(c.nextActionDue?' (due '+fmt(c.nextActionDue)+')':''));
   var newU=uById(newId);
   return Promise.all([
-    amNotify(newId,'assigned','Candidate moved to you: '+c.name,'Reassigned by '+CU.name+'. '+(bits.length?'Now yours: '+bits.join(', ')+'.':'Nothing open on them right now.'),{candidate_id:c.id}),
+    amNotify(newId,'assigned','Candidate moved to you: '+c.name,'Reassigned by '+CU.name+'. '+(reason?'Reason: '+reason+'. ':'')+(bits.length?'Now yours: '+bits.join(', ')+'.':'Nothing open on them right now.'),{candidate_id:c.id}),
     amNotify(oldId,'reassigned',c.name+' moved to '+(newU?newU.name:'another consultant'),'Reassigned by '+CU.name+'. Their chases and next action go with them.',{candidate_id:c.id})
   ]);
 }

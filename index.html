@@ -427,6 +427,22 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .cp-sec.cp-closed .cp-arr{transform:rotate(-90deg)}
 .cp-sec.cp-closed .cp-sec-body{display:none}
 .cp-sec-body{padding:14px 16px;border-top:1px solid var(--border)}
+.cp-fold-chev{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:var(--t3);transition:transform .15s,background .15s;flex-shrink:0}
+.cp-fold-chev svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.cp-sec-hdr:hover .cp-fold-chev,.cp-fold-title:hover .cp-fold-chev{background:var(--brand-l);color:var(--brand)}
+.cp-closed .cp-fold-chev{transform:rotate(-90deg)}
+.cp-fold-title{display:flex!important;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.facts-card.cp-closed>:not(.cp-fold-title){display:none!important}
+.facts-card.cp-closed .cp-fold-title{margin-bottom:0}
+.cp-closed .cp-sec-title-count{display:inline}
+.cp-fold-all{margin-left:auto;align-self:center;font-size:11px;color:var(--t2);background:none;border:0.5px solid var(--border);border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.cp-fold-all:hover{color:var(--brand);border-color:var(--brand)}
+.cp-xfer-btn{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:6px 11px;border-radius:8px;border:1px solid var(--brand);color:var(--brand);background:var(--surface);cursor:pointer;font-family:inherit;flex-shrink:0}
+.cp-xfer-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.cp-xfer-btn:hover{background:var(--brand);color:#fff}
+.cp-xfer-btn.on-cover{background:var(--brand);color:#fff}
+.cp-mr-more{display:block;width:100%;margin-top:2px;padding:8px;font-size:11px;font-weight:500;color:var(--brand);background:var(--bg);border:1px dashed var(--border);border-radius:8px;cursor:pointer;font-family:inherit}
+.cp-mr-more:hover{border-color:var(--brand)}
 .cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
 .cp-cell{font-size:11px}
 .cp-lbl{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);margin-bottom:2px}
@@ -5855,7 +5871,7 @@ function openCandPageAt(id,section,flashId){
   openCandPage(id,_tabFor[section]||'overview');
   setTimeout(function(){
     var el=document.getElementById('cps-'+section);
-    if(el)el.scrollIntoView({behavior:'smooth'});
+    if(el){cpFoldOpen(el);el.scrollIntoView({behavior:'smooth'});}
     if(flashId)setTimeout(function(){flashElement(flashId);},80);
   },150);
 }
@@ -5973,6 +5989,78 @@ function cpSec(id,title,body,actHtml,badge){
     +'<div class="cp-sec-body">'+body+'</div>'
     +'</div>';
 }
+// Candidate page folding (Dec 2026). Every section and card on the tab can be
+// folded from its header. What you fold stays folded on every candidate, in
+// this browser, until you open it again. A section being edited always shows.
+var CP_FOLD_KEY='cc_cp_fold',cpMrAll=false,cpMrAllFor=null;
+var CP_CHEV='<span class="cp-fold-chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>';
+function cpFoldState(){try{return JSON.parse(localStorage.getItem(CP_FOLD_KEY)||'{}')||{};}catch(e){return {};}}
+function cpFoldSave(st){try{localStorage.setItem(CP_FOLD_KEY,JSON.stringify(st));}catch(e){}}
+function cpFoldItems(){
+  var wrap=document.getElementById('cp-content');if(!wrap)return [];
+  var out=[];
+  Array.prototype.forEach.call(wrap.children,function(el){
+    if(el.classList.contains('cp-sec')){
+      var h=el.querySelector('.cp-sec-hdr');if(h)out.push({el:el,hdr:h,key:el.id,edit:cpEditing&&el.id==='cps-'+cpEditing});
+    } else if(el.classList.contains('facts-card')){
+      var t=el.querySelector('.card-section-title');
+      if(t)out.push({el:el,hdr:t,key:'fc-'+t.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'),edit:false});
+    }
+  });
+  return out;
+}
+function cpFoldInit(){
+  var st=cpFoldState();
+  cpFoldItems().forEach(function(it){
+    if(it.el.classList.contains('facts-card'))it.hdr.classList.add('cp-fold-title');
+    if(!it.hdr.querySelector('.cp-fold-chev')){
+      var acts=it.hdr.querySelector('.cp-sec-acts');
+      (acts||it.hdr).insertAdjacentHTML('beforeend',CP_CHEV);
+    }
+    it.el.classList.toggle('cp-closed',!!st[it.key]&&!it.edit);
+    it.hdr.onclick=function(e){
+      if(e.target.closest('button:not(.cp-fold-chev),a,input,select,textarea,label'))return;
+      var s2=cpFoldState(),closed=!it.el.classList.contains('cp-closed');
+      if(it.edit&&closed)return;
+      it.el.classList.toggle('cp-closed',closed);
+      if(closed)s2[it.key]=1;else delete s2[it.key];
+      cpFoldSave(s2);cpFoldAllLabel();
+    };
+  });
+  // Matched roles: best 3 first, the rest behind a button.
+  var mr=document.getElementById('cp-mr-list');
+  if(mr){
+    if(cpMrAllFor!==curCandId){cpMrAll=false;cpMrAllFor=curCandId;}
+    var cards=Array.prototype.filter.call(mr.children,function(x){return x.classList.contains('row-hover');});
+    if(cards.length>3){
+      cards.forEach(function(x,i){x.style.display=(cpMrAll||i<3)?'':'none';});
+      mr.insertAdjacentHTML('beforeend','<button class="cp-mr-more" onclick="cpMrAll=!cpMrAll;renderCandPage()">'+(cpMrAll?'Show top 3 only':'Show all '+cards.length+' matched roles')+'</button>');
+    }
+  }
+  // Collapse all / Expand all, on the right of the tab bar.
+  var bar=document.querySelector('#page .cp-tabbar');
+  if(bar&&!bar.querySelector('.cp-fold-all')&&cpFoldItems().length>1)bar.insertAdjacentHTML('beforeend','<button class="cp-fold-all" onclick="cpFoldAll()"></button>');
+  cpFoldAllLabel();
+}
+// Jumping to a section from elsewhere opens it for this visit only, the saved
+// fold choice is left alone.
+function cpFoldOpen(el){if(el&&el.classList.contains('cp-closed')){el.classList.remove('cp-closed');cpFoldAllLabel();}}
+function cpFoldAllLabel(){
+  var b=document.querySelector('#page .cp-fold-all');if(!b)return;
+  var items=cpFoldItems();
+  var anyOpen=items.some(function(it){return !it.el.classList.contains('cp-closed')&&!it.edit;});
+  b.textContent=anyOpen?'Collapse all':'Expand all';
+}
+function cpFoldAll(){
+  var items=cpFoldItems(),st=cpFoldState();
+  var close=items.some(function(it){return !it.el.classList.contains('cp-closed')&&!it.edit;});
+  items.forEach(function(it){
+    if(close&&it.edit)return;
+    it.el.classList.toggle('cp-closed',close);
+    if(close)st[it.key]=1;else delete st[it.key];
+  });
+  cpFoldSave(st);cpFoldAllLabel();
+}
 function setCpTab(t){
   cpTab=t;history.replaceState(null,'','#candidate/'+curCandId+'/'+t);
   if(t==='messages'){var c=candidates.find(function(x){return x.id===curCandId;});if(c)msgMarkThreadRead(c);}
@@ -5983,7 +6071,7 @@ function cpScrollTo(id){
   var t=_tabFor[id]||'overview';
   if(cpTab!==t){cpTab=t;history.replaceState(null,'','#candidate/'+curCandId+'/'+t);}
   renderCandPage();
-  setTimeout(function(){var el=document.getElementById('cps-'+id);if(el)el.scrollIntoView({behavior:'smooth'});},60);
+  setTimeout(function(){var el=document.getElementById('cps-'+id);if(el){cpFoldOpen(el);el.scrollIntoView({behavior:'smooth'});}},60);
 }
 function cpNavA(id,label){return'<a class="cp-nav-a" onclick="event.preventDefault();cpScrollTo(\''+id+'\')">'+label+'</a>';}
 
@@ -8934,7 +9022,7 @@ function renderCandPage(){
     +'</div></div>';
   var teamHtml=(u||ad)?'<div class="facts-card">'
       +'<div class="card-section-title">Team</div>'
-      +(u?'<div class="team-row" style="justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><div class="team-avatar" style="background:'+(u.color||'var(--brand)')+'">'+esc(u.initials||'?')+'</div><div><div class="team-name">'+esc(u.name)+'</div><div class="team-role">'+(u.role==='cover'?(uById(c.coverFrom)?'Usually '+esc(uById(c.coverFrom).name):'Shared by the team'):'Consultant')+'</div></div></div>'+(cpCanTransfer(c)?'<span class="dim-hover" style="font-size:11px;color:var(--brand);cursor:pointer;flex-shrink:0" onclick="cpChangeConsultant('+c.id+')">'+(u.role==='cover'&&!isAdminOps?'Pick up':isAdminOps?'Change':'Transfer')+'</span>':'')+'</div>':'')
+      +(u?'<div class="team-row" style="justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><div class="team-avatar" style="background:'+(u.color||'var(--brand)')+'">'+esc(u.initials||'?')+'</div><div><div class="team-name">'+esc(u.name)+'</div><div class="team-role">'+(u.role==='cover'?(uById(c.coverFrom)?'Usually '+esc(uById(c.coverFrom).name):'Shared by the team'):'Consultant')+'</div></div></div>'+(cpCanTransfer(c)?'<button class="cp-xfer-btn'+(u.role==='cover'?' on-cover':'')+'" onclick="cpChangeConsultant('+c.id+')"><svg viewBox="0 0 24 24"><path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/></svg>'+(u.role==='cover'&&!isAdminOps?'Pick up':'Transfer')+'</button>':'')+'</div>':'')
       +(ad?'<div class="team-row"><div class="team-avatar" style="background:'+(ad.color||'#8B5CF6')+'">'+esc(ad.initials||'?')+'</div><div><div class="team-name">'+esc(ad.name)+'</div><div class="team-role">Admin</div></div></div>':'')
       +'</div>':'';
   var readinessHtml='<div class="facts-card">'
@@ -8954,10 +9042,6 @@ function renderCandPage(){
       ?'<div style="font-size:12px;line-height:1.6;white-space:pre-wrap">'+esc(c.spiel)+'</div>'
       :'<div style="color:var(--t3);font-size:11px;font-style:italic;padding:8px 12px;background:var(--bg);border-radius:5px">No spiel written yet, add one to use in submission packages.</div>')
     +'</div></div>'
-    +'<div class="cp-cell cp-full" style="margin-bottom:8px">'
-    +'<div class="cp-lbl" style="margin-bottom:8px">MATCHED ROLES</div>'
-    +matchedRolesHtml
-    +'</div>'
     +'<div class="cp-grid">'
     +cpCell('AVAILABLE',c.availableFrom?fmt(c.availableFrom):'<em style="color:var(--t3)">TBC</em>')
     +cpCell('BLOCK PREF',c.preferredBlockLength?c.preferredBlockLength+' weeks':'Flexible')
@@ -9188,7 +9272,9 @@ function renderCandPage(){
       +'<div class="mt-rail">'+mtShellHtml()+'</div>'
       +'</div>';
   } else {
+    var _mrN=(matchedRolesHtml.match(/class="row-hover"/g)||[]).length;
     tabContent=cpSec('overview','Overview',cpEditing==='overview'?ovEdit:ovView)
+      +cpSec('matched','Matched roles','<div id="cp-mr-list">'+matchedRolesHtml+'</div>','',_mrN?_mrN+' open':'')
       +keyFactsHtml+teamHtml+readinessHtml;
   }
 
@@ -9196,8 +9282,9 @@ function renderCandPage(){
     +heroHtml
     +glanceRowHtml
     +tabBar
-    +'<div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">'+tabContent+'</div>'
+    +'<div id="cp-content" style="margin-top:16px;display:flex;flex-direction:column;gap:10px">'+tabContent+'</div>'
     +'</div>';
+  cpFoldInit();
   // mtShellHtml only writes the rail's three empty containers, so this has to
   // run once the HTML above is in the document, exactly as renderMessagesHub
   // does it. Passing this page's candidate keeps the rail off the hub's own

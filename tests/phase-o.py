@@ -39,9 +39,9 @@ with sync_playwright() as p:
     check('cover view lists them',pg.evaluate("vc().length")==len(ids),pg.evaluate("vc().length"))
     one=ids[0]
     pg.evaluate("openCandPage(%d)"%one);pg.wait_for_timeout(800)
-    check('Pick up link shows',pg.locator("span:text-is('Pick up')").count()==1)
+    check('Pick up link shows',pg.locator("button.cp-xfer-btn:has-text('Pick up')").count()==1)
     check('Usually Priya shown',pg.locator("text=Usually Priya Nair").count()>=1)
-    pg.locator("span:text-is('Pick up')").click();pg.wait_for_timeout(300)
+    pg.locator("button.cp-xfer-btn:has-text('Pick up')").click();pg.wait_for_timeout(300)
     check('defaults to Dan',pg.evaluate("document.getElementById('cp-cons-select').value")==str(pg.evaluate("CU.id")))
     click_btn(pg,'Transfer');pg.wait_for_timeout(2500)
     dan=pg.evaluate("CU.id")

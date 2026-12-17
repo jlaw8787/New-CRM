@@ -1421,7 +1421,7 @@ var KS=["Draft","Sent","Signed","Active","Expiring","Completed","Cancelled"];
 var EX=["Flight","Accommodation","Hire Car / Transport","Travel Allowance / Per Diem","Expense Reimbursement","Uniform / Equipment","Other"];
 var NC={"Note":"#3b1a6e","Call":"#0a7a72","Email":"#0050c8","Meeting":"#8a3800","System":"#454e68"};
 var NB={"Note":"#f2edfb","Call":"#e3f5f3","Email":"#e5efff","Meeting":"#fff0e5","System":"#f0f1f5"};
-var ROLES={"ops":"Operations Manager","consultant":"Consultant","admin":"Admin"};
+var ROLES={"ops":"Operations Manager","consultant":"Consultant","admin":"Admin","cover":"Leave Cover"};
 
 // STATE/REGION RATES
 var SR={
@@ -1755,6 +1755,12 @@ function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").
 // (backslash isn't an HTML entity) and is valid JS inside the single-quoted string.
 function jsAttrEsc(s){return String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");}
 function uById(id){return users.find(function(u){return u.id===id;});}
+// Leave Cover (Dec 2026): a shared placeholder account (role 'cover') that
+// candidates are parked with while their consultant is away. Nobody logs in
+// as it. candidates.cover_from remembers who they belong to.
+function coverUser(){return users.find(function(u){return u.role==='cover';})||null;}
+function isCover(id){var u=id==null?null:uById(id);return !!(u&&u.role==='cover');}
+function coverCands(){var cu=coverUser();return cu?candidates.filter(function(c){return c.consultantId===cu.id;}):[];}
 
 // A document whose expiry date has passed is Expired, whatever its stored
 // status says. Read from the date everywhere, so the Compliance tab, the
@@ -2192,6 +2198,7 @@ function subFiltPrune(options,current,storageKey){
 var dashActType="All",dashActCons="All";
 function vc(){
   if(!CU)return[];
+  if(VCon!=null&&isCover(VCon))return candidates.filter(function(c){return c.consultantId===VCon;});
   if(CU.role==="ops")return VCon?candidates.filter(function(c){return c.consultantId===VCon;}):candidates;
   if(CU.role==="consultant")return candidates.filter(function(c){return c.consultantId===CU.id;});
   if(CU.role==="admin"){var cs=candidates.filter(function(c){return CU.adminFor.indexOf(c.consultantId)>=0;});if(VCon)cs=cs.filter(function(c){return c.consultantId===VCon;});return cs;}
@@ -2448,7 +2455,7 @@ async function tryResumeSession(){
     return false;
   }
 }
-function initLogin(){var sel=document.getElementById("l-sel");users.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" · "+ROLES[u.role];sel.appendChild(o);});}
+function initLogin(){var sel=document.getElementById("l-sel");users.forEach(function(u){if(u.role==="cover")return;var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" · "+ROLES[u.role];sel.appendChild(o);});}
 function lPrev(){var id=parseInt(document.getElementById("l-sel").value);var u=users.find(function(x){return x.id===id;});var div=document.getElementById("l-prev");if(!u){div.innerHTML="";return;}var rc={ops:"b-pu",consultant:"b-bl",admin:"b-tl"}[u.role]||"b-gr";var rl={ops:"Full platform, all candidates, team, settings",consultant:"Your pipeline, targets and alerts",admin:"Candidates across assigned consultants"}[u.role]||"";div.innerHTML='<span class="badge '+rc+'" style="margin-bottom:4px;display:inline-block">'+ROLES[u.role]+'</span><div style="font-size:10px;color:var(--t3)">'+rl+'</div>';}
 // Shared post-login path, same steps doLogin() always ran, extracted so
 // the auth path (stage 3) can reuse it instead of duplicating it. Sets CU
@@ -2489,6 +2496,8 @@ function routeFromHash(){
 var pageScrollY={};
 var NO_SCROLL_MEMORY={candidateprofile:1,facilityprofile:1};
 function nav(pg){
+  // The Leave Cover view only lives on the candidate list and profile.
+  if(pg!=="candidates"&&pg!=="candidateprofile"&&VCon!=null&&isCover(VCon))VCon=CU&&CU.role==="consultant"?CU.id:null;
   if(!NO_SCROLL_MEMORY[curPage])pageScrollY[curPage]=window.scrollY;
   if(curPage==="home"&&pg!=="home")mbCollapsed=true;
   // The notes panel belongs to one facility. Leaving that page closes it, so
@@ -3247,7 +3256,15 @@ function renderCandidates(){
   });
   document.getElementById("tb-h").textContent="Candidates";
   document.getElementById("tb-s").textContent=filtered.length+(phF!=="All"||srchQ?" of ":"")+( (phF!=="All"||srchQ)?cands.length+" total":"total");
-  document.getElementById("tb-r").innerHTML='<button class="btn btn-p" onclick="openNewCand()">+ Add Candidate</button>';
+  var _cu=coverUser(),_onCov=!!(_cu&&VCon===_cu.id),_covN=coverCands().length;
+  var _mineBack=CU.role==='consultant'?coverCands().filter(function(c){return c.coverFrom===CU.id;}).length:0;
+  var _mineN=CU.role==='consultant'?candidates.filter(function(c){return c.consultantId===CU.id;}).length:0;
+  if(_onCov)document.getElementById("tb-s").textContent+=' on Leave Cover';
+  document.getElementById("tb-r").innerHTML='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'
+    +(_cu&&(_covN||_onCov)?'<button class="btn '+(_onCov?'btn-p':'btn-g')+'" onclick="ccSetCoverView('+(_onCov?'false':'true')+')" title="Candidates parked while their consultant is away">'+(_onCov?'Back to '+(CU.role==='consultant'?'mine':'all'):'Leave Cover ('+_covN+')')+'</button>':'')
+    +(_mineBack?'<button class="btn btn-g" onclick="ccBringBack()">Bring mine back ('+_mineBack+')</button>':'')
+    +(_cu&&_mineN&&!_onCov?'<button class="btn btn-g" onclick="ccGoOnLeave()">Going on leave</button>':'')
+    +'<button class="btn btn-p" onclick="openNewCand()">+ Add Candidate</button></div>';
 
   // Pipeline strip, fixed: was using literal 'p' instead of substituting
   // phase value. Direction C: soft stage fill and dark text from PC_SOFT,
@@ -4568,6 +4585,10 @@ var HELP=[
   steps:[{t:'Open Hot List.',go:"nav('hotlist')",sel:".sbi[onclick*=\"nav('hotlist')\"]"}]},
  {id:'consultant',cat:'Candidates',title:'Transfer a candidate to another consultant',kw:'owner reassign consultant move candidate transfer hand over',
   sum:'Consultants: open one of your own candidates, find Consultant in the Team card and press Transfer. Pick who they go to and add a reason if you like. Admin and ops can change any candidate the same way (the link says Change). Live submissions, open chases and the next action go with the candidate. The new consultant and the admins are flagged, and it is logged on their activity.',steps:[]},
+ {id:'leavecover',cat:'Candidates',title:'Going on leave (Leave Cover)',kw:'leave cover holiday away annual leave park ghost dummy bring back',
+  sum:'Before you go: Candidates page, press Going on leave. All your candidates park with Leave Cover, a shared account nobody logs in as. While you are away the team opens Candidates, presses Leave Cover, and on any candidate presses Pick up to take them on. When you are back, press Bring mine back. Only the ones still on Leave Cover come back, anyone a colleague picked up stays with them.',steps:[{t:'Open Candidates.',go:"VCon=null;nav('candidates')"}]},
+ {id:'transferall',admin:1,cat:'Candidates',title:'Transfer all of someone\'s candidates',kw:'transfer all finish up leaving resign bulk move hand over',
+  sum:'Admin and ops: Settings, find the person, press Transfer all. Pick who gets them (or Leave Cover for now) and add a reason. Everything moves in one go. If they have finished up, open them after and delete the user.',steps:[{t:'Open Settings.',go:"nav('settings')"}]},
  {id:'consent',cat:'Candidates',title:'Record SMS consent or Do Not Contact',kw:'consent sms opt out do not contact dnc',
   sum:'SMS only goes to candidates with consent recorded. On their Profile tab, record consent. Marking someone Do Not Contact blocks SMS, promos, group sends and job matching.',steps:[]},
 
@@ -4835,7 +4856,7 @@ function renderStateGuide(){
 function _renderStateGuideFull(){document.getElementById("tb-h").textContent="State Guide";document.getElementById("tb-s").textContent="Regions, requirements, paperwork, FAQs and pay by state";document.getElementById("tb-r").innerHTML='<button class="btn" onclick="window.open(\'state-guide.html\',\'_blank\',\'noopener\')">Open full screen</button>';var pg=document.getElementById("page");var top=pg.getBoundingClientRect().top+window.scrollY;pg.innerHTML='<iframe id="sg-frame" src="state-guide.html" title="State Guide" style="display:block;width:100%;height:calc(100vh - '+Math.round(top+24)+'px);min-height:560px;border:1px solid var(--border);border-radius:12px;background:#fff"></iframe>';}
 function renderRateRef(){document.getElementById("tb-h").textContent="Rate Reference";document.getElementById("tb-s").textContent="State health regions, loadings, per diems and band rate guides";document.getElementById("tb-r").innerHTML="";var stateCards=Object.entries(SR).map(function(entry){var sk=entry[0];var st=entry[1];var regionBlocks=Object.entries(st.regions).map(function(re){var rk=re[0];var rd=re[1];return'<div style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap"><span style="font-size:12px;font-weight:500">'+esc(rk)+'</span><span class="badge b-pu">'+rd.hours+'hr/wk</span>'+(rd.loading?'<span class="badge b-rd">'+rd.loading+'% loading</span>':"")+(rd.pd?'<span class="badge b-tl">$'+rd.pd+'/day per diem</span>':"")+'</div><div style="font-size:10px;color:var(--t3);margin-bottom:8px;font-style:italic">'+esc(rd.note)+'</div><table class="btbl"><thead><tr><th>Band</th><th style="text-align:center">Base rate</th>'+(rd.loading?'<th style="text-align:center">With '+rd.loading+'% loading</th>':"")+'</tr></thead><tbody>'+rd.bands.map(function(b){return'<tr><td style="font-weight:500;font-size:11px">'+esc(b.b)+'</td><td class="br">$'+b.mn+' to $'+b.mx+'/hr</td>'+(rd.loading?'<td class="bl">$'+Math.round(b.mn*(1+rd.loading/100))+' to $'+Math.round(b.mx*(1+rd.loading/100))+'/hr</td>':"")+'</tr>';}).join("")+'</tbody></table></div>';}).join('<hr style="border:none;border-top:1px solid var(--border);margin:14px 0">');return'<div class="card" style="margin-bottom:16px"><div class="card-hd"><div class="card-title"><span class="dot" style="background:'+st.color+'"></span>'+esc(st.label)+'</div><span style="font-size:10px;color:var(--t3)">'+Object.keys(st.regions).length+' regions</span></div><div style="padding:16px">'+regionBlocks+'</div></div>';}).join("");document.getElementById("page").innerHTML='<div class="callout c-amber" style="margin-bottom:16px">'+I.warn+' Indicative rate guidance only. Confirm against the current enterprise agreement before issuing any contract.</div>'+stateCards;}
 
-function renderSettings(){document.getElementById("tb-h").textContent="Settings";document.getElementById("tb-s").textContent="Users, roles and targets";document.getElementById("tb-r").innerHTML='<button class="btn btn-p" onclick="openUserModal()">Add user</button>';var rows=users.map(function(u){return'<tr onclick="openUserModal('+u.id+')" style="cursor:pointer">'+'<td><div style="display:flex;align-items:center;gap:8px"><div style="width:24px;height:24px;border-radius:8px;background:'+u.color+';display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:500;color:#fff">'+u.initials+'</div><span class="cp">'+esc(u.name)+'</span></div></td>'+'<td><span class="badge '+({ops:"b-pu",consultant:"b-bl",admin:"b-tl"}[u.role]||"b-gr")+'">'+ROLES[u.role]+'</span></td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.role==="admin"?users.filter(function(c){return u.adminFor.indexOf(c.id)>=0;}).map(function(c){return c.name;}).join(", ")||"None":"-")+'</td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.targets&&u.targets.p||0)+' pl &middot; '+(u.targets&&u.targets.s||0)+' sub &middot; $'+Math.round(((u.targets&&u.targets.rev)||0)/1000)+'k</td>'+'<td><button class="btn btn-g btn-xs" onclick="event.stopPropagation();openUserModal('+u.id+')">Edit</button></td>'+'</tr>';}).join("");document.getElementById("page").innerHTML='<div class="card"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Admin for</th><th>Targets</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+'<div class="card" style="margin-top:16px;padding:16px"><div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--t3);margin-bottom:12px">Data tools</div><div style="display:flex;gap:10px;align-items:center"><button class="btn btn-p" onclick="seedDatabase()">Seed sandbox data</button><span id="seed-status" style="font-size:11px;color:var(--t3)"></span></div><div style="font-size:10px;color:var(--t3);margin-top:8px">Inserts the 6 original test candidates with activity, submissions, contracts and travel records. Only use on an empty candidates table.</div></div>';}
+function renderSettings(){document.getElementById("tb-h").textContent="Settings";document.getElementById("tb-s").textContent="Users, roles and targets";document.getElementById("tb-r").innerHTML='<button class="btn btn-p" onclick="openUserModal()">Add user</button>';var rows=users.map(function(u){return'<tr'+(u.role==='cover'?'':' onclick="openUserModal('+u.id+')" style="cursor:pointer"')+'>'+'<td><div style="display:flex;align-items:center;gap:8px"><div style="width:24px;height:24px;border-radius:8px;background:'+u.color+';display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:500;color:#fff">'+u.initials+'</div><span class="cp">'+esc(u.name)+'</span></div></td>'+'<td><span class="badge '+({ops:"b-pu",consultant:"b-bl",admin:"b-tl",cover:"b-gr"}[u.role]||"b-gr")+'">'+ROLES[u.role]+'</span></td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.role==="admin"?users.filter(function(c){return u.adminFor.indexOf(c.id)>=0;}).map(function(c){return c.name;}).join(", ")||"None":"-")+'</td>'+'<td style="font-size:10px;color:var(--t3)">'+(u.targets&&u.targets.p||0)+' pl &middot; '+(u.targets&&u.targets.s||0)+' sub &middot; $'+Math.round(((u.targets&&u.targets.rev)||0)/1000)+'k</td>'+'<td style="white-space:nowrap">'+((u.role==='consultant'||u.role==='cover')&&candidates.some(function(c){return c.consultantId===u.id;})?'<button class="btn btn-g btn-xs" onclick="event.stopPropagation();ccTransferAll('+u.id+')">Transfer all ('+candidates.filter(function(c){return c.consultantId===u.id;}).length+')</button> ':'')+(u.role==='cover'?'':'<button class="btn btn-g btn-xs" onclick="event.stopPropagation();openUserModal('+u.id+')">Edit</button>')+'</td>'+'</tr>';}).join("");document.getElementById("page").innerHTML='<div class="card"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Admin for</th><th>Targets</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+'<div class="card" style="margin-top:16px;padding:16px"><div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--t3);margin-bottom:12px">Data tools</div><div style="display:flex;gap:10px;align-items:center"><button class="btn btn-p" onclick="seedDatabase()">Seed sandbox data</button><span id="seed-status" style="font-size:11px;color:var(--t3)"></span></div><div style="font-size:10px;color:var(--t3);margin-top:8px">Inserts the 6 original test candidates with activity, submissions, contracts and travel records. Only use on an empty candidates table.</div></div>';}
 var EC=null,ECid=null;
 // CANDIDATE MODAL
 var MTab="Profile";
@@ -8027,37 +8048,57 @@ function cpIsAdminOps(){return !!(CU&&(CU.role==='admin'||CU.role==='ops'));}
 function cpCanTransfer(c){
   if(!CU||!c)return false;
   if(cpIsAdminOps())return true;
-  return CU.role==='consultant'&&c.consultantId===CU.id;
+  if(CU.role!=='consultant')return false;
+  // A consultant can move their own candidates, and pick up any candidate
+  // parked with Leave Cover.
+  return c.consultantId===CU.id||isCover(c.consultantId);
+}
+// Who a candidate can be moved to: every consultant plus Leave Cover, minus
+// the current owner. A consultant does not see themselves unless they are
+// picking someone up from Leave Cover.
+function cpTransferTargets(c){
+  var self=!cpIsAdminOps();
+  var onCover=isCover(c.consultantId);
+  var list=users.filter(function(u){
+    if(u.id===c.consultantId)return false;
+    if(u.role==='cover')return true;
+    if(u.role!=='consultant')return false;
+    return !(self&&!onCover&&u.id===CU.id);
+  });
+  return list.sort(function(x,y){return (x.role==='cover')-(y.role==='cover');});
 }
 function cpChangeConsultant(cid){
   var c=candidates.find(function(x){return x.id===cid;});if(!c)return;
   if(!cpCanTransfer(c))return;
   var self=!cpIsAdminOps();
-  var cons=users.filter(function(u){return u.role==='consultant'&&!(self&&u.id===CU.id);});
-  if(!cons.length){showToast('No other consultants to transfer to','err');return;}
-  var options=(self?'<option value="">Pick a consultant</option>':'')
-    +cons.map(function(u){return '<option value="'+u.id+'"'+(!self&&u.id===c.consultantId?' selected':'')+'>'+esc(u.name)+'</option>';}).join('');
+  var onCover=isCover(c.consultantId);
+  var cons=cpTransferTargets(c);
+  if(!cons.length){showToast('No one to transfer to','err');return;}
+  var pick=onCover?(self?CU.id:(c.coverFrom&&uById(c.coverFrom)&&uById(c.coverFrom).role==='consultant'?c.coverFrom:null)):null;
+  var options=(pick==null?'<option value="">Pick who they go to</option>':'')
+    +cons.map(function(u){return '<option value="'+u.id+'"'+(u.id===pick?' selected':'')+'>'+esc(u.role==='cover'?'Leave Cover (park while away)':u.name+(onCover&&u.id===c.coverFrom?' (usual consultant)':''))+'</option>';}).join('');
   var live=amLiveSubs(c).length;
   var chases=followups.filter(function(f){return f.candidateId===c.id&&f.status==='Pending';}).length;
   var carry=[];
   if(live)carry.push(live+' live submission'+(live===1?'':'s'));
   if(chases)carry.push(chases+' open chase'+(chases===1?'':'s'));
   if(c.nextAction)carry.push('the next action');
+  var owner=uById(c.coverFrom);
   showConfirm({
-    title:self?'Transfer '+c.name:'Change owning consultant',
-    message:(self?'Hands '+c.name+' over to another consultant. They become theirs straight away. ':'Reassigns '+c.name+' to a different consultant. ')
+    title:onCover?c.name+' is on Leave Cover':(self?'Transfer '+c.name:'Change owning consultant'),
+    message:(onCover?'Parked while '+(owner?owner.name:'their consultant')+' is away. Pick who takes them now. ':self?'Hands '+c.name+' over. They move straight away. ':'Reassigns '+c.name+' to someone else. ')
       +(carry.length?'Going with them: '+carry.join(', ')+'. ':'')
       +'Submissions already made keep their original submitted by record.',
-    extraHtml:'<div class="fg"><label>'+(self?'Transfer to':'Consultant')+'</label><select id="cp-cons-select" style="border:none;box-shadow:var(--sh-b)">'+options+'</select></div>'
-      +'<div class="fg" style="margin-bottom:0"><label>Reason (optional, shown to the new consultant)</label><input id="cp-cons-reason" maxlength="200" placeholder="e.g. Going on leave, better fit for WA roles" style="border:none;box-shadow:var(--sh-b)"></div>',
-    confirmLabel:self?'Transfer':'Change',
+    extraHtml:'<div class="fg"><label>Transfer to</label><select id="cp-cons-select" style="border:none;box-shadow:var(--sh-b)">'+options+'</select></div>'
+      +'<div class="fg" style="margin-bottom:0"><label>Reason (optional, shown to the new consultant)</label><input id="cp-cons-reason" maxlength="200" placeholder="e.g. On leave until 6 Jan" style="border:none;box-shadow:var(--sh-b)"></div>',
+    confirmLabel:'Transfer',
     danger:false
   },function(){
     var sel=document.getElementById('cp-cons-select');
     var rs=document.getElementById('cp-cons-reason');
     var newId=sel&&sel.value?parseInt(sel.value):null;
     var reason=rs?rs.value.trim():'';
-    if(!newId){showToast('Pick a consultant to transfer to','err');return;}
+    if(!newId){showToast('Pick who they go to','err');return;}
     if(newId===c.consultantId)return;
     cpSaveConsultant(cid,newId,reason);
   });
@@ -8066,22 +8107,26 @@ function cpSaveConsultant(cid,newId,reason){
   var c=candidates.find(function(x){return x.id===cid;});if(!c)return;
   if(!cpCanTransfer(c))return;
   if(c.consultantId===newId)return;
-  var self=!cpIsAdminOps();
-  var oldId=c.consultantId;
+  var oldId=c.consultantId,oldCoverFrom=c.coverFrom||null;
   var oldU=uById(oldId),newU=uById(newId);
-  if(!newU||newU.role!=='consultant')return;
-  c.consultantId=newId;
+  if(!newU||(newU.role!=='consultant'&&newU.role!=='cover'))return;
+  var toCover=newU.role==='cover';
+  var newCoverFrom=toCover?(isCover(oldId)?oldCoverFrom:oldId):null;
+  c.consultantId=newId;c.coverFrom=newCoverFrom;
   var now=new Date().toISOString();
-  var msg=(self?'Transferred by consultant from ':'Owning consultant changed from ')+(oldU?oldU.name:'unassigned')+' to '+newU.name+'.'+(reason?' Reason: '+reason:'');
+  var msg=toCover?'Parked with Leave Cover'+(oldU?' while '+oldU.name+' is away':'')+'.'
+    :isCover(oldId)?'Picked up from Leave Cover by '+newU.name+'.'
+    :'Transferred from '+(oldU?oldU.name:'unassigned')+' to '+newU.name+'.';
+  if(reason)msg+=' Reason: '+reason;
   if(!c.activity)c.activity=[];
   c.activity.push({type:'System',content:msg,author:CU.name,ts:now,_synced:false});
-  showToast(self?'Transferred to '+newU.name:'Consultant changed');
+  showToast(toCover?'Parked with Leave Cover':'Transferred to '+newU.name);
   renderCandPage();updateBadges();
-  sb.from('candidates').update({consultant_id:newId}).eq('id',cid).then(function(r){
+  sb.from('candidates').update({consultant_id:newId,cover_from:newCoverFrom}).eq('id',cid).then(function(r){
     if(r.error){
-      c.consultantId=oldId;
+      c.consultantId=oldId;c.coverFrom=oldCoverFrom;
       c.activity=(c.activity||[]).filter(function(a){return a.ts!==now;});
-      showToast((self?'Transfer failed':'Failed to change consultant')+', reverted','err');console.error(r.error);
+      showToast('Transfer failed, reverted','err');console.error(r.error);
       renderCandPage();updateBadges();
       return;
     }
@@ -8089,8 +8134,108 @@ function cpSaveConsultant(cid,newId,reason){
       if(r2.error)console.error('[DB] consultant change activity',r2.error);
     });
     rippleConsultantChanged(c,oldId,newId,reason);
-    if(self)amNotifyAdmins('reassigned',c.name+' transferred to '+newU.name,CU.name+' transferred '+c.name+' to '+newU.name+'.'+(reason?' Reason: '+reason:''),{candidate_id:c.id});
+    if(!cpIsAdminOps())amNotifyAdmins('reassigned',c.name+(toCover?' parked with Leave Cover':' now with '+newU.name),CU.name+': '+msg,{candidate_id:c.id});
   });
+}
+// Move a set of candidates in one go. Used for going on leave (all mine to
+// Leave Cover), coming back (bring mine back), and by admin/ops when someone
+// finishes up (everything from one person to another, or to Leave Cover).
+// One database write, one activity line per candidate, one summary flag.
+function ccCanBulk(fromId,toId){
+  if(!CU||fromId===toId)return false;
+  var t=uById(toId);if(!t||(t.role!=='consultant'&&t.role!=='cover'))return false;
+  if(isCover(fromId)&&isCover(toId))return false;
+  if(cpIsAdminOps())return true;
+  if(CU.role!=='consultant')return false;
+  return (fromId===CU.id&&isCover(toId))||(isCover(fromId)&&toId===CU.id);
+}
+function ccBulkTransfer(fromId,toId,reason,list){
+  if(!ccCanBulk(fromId,toId))return Promise.resolve(0);
+  list=(list||candidates.filter(function(c){return c.consultantId===fromId;})).filter(function(c){return c.consultantId===fromId;});
+  if(!list.length){showToast('Nobody to move','err');return Promise.resolve(0);}
+  var fromU=uById(fromId),toU=uById(toId),toCover=isCover(toId),fromCover=isCover(fromId);
+  var newCoverFrom=toCover?fromId:null;
+  var before=list.map(function(c){return{c:c,cid:c.consultantId,cf:c.coverFrom||null};});
+  var now=new Date().toISOString();
+  var msg=toCover?'Parked with Leave Cover while '+(fromU?fromU.name:'their consultant')+' is away.'
+    :fromCover?'Back from Leave Cover to '+toU.name+'.'
+    :'Transferred from '+(fromU?fromU.name:'unassigned')+' to '+toU.name+' (all candidates moved).';
+  if(reason)msg+=' Reason: '+reason;
+  list.forEach(function(c){c.consultantId=toId;c.coverFrom=newCoverFrom;(c.activity||(c.activity=[])).push({type:'System',content:msg,author:CU.name,ts:now,_synced:true});});
+  renderPage();updateBadges();
+  var ids=list.map(function(c){return c.id;});
+  return sb.from('candidates').update({consultant_id:toId,cover_from:newCoverFrom}).in('id',ids).then(function(r){
+    if(r.error){
+      before.forEach(function(b){b.c.consultantId=b.cid;b.c.coverFrom=b.cf;b.c.activity=(b.c.activity||[]).filter(function(a){return a.ts!==now;});});
+      showToast('Move failed, nothing changed','err');console.error('[DB] bulk transfer',r.error);
+      renderPage();updateBadges();return 0;
+    }
+    sb.from('activity').insert(ids.map(function(id){return{candidate_id:id,entity_type:'candidate',entity_id:id,author_id:CU.id||null,type:'System',content:msg,author:CU.name,ts:now};}))
+      .then(function(r2){if(r2.error)console.error('[DB] bulk transfer activity',r2.error);});
+    var n=ids.length,who=n+' candidate'+(n===1?'':'s');
+    var names=list.slice(0,5).map(function(c){return c.name;}).join(', ')+(n>5?' and '+(n-5)+' more':'');
+    var jobs=[
+      amNotify(toId,'assigned',who+' moved to you','Moved by '+CU.name+'. '+(reason?'Reason: '+reason+'. ':'')+names+'.',{}),
+      amNotify(fromId,'reassigned',who+' moved '+(toCover?'to Leave Cover':'to '+toU.name),'Moved by '+CU.name+'. '+names+'.',{})
+    ];
+    if(!cpIsAdminOps())jobs.push(amNotifyAdmins('reassigned',(fromU?fromU.name:'')+': '+who+(toCover?' parked with Leave Cover':' moved to '+toU.name),msg+' '+names+'.',{}));
+    showToast(who+(toCover?' parked with Leave Cover':' moved to '+toU.name));
+    return Promise.all(jobs).then(function(){return n;});
+  });
+}
+// Consultant: going on leave. Everything they own goes to Leave Cover.
+function ccGoOnLeave(){
+  var cu=coverUser();if(!cu||!CU)return;
+  var mine=candidates.filter(function(c){return c.consultantId===CU.id;});
+  if(!mine.length){showToast('You have no candidates to park','err');return;}
+  showConfirm({
+    title:'Going on leave',
+    message:'Parks all '+mine.length+' of your candidates with Leave Cover so the team can work them while you are away. Live submissions, chases and next actions go with them. When you are back, press Bring mine back.',
+    extraHtml:'<div class="fg" style="margin-bottom:0"><label>Note for the team (optional)</label><input id="cc-leave-reason" maxlength="200" placeholder="e.g. Away until 6 Jan, Priya across WA" style="border:none;box-shadow:var(--sh-b)"></div>',
+    confirmLabel:'Park all '+mine.length,danger:false
+  },function(){
+    var r=document.getElementById('cc-leave-reason');
+    ccBulkTransfer(CU.id,cu.id,r?r.value.trim():'');
+  });
+}
+// Consultant: back from leave. Only the ones parked from them, and still on
+// Leave Cover, come back. Anyone a colleague picked up stays with them.
+function ccBringBack(){
+  var cu=coverUser();if(!cu||!CU)return;
+  var back=coverCands().filter(function(c){return c.coverFrom===CU.id;});
+  if(!back.length){showToast('Nothing of yours on Leave Cover','err');return;}
+  showConfirm({
+    title:'Welcome back',
+    message:'Brings back '+back.length+' candidate'+(back.length===1?'':'s')+' parked from you. Anyone a colleague picked up while you were away stays with them, check your flags for those.',
+    confirmLabel:'Bring back '+back.length,danger:false
+  },function(){ccBulkTransfer(cu.id,CU.id,'',back);});
+}
+// Admin/ops: move everything one person holds, e.g. when they finish up.
+function ccTransferAll(fromId){
+  if(!cpIsAdminOps())return;
+  var fromU=uById(fromId);if(!fromU)return;
+  var held=candidates.filter(function(c){return c.consultantId===fromId;});
+  if(!held.length){showToast(fromU.name+' has no candidates','err');return;}
+  var targets=users.filter(function(u){return u.id!==fromId&&(u.role==='consultant'||(u.role==='cover'&&fromU.role!=='cover'));})
+    .sort(function(x,y){return (x.role==='cover')-(y.role==='cover');});
+  showConfirm({
+    title:'Transfer all from '+fromU.name,
+    message:'Moves all '+held.length+' of '+fromU.name+'\'s candidates in one go, with their live submissions, chases and next actions. Use this when someone finishes up or goes on extended leave. To remove the user after, open them and delete.',
+    extraHtml:'<div class="fg"><label>Transfer to</label><select id="cc-all-to" style="border:none;box-shadow:var(--sh-b)"><option value="">Pick who they go to</option>'
+      +targets.map(function(u){return '<option value="'+u.id+'">'+esc(u.role==='cover'?'Leave Cover (park for now)':u.name)+'</option>';}).join('')+'</select></div>'
+      +'<div class="fg" style="margin-bottom:0"><label>Reason (optional)</label><input id="cc-all-reason" maxlength="200" placeholder="e.g. '+esc(fromU.name.split(' ')[0])+' has finished up" style="border:none;box-shadow:var(--sh-b)"></div>',
+    confirmLabel:'Transfer all '+held.length,danger:false
+  },function(){
+    var t=document.getElementById('cc-all-to'),r=document.getElementById('cc-all-reason');
+    var toId=t&&t.value?parseInt(t.value):null;
+    if(!toId){showToast('Pick who they go to','err');return;}
+    ccBulkTransfer(fromId,toId,r?r.value.trim():'').then(function(){if(curPage==='settings')renderSettings();});
+  });
+}
+function ccSetCoverView(on){
+  var cu=coverUser();
+  VCon=on&&cu?cu.id:(CU&&CU.role==='consultant'?CU.id:null);
+  phF='All';renderPage();updateBadges();
 }
 function renderCpActivity(c){
   var acts=(c.activity||[]).slice().reverse();
@@ -8789,7 +8934,7 @@ function renderCandPage(){
     +'</div></div>';
   var teamHtml=(u||ad)?'<div class="facts-card">'
       +'<div class="card-section-title">Team</div>'
-      +(u?'<div class="team-row" style="justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><div class="team-avatar" style="background:'+(u.color||'var(--brand)')+'">'+esc(u.initials||'?')+'</div><div><div class="team-name">'+esc(u.name)+'</div><div class="team-role">Consultant</div></div></div>'+(cpCanTransfer(c)?'<span class="dim-hover" style="font-size:11px;color:var(--brand);cursor:pointer;flex-shrink:0" onclick="cpChangeConsultant('+c.id+')">'+(isAdminOps?'Change':'Transfer')+'</span>':'')+'</div>':'')
+      +(u?'<div class="team-row" style="justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><div class="team-avatar" style="background:'+(u.color||'var(--brand)')+'">'+esc(u.initials||'?')+'</div><div><div class="team-name">'+esc(u.name)+'</div><div class="team-role">'+(u.role==='cover'?(uById(c.coverFrom)?'Usually '+esc(uById(c.coverFrom).name):'Shared by the team'):'Consultant')+'</div></div></div>'+(cpCanTransfer(c)?'<span class="dim-hover" style="font-size:11px;color:var(--brand);cursor:pointer;flex-shrink:0" onclick="cpChangeConsultant('+c.id+')">'+(u.role==='cover'&&!isAdminOps?'Pick up':isAdminOps?'Change':'Transfer')+'</span>':'')+'</div>':'')
       +(ad?'<div class="team-row"><div class="team-avatar" style="background:'+(ad.color||'#8B5CF6')+'">'+esc(ad.initials||'?')+'</div><div><div class="team-name">'+esc(ad.name)+'</div><div class="team-role">Admin</div></div></div>':'')
       +'</div>':'';
   var readinessHtml='<div class="facts-card">'
@@ -12904,7 +13049,7 @@ function rippleAssigned(c,byName){
 // did on the record, and flags the people who need to act. A person is not
 // flagged about their own change; they get a toast instead.
 function amNotify(userId,type,title,body,extra){
-  if(userId==null||(CU&&userId===CU.id))return Promise.resolve({});
+  if(userId==null||(CU&&userId===CU.id)||isCover(userId))return Promise.resolve({});
   return sb.from('notifications').insert(notifRow(userId,type,title,body,extra)).then(function(r){
     if(r&&r.error)console.error('[Ripple] notify '+type,r.error);return r;
   });
@@ -14007,7 +14152,7 @@ function mapCandidate(row,acts,comps,subs,cons,fls,acs,cars,exps,docs,msgs){
   var out={
     id:row.id,name:row.name,classification:row.classification||'RN',
     clinicalSkills:row.clinical_skills||[],primarySkill:row.primary_skill||null,phase:row.phase||'New Lead',
-    priority:row.priority||'med',consultantId:row.consultant_id,adminId:row.admin_id,
+    priority:row.priority||'med',consultantId:row.consultant_id,coverFrom:row.cover_from==null?null:row.cover_from,adminId:row.admin_id,
     hot:!!row.hot,phone:row.phone||'',email:row.email||'',state:row.state||'',
     availableFrom:row.available_from||'',availableTo:row.available_to||'',lastCheckin:row.last_checkin||'',
     regions:row.regions||[],statesOpen:row.states_open||[],preferences:row.preferences||'',
@@ -14730,7 +14875,7 @@ function saveUser(){
 function rebuildLoginPicker(){
   var sel=document.getElementById("l-sel");if(!sel)return;
   while(sel.options.length>1)sel.remove(1);
-  users.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" · "+ROLES[u.role];sel.appendChild(o);});
+  users.forEach(function(u){if(u.role==="cover")return;var o=document.createElement("option");o.value=u.id;o.textContent=u.name+" · "+ROLES[u.role];sel.appendChild(o);});
 }
 // Removing a user. Candidates and submissions point at users, so the
 // database refuses the delete while anything is still linked. Instead of a

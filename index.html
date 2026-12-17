@@ -443,6 +443,18 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .cp-xfer-btn.on-cover{background:var(--brand);color:#fff}
 .cp-mr-more{display:block;width:100%;margin-top:2px;padding:8px;font-size:11px;font-weight:500;color:var(--brand);background:var(--bg);border:1px dashed var(--border);border-radius:8px;cursor:pointer;font-family:inherit}
 .cp-mr-more:hover{border-color:var(--brand)}
+.pg-fold-hd{cursor:pointer;user-select:none}
+.pg-fold-hd>.cp-fold-chev{margin-left:8px}
+.pg-fold-hd>:nth-child(2):not(.cp-fold-chev){margin-left:auto}
+.pg-fold-hd:hover .cp-fold-chev{background:var(--brand-l);color:var(--brand)}
+.pg-closed>:not(.pg-fold-hd){display:none!important}
+.pg-closed>.pg-fold-hd{border-bottom:none!important;margin-bottom:0!important}
+.pg-closed .cp-fold-chev{transform:rotate(-90deg)}
+.pg-capped{display:none!important}
+.pg-more{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px;font-size:11px;color:var(--t3)}
+.pg-more button{font-size:11px;font-weight:500;color:var(--brand);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 12px;cursor:pointer;font-family:inherit}
+.pg-more button:hover{border-color:var(--brand)}
+.pg-fold-bar{display:flex;justify-content:flex-end;margin:-4px 0 10px}
 .cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
 .cp-cell{font-size:11px}
 .cp-lbl{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);margin-bottom:2px}
@@ -3362,7 +3374,7 @@ function renderCandidates(){
     // Search + filter bar
     +'<div class="filter-bar">'
     +'<div class="sw-wrap"><svg class="sw-ico" viewBox="0 0 24 24"><path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>'
-    +'<input placeholder="Search name, email, role, tag..." value="'+esc(srchQ)+'" oninput="srchQ=this.value;renderCandidates()" style="width:260px"></div>'
+    +'<input id="cand-srch" placeholder="Search name, email, role, tag..." value="'+esc(srchQ)+'" oninput="srchQ=this.value;var _p=this.selectionStart;renderCandidates();var _i=document.getElementById(\'cand-srch\');if(_i){_i.focus();try{_i.setSelectionRange(_p,_p);}catch(e){}}" style="width:260px"></div>'
     +(srchQ?'<button class="btn btn-g btn-sm" onclick="srchQ=\'\';renderCandidates()">Clear &times;</button>':"")
     +'<div style="margin-left:auto;display:flex;align-items:center;gap:10px">'
     +'<span style="font-size:11px;color:var(--t3)">'+filtered.length+' candidate'+(filtered.length!==1?"s":"")+'</span>'
@@ -4415,7 +4427,7 @@ function renderFacilities(){
   }).join("");
 
   var filterBar='<div style="display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap">'
-    +'<input id="fac-search" value="'+esc(facQ)+'" placeholder="Search facility, region or ward..." oninput="facQ=this.value;renderFacilities()" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'
+    +'<input id="fac-search" value="'+esc(facQ)+'" placeholder="Search facility, region or ward..." oninput="facQ=this.value;var _p=this.selectionStart;renderFacilities();var _i=document.getElementById(\'fac-search\');if(_i){_i.focus();try{_i.setSelectionRange(_p,_p);}catch(e){}}" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'
     +'<label class="flt"><span class="flt-lbl">State</span><select onchange="facState=this.value;renderFacilities()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'+states.map(function(s){return '<option value="'+s+'"'+(facState===s?" selected":"")+'>'+(s==='All'?'All states':s)+'</option>';}).join("")+'</select></label>'
     +'<label class="flt"><span class="flt-lbl">Type</span><select onchange="facType=this.value;renderFacilities()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'+types.map(function(t){return '<option value="'+t+'"'+(facType===t?" selected":"")+'>'+(t==='All'?'All types':t)+'</option>';}).join("")+'</select></label>'
     +'<select onchange="facSort=this.value;renderFacilities()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">'
@@ -6061,6 +6073,127 @@ function cpFoldAll(){
   });
   cpFoldSave(st);cpFoldAllLabel();
 }
+// Page tidy (Dec 2026). Runs on every page except the candidate page (which
+// has its own folding above) and a few that are already compact.
+// 1. Section cards with a header fold from the header. Folds are remembered
+//    per page and section in this browser. Rate Reference starts folded.
+// 2. Long lists show the first chunk with Show more / Show all underneath.
+//    That resets when you leave the page. Rows the page itself hides are never
+//    touched, this only adds and removes its own pg-capped class.
+var PG_FOLD_KEY='cc_pg_fold',PG_SKIP={candidateprofile:1,stateguide:1,messages:1,settings:1,help:1};
+var PG_FOLD_DEFAULT_CLOSED={rateref:1};
+var pgCapState={},pgCapPage=null,pgTidyQueued=false;
+function pgFoldState(){try{return JSON.parse(localStorage.getItem(PG_FOLD_KEY)||'{}')||{};}catch(e){return {};}}
+function pgFoldSave(st){try{localStorage.setItem(PG_FOLD_KEY,JSON.stringify(st));}catch(e){}}
+function pgTitleOf(hd){
+  var t=hd.querySelector('.card-title,.dcv2-card-title')||hd.children[0]||hd;
+  return (t.textContent||'').replace(/[0-9]+/g,'').replace(/\s+/g,' ').trim().slice(0,40).toLowerCase();
+}
+function pgFoldSections(root){
+  var st=pgFoldState(),out=[];
+  Array.prototype.forEach.call(root.querySelectorAll('.card>.card-hd,.dcv2-card>.dcv2-card-hd'),function(hd){
+    var card=hd.parentElement;
+    if(card.children.length<2)return;
+    var key=curPage+':'+pgTitleOf(hd);
+    out.push({card:card,hd:hd,key:key});
+    if(card.getAttribute('data-pgf')===key)return;
+    card.setAttribute('data-pgf',key);
+    hd.classList.add('pg-fold-hd');
+    if(!hd.querySelector(':scope>.cp-fold-chev'))hd.insertAdjacentHTML('beforeend',CP_CHEV);
+    var closed=key in st?!!st[key]:!!PG_FOLD_DEFAULT_CLOSED[curPage];
+    card.classList.toggle('pg-closed',closed);
+    hd.addEventListener('click',function(e){
+      var hit=e.target.closest('button,a,input,select,textarea,label,.toggle-pill,.chip,[onclick]');
+      if(hit&&hit!==hd&&hd.contains(hit))return;
+      var c2=!card.classList.contains('pg-closed'),s2=pgFoldState();
+      card.classList.toggle('pg-closed',c2);s2[key]=c2?1:0;pgFoldSave(s2);pgFoldBarLabel();
+    });
+  });
+  return out;
+}
+function pgFoldAllCards(){return Array.prototype.map.call(document.querySelectorAll('#page [data-pgf]'),function(c){return c;});}
+function pgFoldBarLabel(){
+  var b=document.getElementById('pg-fold-all');if(!b)return;
+  var cards=pgFoldAllCards();
+  b.textContent=cards.some(function(c){return !c.classList.contains('pg-closed');})?'Collapse all':'Expand all';
+}
+function pgFoldAll(){
+  var cards=pgFoldAllCards(),st=pgFoldState();
+  var close=cards.some(function(c){return !c.classList.contains('pg-closed');});
+  cards.forEach(function(c){c.classList.toggle('pg-closed',close);st[c.getAttribute('data-pgf')]=close?1:0;});
+  pgFoldSave(st);pgFoldBarLabel();
+}
+// One capped list: items is an array of elements, cap the starting count.
+function pgCapList(key,items,cap,afterEl){
+  items=items.filter(function(x){return !(x.style&&x.style.display==='none');});
+  var sig=items.length+':'+(pgCapState[key]||cap);
+  var holder=afterEl.nextElementSibling&&afterEl.nextElementSibling.classList.contains('pg-more')?afterEl.nextElementSibling:null;
+  if(afterEl.getAttribute('data-pgc')===sig&&(items.length<=cap||holder))return;
+  afterEl.setAttribute('data-pgc',sig);
+  var lim=pgCapState[key]||cap;
+  items.forEach(function(x,i){x.classList.toggle('pg-capped',i>=lim);});
+  if(holder)holder.remove();
+  if(items.length<=cap)return;
+  var html='<div class="pg-more">Showing '+Math.min(lim,items.length)+' of '+items.length;
+  if(lim<items.length)html+='<button data-k="'+key+'" data-n="'+(lim+cap)+'">Show '+Math.min(cap,items.length-lim)+' more</button><button data-k="'+key+'" data-n="99999">Show all</button>';
+  else html+='<button data-k="'+key+'" data-n="'+cap+'">Show less</button>';
+  html+='</div>';
+  afterEl.insertAdjacentHTML('afterend',html);
+  Array.prototype.forEach.call(afterEl.nextElementSibling.querySelectorAll('button'),function(b){
+    b.onclick=function(e){e.stopPropagation();pgCapState[b.getAttribute('data-k')]=parseInt(b.getAttribute('data-n'));afterEl.removeAttribute('data-pgc');pgTidy();};
+  });
+}
+function pgTidy(){
+  pgTidyQueued=false;
+  var root=document.getElementById('page');if(!root||!CU)return;
+  if(pgCapPage!==curPage){pgCapState={};pgCapPage=curPage;}
+  if(PG_SKIP[curPage])return;
+  var secs=pgFoldSections(root);
+  // Collapse all / Expand all once a page has three or more sections.
+  var bar=document.getElementById('pg-fold-bar');
+  if(secs.length>=3&&!bar){root.insertAdjacentHTML('afterbegin','<div class="pg-fold-bar" id="pg-fold-bar"><button class="cp-fold-all" id="pg-fold-all" onclick="pgFoldAll()"></button></div>');}
+  else if(secs.length<3&&bar)bar.remove();
+  pgFoldBarLabel();
+  var small=curPage==='dashboard'||curPage==='home'||curPage==='travel';
+  // Tables: a table inside a section card shows 8, a main list shows 30.
+  Array.prototype.forEach.call(root.querySelectorAll('table'),function(tb,i){
+    var body=tb.tBodies[0];if(!body)return;
+    var inSec=!!tb.closest('[data-pgf]');
+    pgCapList(curPage+':t'+i,Array.prototype.slice.call(body.rows),(inSec||small)?8:30,tb);
+  });
+  // Alerts: each alert group shows 8, the header row stays.
+  if(curPage==='alerts'){
+    Array.prototype.forEach.call(root.querySelectorAll('.card>div'),function(g,i){
+      var h=g.children[0];
+      if(!h||!/alertsToggleSection/.test(h.getAttribute('onclick')||''))return;
+      var items=Array.prototype.slice.call(g.children,1).filter(function(x){return !x.classList.contains('pg-more');});
+      var last=items[items.length-1];if(!last)return;
+      pgCapList('al:'+i,items,5,last);
+    });
+  }
+  // Job Board roles: 12 at a time.
+  Array.prototype.forEach.call(root.querySelectorAll('.jb-list'),function(l,i){
+    var items=Array.prototype.filter.call(l.children,function(x){return !x.classList.contains('pg-more');});
+    if(items.length)pgCapList(curPage+':jb'+i,items,12,items[items.length-1]);
+  });
+  // Card lists straight on the page (Contracts): 15 at a time.
+  var cardList=Array.prototype.filter.call(root.children,function(x){return x.classList.contains('card')&&x.classList.contains('clickable');});
+  if(cardList.length)pgCapList(curPage+':cards',cardList,15,cardList[cardList.length-1]);
+  // A section card whose rows sit straight inside it (Recent Activity): 10.
+  secs.forEach(function(sx,i){
+    var rows=Array.prototype.filter.call(sx.card.children,function(x){return x!==sx.hd&&!x.classList.contains('pg-more');});
+    if(rows.length>12)pgCapList(curPage+':s'+i,rows,10,rows[rows.length-1]);
+  });
+}
+function pgTidySoon(){if(pgTidyQueued)return;pgTidyQueued=true;requestAnimationFrame(pgTidy);}
+(function(){
+  function hook(){
+    var pgEl=document.getElementById('page');
+    if(!pgEl){setTimeout(hook,300);return;}
+    new MutationObserver(pgTidySoon).observe(pgEl,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+})();
 function setCpTab(t){
   cpTab=t;history.replaceState(null,'','#candidate/'+curCandId+'/'+t);
   if(t==='messages'){var c=candidates.find(function(x){return x.id===curCandId;});if(c)msgMarkThreadRead(c);}
